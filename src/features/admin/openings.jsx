@@ -15,7 +15,7 @@ const sampleActions = {
   Archived: {},
 };
 function Opening({ opening }) {
-  const { base, data } = useAdmin();
+  const { base, data, permissions } = useAdmin();
   const [editing, setEditing] = useState(!opening);
   const [error, setError] = useState("");
   const save = useSaveRecord("openings", opening);
@@ -98,27 +98,29 @@ function Opening({ opening }) {
         Eligibility: opening.eligibility,
       }}
     >
-      {!["Closed", "Archived"].includes(opening.status) && (
+      {permissions.manageOpenings && !["Closed", "Archived"].includes(opening.status) && (
         <Action onClick={() => setEditing(true)}>Edit opening</Action>
       )}
-      {Object.entries(sampleActions[opening.status]).map(([label, status]) => (
-        <ConfirmAction
-          key={label}
-          label={label}
-          subject={opening.title}
-          confirm={() => {
-            if (
-              status === "Published" &&
-              (!company.active || opening.deadline < localDate(new Date()))
-            ) {
-              setError("Check that the company is active and the deadline has not passed.");
-              return;
-            }
-            setError("");
-            save({ status }, "Opening status updated.");
-          }}
-        />
-      ))}
+      {Object.entries(sampleActions[opening.status])
+        .filter(([label]) => permissions.manageOpenings && (label !== "Archive" || permissions.archive))
+        .map(([label, status]) => (
+          <ConfirmAction
+            key={label}
+            label={label}
+            subject={opening.title}
+            confirm={() => {
+              if (
+                status === "Published" &&
+                (!company.active || opening.deadline < localDate(new Date()))
+              ) {
+                setError("Check that the company is active and the deadline has not passed.");
+                return;
+              }
+              setError("");
+              save({ status }, "Opening status updated.");
+            }}
+          />
+        ))}
       {error && (
         <p role="alert" className="text-rose-700">
           {error}
@@ -129,7 +131,7 @@ function Opening({ opening }) {
 }
 
 export default function Openings({ params }) {
-  const { base, data } = useAdmin();
+  const { base, data, permissions } = useAdmin();
   const [status, setStatus] = useState("All");
   const id = params?.id;
   if (id) {
@@ -142,9 +144,11 @@ export default function Openings({ params }) {
     <>
       <div className="heading">
         <h1>Openings</h1>
-        <Link className="create" href={base + "/openings/new"}>
-          New opening
-        </Link>
+        {permissions.create.includes("openings") && (
+          <Link className="create" href={base + "/openings/new"}>
+            New opening
+          </Link>
+        )}
       </div>
       <section className="panel">
         <div className="max-w-xs p-5">

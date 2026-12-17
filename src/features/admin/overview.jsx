@@ -7,7 +7,7 @@ import { localDate } from "./sample-data";
 import { Badge, DataTable } from "@/components/shared/recruitment-ui";
 
 export default function Overview() {
-  const { base, data } = useAdmin();
+  const { base, data, permissions } = useAdmin();
   const { companies, openings, applications, interviews } = data;
   const scheduled = interviews
     .filter((item) => item.status === "Scheduled")
@@ -53,22 +53,26 @@ export default function Overview() {
           {new Date().toLocaleDateString("en-IN", { dateStyle: "full" })}
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {metrics.map(([section, label, value, Icon, color]) => (
-          <Link
-            key={label}
-            href={base + "/" + section}
-            className="panel flex flex-col-reverse items-start justify-between gap-2 p-4 transition hover:border-indigo-300 sm:flex-row sm:items-center sm:p-5"
-          >
-            <div>
-              <p className="text-sm text-slate-500">{label}</p>
-              <strong className="mt-1 block text-3xl">{value}</strong>
-            </div>
-            <span className={`rounded-xl p-3 ${color}`}>
-              <Icon size={22} />
-            </span>
-          </Link>
-        ))}
+      <div
+        className={`grid grid-cols-2 gap-3 ${permissions.sections.includes("companies") ? "xl:grid-cols-4" : "sm:grid-cols-3"}`}
+      >
+        {metrics
+          .filter(([section]) => permissions.sections.includes(section))
+          .map(([section, label, value, Icon, color]) => (
+            <Link
+              key={label}
+              href={base + "/" + section}
+              className="panel flex flex-col-reverse items-start justify-between gap-2 p-4 transition hover:border-indigo-300 sm:flex-row sm:items-center sm:p-5"
+            >
+              <div>
+                <p className="text-sm text-slate-500">{label}</p>
+                <strong className="mt-1 block text-3xl">{value}</strong>
+              </div>
+              <span className={`rounded-xl p-3 ${color}`}>
+                <Icon size={22} />
+              </span>
+            </Link>
+          ))}
       </div>
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <section className="panel p-6">
