@@ -1,0 +1,96 @@
+name: Portal
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full main commit reviewed for production and backed up
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POSTGRES_USER: ci
+      POSTGRES_DB: ci
+      POSTGRES_PASSWORD: ephemeral
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2ktZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
+      CLERK_SECRET_KEY: sk_test_integration_placeholder
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run generate
+        env:
+          DATABASE_URL: postgresql://localhost/build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build production image and migrate fresh PostgreSQL
+        run: docker compose up -d --build --wait --wait-timeout 150
+      - run: npm run smoke
+      - name: Verify database outage response
+        run: |
+          docker compose stop db
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/health)" = 503
+      - if: failure()
+        run: docker compose logs --tail 100
+
+  deploy:
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/dev' && vars.STAGING_ENABLED == 'true') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+       inputs.approved_sha == github.sha && vars.PRODUCTION_ENABLED == 'true')
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    concurrency: lightsail-${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build environment-specific release
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+        run: |
+          docker build --target migrate -t edci-migrate:$GITHUB_SHA .
+          docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY -t edci-web:$GITHUB_SHA .
+      - name: Transfer and activate on Lightsail
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          TARGET: ${{ vars.SSH_TARGET }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^[a-z_][a-z0-9_-]*@[a-zA-Z0-9.-]+$ ]]
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/id_ed25519' EXIT
+          docker save edci-web:$GITHUB_SHA edci-migrate:$GITHUB_SHA | gzip | ssh -o StrictHostKeyChecking=yes "$TARGET" 'docker load'
+          ssh -o StrictHostKeyChecking=yes "$TARGET" bash -s -- "$GITHUB_SHA" < ops/activate.sh
+      - name: Check public HTTPS routes
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          [[ "$APP_URL" == https://* ]]
+          node --input-type=module -e 'import {checkPortal} from "./scripts/checks.mjs"; await checkPortal(process.env.APP_URL)'
