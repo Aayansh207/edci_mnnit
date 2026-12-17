@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview:admin": "next dev -H 127.0.0.1 -p 3030",
     "build": "next build",
     "start": "next start",
     "lint": "ESLINT_USE_FLAT_CONFIG=false eslint --no-eslintrc -c ops/eslint.json src scripts tests --ext .js,.jsx,.mjs --ignore-pattern src/generated",

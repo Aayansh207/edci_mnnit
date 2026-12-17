@@ -1,7 +1,10 @@
-
 export const ROLES = {
   STUDENT: "Student",
   STARTUP: "Startup",
+  HR: "HR",
+  ADMIN: "ADMIN",
+  SUPER_ADMIN: "SUPER_ADMIN",
 };
 
-
+export const STAFF_ROLES = [ROLES.HR, ROLES.ADMIN, ROLES.SUPER_ADMIN];
+export const SIGNUP_ROLES = [ROLES.STUDENT, ROLES.STARTUP];
