@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import { UserButton, useAuth } from "@clerk/nextjs";
+import { LayoutDashboard, Menu, X, ChevronRight, Layers, FlaskConical } from "lucide-react";
+import { sampleData } from "./sample-data";
+import "./workspace.css";
+
+const AdminContext = createContext(null);
+export const useAdmin = () => useContext(AdminContext);
+const sections = [["dashboard", "Dashboard", LayoutDashboard]];
+
+function Account() {
+  const { isLoaded, isSignedIn } = useAuth();
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) window.location.replace("/sign-in");
+  }, [isLoaded, isSignedIn]);
+  return <UserButton afterSignOutUrl="/sign-in" />;
+}
+
+export default function Workspace({ children, account, preview = false }) {
+  const base = preview ? "/admin-preview" : "/admin";
+  const pathname = usePathname();
+  const current = pathname.split("/")[2] || "dashboard";
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const key = "edci:sample:v1:" + account.id;
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(key);
+      setData(saved ? JSON.parse(saved) : sampleData());
+    } catch {
+      setError("Sample data could not be loaded. Reset to try again.");
+    }
+  }, [key]);
+
+  function save(next, notice) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+      setData(next);
+      setError("");
+      setMessage(notice);
+      return true;
+    } catch {
+      setError("Your browser could not save changes for this tab.");
+      return false;
+    }
+  }
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  return (
+    <AdminContext.Provider value={{ base, data, save, role: account.role }}>
+      <div className="staff min-h-screen bg-[#f6f7fb] text-slate-900">
+        {open && (
+          <button
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-20 bg-slate-950/40 lg:hidden"
+          />
+        )}
+        <aside
+          className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col bg-[#14182f] px-4 py-6 text-white lg:translate-x-0 ${open ? "" : "-translate-x-full"}`}
+        >
+          <div className="flex items-center gap-3 px-3">
+            <span className="rounded-xl bg-indigo-500 p-2">
+              <Layers size={23} />
+            </span>
+            <div>
+              <strong className="text-xl tracking-wide">EDCI</strong>
+              <p className="text-xs text-slate-300">MNNIT Allahabad</p>
+            </div>
+            <button
+              aria-label="Close navigation"
+              className="ml-auto lg:hidden"
+              onClick={() => setOpen(false)}
+            >
+              <X />
+            </button>
+          </div>
+          <nav className="mt-12 space-y-1.5" aria-label="Recruitment">
+            {sections.map(([path, label, Icon]) => (
+              <Link
+                key={path}
+                onClick={() => setOpen(false)}
+                href={base + "/" + path}
+                aria-current={current === path ? "page" : undefined}
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white"
+              >
+                <Icon size={19} />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-auto border-t border-white/10 px-3 pt-5 text-xs text-slate-300">
+            <p className="flex items-center gap-2 font-medium text-white">
+              <FlaskConical size={16} />
+              Sample data
+            </p>
+            <button
+              className="mt-3 underline underline-offset-4"
+              onClick={() => {
+                if (window.confirm("Reset all sample changes in this tab?"))
+                  save(sampleData(), "Sample data reset.");
+              }}
+            >
+              Reset sample data
+            </button>
+          </div>
+        </aside>
+        <div className="lg:ml-60">
+          <header className="flex min-h-[76px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-8">
+            <button aria-label="Open navigation" onClick={() => setOpen(true)} className="lg:hidden">
+              <Menu />
+            </button>
+            <div className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
+              Recruitment <ChevronRight size={15} />
+              <span className="capitalize text-slate-900">{current}</span>
+            </div>
+            <div className="ml-auto flex items-center gap-3">
+              <span className="mr-2 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+                Sample data
+              </span>
+              <div className="text-right">
+                <p className="text-sm font-semibold">{account.name}</p>
+                <p className="text-xs text-slate-500">{account.role.replaceAll("_", " ")}</p>
+              </div>
+              {preview ? (
+                <span className="grid size-10 place-items-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800">
+                  YP
+                </span>
+              ) : (
+                <Account />
+              )}
+            </div>
+          </header>
+          <main className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-8">
+            {error && (
+              <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-800">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p
+                role="status"
+                className="fixed bottom-5 right-5 z-10 rounded-xl bg-slate-900 px-5 py-3 text-sm text-white shadow-lg"
+              >
+                {message}
+              </p>
+            )}
+            {data
+              ? children
+              : !error && (
+                  <div role="status" className="h-56 animate-pulse rounded-xl bg-slate-200">
+                    <span className="sr-only">Loading records</span>
+                  </div>
+                )}
+          </main>
+        </div>
+      </div>
+    </AdminContext.Provider>
+  );
+}

@@ -1,0 +1,16 @@
+import { notFound } from "next/navigation";
+import Workspace from "@/features/admin/workspace";
+import Overview from "@/features/admin/overview";
+
+export default function Preview({ params }) {
+  if (process.env.NODE_ENV !== "development") notFound();
+  const [section = "dashboard", id, extra] = params.path || [];
+  const screens = { dashboard: Overview };
+  if (!Object.hasOwn(screens, section) || extra || (section === "dashboard" && id)) notFound();
+  const Screen = screens[section];
+  return (
+    <Workspace preview account={{ id: "preview", name: "Yash Pandey", role: "ADMIN" }}>
+      <Screen params={{ id }} />
+    </Workspace>
+  );
+}

@@ -1,7 +1,16 @@
-
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+const clerk = clerkMiddleware();
+
+export default function middleware(request, event) {
+  const path = request.nextUrl.pathname;
+  if (
+    process.env.NODE_ENV === "development" &&
+    (path === "/admin-preview" || path.startsWith("/admin-preview/"))
+  )
+    return;
+  return clerk(request, event);
+}
 
 export const config = {
   matcher: [
@@ -9,4 +18,3 @@ export const config = {
     "/(api|trpc)(.*)",
   ],
 };
-

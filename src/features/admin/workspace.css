@@ -1,0 +1,28 @@
+.staff {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.staff h1 {
+  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+}
+.staff h2 {
+  @apply text-base font-semibold;
+}
+.staff .panel {
+  @apply min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm;
+}
+.staff .heading {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+.staff .text-link {
+  @apply text-sm font-semibold text-indigo-700 hover:underline;
+}
+.staff button:disabled {
+  @apply cursor-not-allowed opacity-40;
+}
+.staff :focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+.staff input[type="checkbox"] {
+  @apply size-4 accent-indigo-600;
+}

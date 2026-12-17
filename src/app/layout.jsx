@@ -8,12 +8,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const localWithoutClerk = process.env.NODE_ENV === "development" &&
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   return (
     <html lang="en">
       <body className="antialiased bg-black text-slate-900 min-h-screen font-sans">
-        <ClerkProvider>
-          {children}
-        </ClerkProvider>
+        {localWithoutClerk ? children : <ClerkProvider>{children}</ClerkProvider>}
       </body>
     </html>
   );
