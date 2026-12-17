@@ -86,7 +86,7 @@ export default function Workspace({ children, account, preview = false }) {
           />
         )}
         <aside
-          className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col bg-[#14182f] px-4 py-6 text-white lg:translate-x-0 ${open ? "" : "-translate-x-full"}`}
+          className={`fixed inset-y-0 left-0 z-30 w-60 flex-col overflow-auto bg-[#14182f] px-4 py-6 text-white lg:flex ${open ? "flex" : "hidden"}`}
         >
           <div className="flex items-center gap-3 px-3">
             <span className="rounded-xl bg-indigo-500 p-2">

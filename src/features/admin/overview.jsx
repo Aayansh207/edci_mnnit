@@ -1,31 +1,40 @@
 "use client";
 
 import { Building2, BriefcaseBusiness, Files, CalendarDays } from "lucide-react";
+import Link from "next/link";
 import { useAdmin } from "./workspace";
 import { localDate } from "./sample-data";
 import { Badge, DataTable } from "@/components/shared/recruitment-ui";
 
 export default function Overview() {
-  const { data } = useAdmin();
+  const { base, data } = useAdmin();
   const { companies, openings, applications, interviews } = data;
   const scheduled = interviews
     .filter((item) => item.status === "Scheduled")
     .sort((a, b) => a.time.localeCompare(b.time));
   const metrics = [
     [
+      "companies",
       "Active companies",
       companies.filter((c) => c.active).length,
       Building2,
       "bg-indigo-50 text-indigo-600",
     ],
     [
+      "openings",
       "Live openings",
       openings.filter((o) => o.status === "Published").length,
       BriefcaseBusiness,
       "bg-teal-50 text-teal-700",
     ],
-    ["Applications", applications.length, Files, "bg-blue-50 text-blue-600"],
-    ["Scheduled interviews", scheduled.length, CalendarDays, "bg-orange-50 text-orange-600"],
+    ["applications", "Applications", applications.length, Files, "bg-blue-50 text-blue-600"],
+    [
+      "interviews",
+      "Scheduled interviews",
+      scheduled.length,
+      CalendarDays,
+      "bg-orange-50 text-orange-600",
+    ],
   ];
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
@@ -45,10 +54,11 @@ export default function Overview() {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {metrics.map(([label, value, Icon, color]) => (
-          <div
+        {metrics.map(([section, label, value, Icon, color]) => (
+          <Link
             key={label}
-            className="panel flex flex-wrap-reverse items-center justify-between gap-2 p-4 sm:p-5"
+            href={base + "/" + section}
+            className="panel flex flex-col-reverse items-start justify-between gap-2 p-4 transition hover:border-indigo-300 sm:flex-row sm:items-center sm:p-5"
           >
             <div>
               <p className="text-sm text-slate-500">{label}</p>
@@ -57,7 +67,7 @@ export default function Overview() {
             <span className={`rounded-xl p-3 ${color}`}>
               <Icon size={22} />
             </span>
-          </div>
+          </Link>
         ))}
       </div>
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
@@ -88,7 +98,11 @@ export default function Overview() {
           {scheduled.slice(0, 3).map((item) => {
             const date = new Date(item.time);
             return (
-              <div key={item.id} className="mt-5 flex items-center gap-4">
+              <Link
+                key={item.id}
+                href={base + "/interviews/" + item.id}
+                className="mt-5 flex items-center gap-4 hover:text-indigo-700"
+              >
                 <div className="w-14 rounded-xl bg-indigo-50 py-2 text-center text-xs font-semibold text-indigo-700">
                   {date.toLocaleDateString("en-IN", { month: "short" })}
                   <span className="block text-lg">{date.getDate()}</span>
@@ -102,7 +116,7 @@ export default function Overview() {
                     {date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
                   </p>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </section>
@@ -116,7 +130,11 @@ export default function Overview() {
             const opening = openings.find((item) => item.id === app.openingId);
             return (
               <>
-                <td className="font-semibold text-slate-900">{app.name}</td>
+                <td>
+                  <Link className="text-link" href={base + "/applications/" + app.id}>
+                    {app.name}
+                  </Link>
+                </td>
                 <td>{opening.title}</td>
                 <td>{companies.find((c) => c.id === opening.companyId)?.name}</td>
                 <td>
