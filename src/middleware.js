@@ -1,4 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
 const clerk = clerkMiddleware();
 
@@ -7,8 +8,11 @@ export default function middleware(request, event) {
   if (
     process.env.NODE_ENV === "development" &&
     (path === "/admin-preview" || path.startsWith("/admin-preview/"))
-  )
-    return;
+  ) {
+    const headers = new Headers(request.headers);
+    headers.set("x-edci-preview", "1");
+    return NextResponse.next({ request: { headers } });
+  }
   return clerk(request, event);
 }
 

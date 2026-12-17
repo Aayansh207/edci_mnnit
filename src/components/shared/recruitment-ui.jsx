@@ -29,6 +29,7 @@ export function Field({ label, options, multiline, ...props }) {
     <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
       {label}
       <Control
+        aria-label={label}
         className="min-h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 font-normal focus:outline-indigo-500"
         {...props}
       >
@@ -58,10 +59,15 @@ export function Dialog({ title, close, children }) {
       className="max-h-[90dvh] w-[min(32rem,92vw)] rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/45"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 id={heading} className="text-lg font-semibold">
+        <h2 id={heading} className="min-w-0 break-words text-lg font-semibold">
           {title}
         </h2>
-        <button type="button" aria-label="Close dialog" onClick={close}>
+        <button
+          type="button"
+          className="grid size-10 shrink-0 place-items-center"
+          aria-label="Close dialog"
+          onClick={close}
+        >
           <X size={20} />
         </button>
       </div>
@@ -107,7 +113,7 @@ export function DataTable({
   if (!result.items.length) return <EmptyState title={empty} />;
   return (
     <>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Records" tabIndex={0}>
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>

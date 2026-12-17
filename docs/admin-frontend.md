@@ -11,6 +11,7 @@ fictional staff account. It works without Clerk keys or a database.
 Both the preview and protected screens currently use sample records. Changes
 live in session storage for the current tab and account. Use **Reset sample
 data** in the sidebar to restore the fixtures. Use fictional information only.
+Press Escape to close dialogs or the mobile menu.
 
 Click **Sample data** in the header for **Slow load**, **Empty records**,
 **Load error** and **Fail next save**. Retry a failed load with **Retry**.
@@ -53,7 +54,7 @@ Import them from student screens without importing the admin workspace.
 
 Normal routes use the existing Clerk setup. Set the team's development
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY`
-in the ignored `.env.local`. The regular `npm run dev` predev step also
+in the ignored `.env.local`. On branches with a Prisma predev step, generation
 reads `DATABASE_URL` from the environment or `.env`.
 
 The provisional staff values in Clerk public metadata are `HR`, `ADMIN`

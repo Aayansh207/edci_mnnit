@@ -76,12 +76,12 @@ function applyChange(records, command) {
 }
 
 // Only synthetic records go through this tab-local adapter.
-export function createSampleService(accountId) {
+export function createSampleService(accountId, storage = undefined) {
   const key = "edci:sample:v1:" + accountId;
   let records;
   return {
     load() {
-      const saved = sessionStorage.getItem(key);
+      const saved = (storage ?? sessionStorage).getItem(key);
       records = saved ? withSampleProfiles(JSON.parse(saved)) : sampleData();
       if (!Array.isArray(records.interviews)) throw new Error("Invalid interviews");
       return present(records);
@@ -89,7 +89,7 @@ export function createSampleService(accountId) {
     mutate(command) {
       const { next, ...result } = applyChange(records, command);
       const data = present(next);
-      sessionStorage.setItem(key, JSON.stringify(next));
+      (storage ?? sessionStorage).setItem(key, JSON.stringify(next));
       records = next;
       return { notice: undefined, ...result, data };
     },

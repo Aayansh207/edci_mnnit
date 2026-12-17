@@ -1,4 +1,5 @@
 import "./global.css";
+import { headers } from "next/headers";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/theme-provider";
 
@@ -8,7 +9,7 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const localPreview = process.env.NODE_ENV === "development" && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const localPreview = process.env.NODE_ENV === "development" && headers().get("x-edci-preview") === "1";
   const content = <ThemeProvider>{children}</ThemeProvider>;
   return (
     <html lang="en" className="dark" suppressHydrationWarning>

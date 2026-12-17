@@ -30,18 +30,21 @@ export function RecordForm({ title, cancel, onSave, children }) {
   const { saving } = useAdmin();
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
     const values = {};
     for (const [name, value] of new FormData(event.currentTarget)) {
       values[name] = value.trim();
       if (!values[name] && event.currentTarget.elements.namedItem(name).required) {
-        setError("Enter a value for each required field.");
+        const field = event.currentTarget.elements.namedItem(name);
+        field.focus();
+        setError("Enter a value for " + field.getAttribute("aria-label") + ".");
         return;
       }
     }
     setError((await onSave(values)) || "");
   }
   return (
-    <form onSubmit={submit} className="panel mx-auto max-w-2xl space-y-5 p-6">
+    <form onSubmit={submit} aria-busy={saving} className="panel mx-auto max-w-2xl space-y-5 p-6">
       <h1>{title}</h1>
       <fieldset disabled={saving} className="grid min-w-0 gap-5">
         {children}
