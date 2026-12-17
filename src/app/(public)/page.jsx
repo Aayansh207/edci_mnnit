@@ -164,29 +164,33 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2nd page */}
+      {/* 2nd page - Left to Right Marquee */}
       <section className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ECOSYSTEM_PILLARS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-zinc-800/90 bg-zinc-950/90 p-6 transition hover:border-purple-500/40"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-                    {item.label}
-                  </span>
-                  <Icon className="h-4 w-4 text-purple-400" />
+        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+          <div className="animate-marquee-ltr py-2">
+            {[...ECOSYSTEM_PILLARS, ...ECOSYSTEM_PILLARS].map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={`${item.label}-${index}`}
+                  className="mr-5 w-[280px] shrink-0 rounded-2xl border border-zinc-800/90 bg-zinc-950/90 p-6 transition hover:border-purple-500/40 sm:w-[310px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                      {item.label}
+                    </span>
+                    <Icon className="h-4 w-4 text-purple-400" />
+                  </div>
+                  <p className="mt-3 text-xl font-bold text-white">
+                    {item.value}
+                  </p>
+                  <p className="mt-1.5 text-sm text-zinc-400">
+                    {item.description}
+                  </p>
                 </div>
-                <p className="mt-3 text-xl font-bold text-white">{item.value}</p>
-                <p className="mt-1.5 text-sm text-zinc-400">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -301,41 +305,41 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {CORE_PROGRAMS.map((program, index) => {
-            const Icon = program.icon;
-            const floatClass =
-              index % 2 === 0 ? "animate-float-x-even" : "animate-float-x-odd";
-            return (
-              <Link
-                key={program.title}
-                href={program.href}
-                className={`group flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-7 transition hover:-translate-y-0.5 hover:border-purple-500/50 ${floatClass}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300">
-                      <Icon className="h-5 w-5" />
+        <div className="mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+          <div className="animate-marquee-rtl py-2">
+            {[...CORE_PROGRAMS, ...CORE_PROGRAMS].map((program, index) => {
+              const Icon = program.icon;
+              return (
+                <Link
+                  key={`${program.title}-${index}`}
+                  href={program.href}
+                  className="group mr-6 flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-7 transition hover:-translate-y-0.5 hover:border-purple-500/50 sm:w-[370px]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-zinc-300">
+                        {program.tag}
+                      </span>
                     </div>
-                    <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-medium text-zinc-300">
-                      {program.tag}
-                    </span>
+                    <h3 className="mt-5 text-xl font-semibold text-white group-hover:text-purple-200">
+                      {program.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                      {program.description}
+                    </p>
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold text-white group-hover:text-purple-200">
-                    {program.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                    {program.description}
-                  </p>
-                </div>
 
-                <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-purple-300">
-                  Explore
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </div>
-              </Link>
-            );
-          })}
+                  <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-purple-300">
+                    Explore
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -354,27 +358,25 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PORTAL_STEPS.map((item, index) => (
-              <div
-                key={item.step}
-                className={`rounded-2xl border border-zinc-800 bg-black p-7 ${
-                  index % 2 === 0
-                    ? "animate-float-x-even"
-                    : "animate-float-x-odd"
-                }`}
-              >
-                <span className="text-sm font-bold tracking-widest text-purple-400">
-                  {item.step}
-                </span>
-                <h3 className="mt-3 text-lg font-semibold text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  {item.description}
-                </p>
-              </div>
-            ))}
+          <div className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+            <div className="animate-marquee-ltr py-2">
+              {[...PORTAL_STEPS, ...PORTAL_STEPS].map((item, index) => (
+                <div
+                  key={`${item.step}-${index}`}
+                  className="mr-6 w-[300px] shrink-0 rounded-2xl border border-zinc-800 bg-black p-7 transition hover:border-purple-500/40 sm:w-[360px]"
+                >
+                  <span className="text-sm font-bold tracking-widest text-purple-400">
+                    {item.step}
+                  </span>
+                  <h3 className="mt-3 text-lg font-semibold text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
