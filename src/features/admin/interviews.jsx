@@ -28,11 +28,11 @@ function Interview({ interview }) {
               }
             : null
         }
-        onSave={(fields) => {
+        onSave={async (fields) => {
           if (new Date(fields.time).getTime() <= Date.now()) return "Choose a future date and time.";
           if (mode === "Online" && !/^https:\/\//i.test(fields.venue))
             return "Enter an HTTPS meeting link.";
-          if (save({ ...fields, status: "Scheduled" }, "Interview scheduled.") && interview)
+          if ((await save({ ...fields, status: "Scheduled" }, "Interview scheduled.")) && interview)
             setEditing(false);
         }}
       >
@@ -89,8 +89,8 @@ function Interview({ interview }) {
       <RecordForm
         title="Internal feedback"
         cancel={() => setFeedback(false)}
-        onSave={(fields) => {
-          if (save(fields, "Feedback saved.")) setFeedback(false);
+        onSave={async (fields) => {
+          if (await save(fields, "Feedback saved.")) setFeedback(false);
         }}
       >
         <Field label="Feedback" name="feedback" multiline required defaultValue={interview.feedback} />

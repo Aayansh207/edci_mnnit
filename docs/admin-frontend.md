@@ -12,6 +12,11 @@ Both the preview and protected screens currently use sample records. Changes
 live in session storage for the current tab and account. Use **Reset sample
 data** in the sidebar to restore the fixtures. Use fictional information only.
 
+Click **Sample data** in the header for **Slow load**, **Empty records**,
+**Load error** and **Fail next save**. Retry a failed load with **Retry**.
+A failed submission keeps the form filled, so you can save again.
+**Show sample records** leaves the simulation without clearing saved data.
+
 To try a mixed result, select Aarav Mehta and Arjun Das under Applications
 and choose **Verify**. Aarav advances and Arjun stays pending. Review each
 result, then open the applicant details to check the history.

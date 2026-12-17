@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Workspace from "@/features/admin/workspace";
 import Overview from "@/features/admin/overview";
 import Interviews from "@/features/admin/interviews";
 import Applications from "@/features/admin/applications";
@@ -18,9 +17,5 @@ export default function Preview({ params }) {
   };
   if (!Object.hasOwn(screens, section) || extra || (section === "dashboard" && id)) notFound();
   const Screen = screens[section];
-  return (
-    <Workspace preview account={{ id: "preview", name: "Yash Pandey", role: "ADMIN" }}>
-      <Screen params={{ id }} />
-    </Workspace>
-  );
+  return <Screen params={{ id }} />;
 }

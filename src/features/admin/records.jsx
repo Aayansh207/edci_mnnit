@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Action, Dialog } from "@/components/shared/recruitment-ui";
@@ -8,13 +8,20 @@ import { useAdmin } from "./workspace";
 export function useSaveRecord(section, record) {
   const { base, data, save } = useAdmin();
   const router = useRouter();
-  return (fields, notice) => {
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  return async (fields, notice) => {
     const next = { ...record, ...fields, id: record?.id || crypto.randomUUID() };
     const rows = record
       ? data[section].map((row) => (row.id === record.id ? next : row))
       : [next, ...data[section]];
-    if (!save({ ...data, [section]: rows }, notice)) return false;
-    if (!record) router.replace(base + "/" + section + "/" + next.id);
+    if (!(await save({ ...data, [section]: rows }, notice))) return false;
+    if (!record && active.current) router.replace(base + "/" + section + "/" + next.id);
     return true;
   };
 }
@@ -23,7 +30,8 @@ export function RecordForm({ title, cancel, onSave, children }) {
   const [error, setError] = useState("");
   const router = useRouter();
   const pathname = usePathname();
-  function submit(event) {
+  const { saving } = useAdmin();
+  async function submit(event) {
     event.preventDefault();
     const values = {};
     for (const [name, value] of new FormData(event.currentTarget)) {
@@ -33,22 +41,30 @@ export function RecordForm({ title, cancel, onSave, children }) {
         return;
       }
     }
-    setError(onSave(values) || "");
+    setError((await onSave(values)) || "");
   }
   return (
     <form onSubmit={submit} className="panel mx-auto max-w-2xl space-y-5 p-6">
       <h1>{title}</h1>
-      {children}
+      <fieldset disabled={saving} className="grid min-w-0 gap-5">
+        {children}
+      </fieldset>
       {error && (
         <p role="alert" className="text-sm text-rose-700">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-3">
-        <Action secondary onClick={cancel || (() => router.replace(pathname.replace(/\/new$/, "")))}>
+        <Action
+          disabled={saving}
+          secondary
+          onClick={cancel || (() => router.replace(pathname.replace(/\/new$/, "")))}
+        >
           Cancel
         </Action>
-        <Action type="submit">Save</Action>
+        <Action type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Action>
       </div>
     </form>
   );
@@ -87,11 +103,12 @@ export function Details({ title, back, fields, children }) {
 }
 
 export function ConfirmAction({ label, subject, confirm }) {
+  const { saving } = useAdmin();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <>
-      <Action secondary onClick={() => setOpen(true)}>
+      <Action disabled={saving} secondary onClick={() => setOpen(true)}>
         {label}
       </Action>
       {open && (

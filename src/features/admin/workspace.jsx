@@ -16,7 +16,14 @@ import {
   BriefcaseBusiness,
   Building2,
 } from "lucide-react";
-import { sampleData } from "./sample-data";
+import { useWorkspaceData } from "./use-workspace-data";
+import { PreviewControls } from "./preview-controls";
+import {
+  EmptyState,
+  ErrorNotice,
+  LoadingRecords,
+  Notification,
+} from "@/components/shared/request-states";
 import { STAFF_ROLES } from "@/constants/roles";
 import { permissionsFor } from "./permissions";
 import "./workspace.css";
@@ -52,45 +59,21 @@ export default function Workspace({ children, account, preview = false }) {
     permissions.sections.includes(current) &&
     (!pathname.endsWith("/new") || permissions.create.includes(current));
   const [open, setOpen] = useState(false);
-  const [data, setData] = useState(null);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const key = "edci:sample:v1:" + account.id;
+  const { data, save, saving, error, loading, message, reset, simulate, scenario, dismiss } =
+    useWorkspaceData(account.id, preview, pathname);
 
   useEffect(() => {
+    if (!preview) return;
     try {
-      if (preview) {
-        const savedRole = sessionStorage.getItem(roleKey);
-        if (STAFF_ROLES.includes(savedRole)) setPreviewRole(savedRole);
-      }
-      const saved = sessionStorage.getItem(key);
-      setData(saved ? JSON.parse(saved) : sampleData());
+      const saved = sessionStorage.getItem(roleKey);
+      if (STAFF_ROLES.includes(saved)) setPreviewRole(saved);
     } catch {
-      setError("Sample data could not be loaded. Reset to try again.");
+      // Storage errors are surfaced by the data loader.
     }
-  }, [key, preview]);
-
-  function save(next, notice) {
-    try {
-      sessionStorage.setItem(key, JSON.stringify(next));
-      setData(next);
-      setError("");
-      setMessage(notice);
-      return true;
-    } catch {
-      setError("Your browser could not save changes for this tab.");
-      return false;
-    }
-  }
-
-  useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(""), 4000);
-    return () => clearTimeout(timer);
-  }, [message]);
+  }, [preview]);
 
   return (
-    <AdminContext.Provider value={{ base, data, save, role, permissions }}>
+    <AdminContext.Provider value={{ base, data, save, saving, role, permissions }}>
       <div className="staff min-h-screen bg-[#f6f7fb] text-slate-900">
         {open && (
           <button
@@ -140,10 +123,10 @@ export default function Workspace({ children, account, preview = false }) {
               Sample data
             </p>
             <button
+              disabled={saving}
               className="mt-3 underline underline-offset-4"
               onClick={() => {
-                if (window.confirm("Reset all sample changes in this tab?"))
-                  save(sampleData(), "Sample data reset.");
+                if (window.confirm("Reset all sample changes in this tab?")) reset();
               }}
             >
               Reset sample data
@@ -160,24 +143,29 @@ export default function Workspace({ children, account, preview = false }) {
               <span className="capitalize text-slate-900">{current}</span>
             </div>
             <div className="ml-auto flex items-center gap-3">
-              <span className="mr-2 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
-                Sample data
-              </span>
+              {preview ? (
+                <PreviewControls simulate={simulate} scenario={scenario} disabled={saving} />
+              ) : (
+                <span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+                  Sample data
+                </span>
+              )}
               {preview ? (
                 <label className="grid gap-0.5 text-xs text-slate-500">
                   Preview role
                   <select
                     aria-label="Preview role"
+                    disabled={saving}
                     value={role}
                     className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm font-semibold text-slate-800"
                     onChange={(event) => {
                       const next = event.target.value;
                       setPreviewRole(next);
-                      setMessage("");
+                      dismiss();
                       try {
                         sessionStorage.setItem(roleKey, next);
                       } catch {
-                        setError("This browser cannot remember your preview role.");
+                        // The current tab can still render the selected role.
                       }
                     }}
                   >
@@ -205,22 +193,44 @@ export default function Workspace({ children, account, preview = false }) {
           </header>
           <main className="mx-auto max-w-[1480px] space-y-6 p-4 sm:p-8">
             {error && (
-              <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-800">
+              <ErrorNotice
+                retry={data ? undefined : () => simulate("normal")}
+                dismiss={data ? dismiss : undefined}
+              >
                 {error}
-              </p>
+              </ErrorNotice>
             )}
             {message && (
-              <p
-                role="status"
-                className="fixed bottom-5 right-5 z-10 rounded-xl bg-slate-900 px-5 py-3 text-sm text-white shadow-lg"
-              >
+              <Notification key={message} dismiss={dismiss}>
                 {message}
+              </Notification>
+            )}
+            {saving && (
+              <p
+                className="fixed bottom-4 right-4 z-20 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white"
+                role="status"
+              >
+                Saving…
               </p>
             )}
-            {data ? (
-              allowed ? (
-                <div key={role} className="space-y-6">
-                  {children}
+            {loading && <LoadingRecords />}
+            {data &&
+              !loading &&
+              (allowed ? (
+                <div key={role + pathname} className="space-y-6" aria-busy={saving}>
+                  {scenario === "empty" ? (
+                    <EmptyState
+                      title={
+                        current === "dashboard"
+                          ? "No recruitment activity yet"
+                          : "No " + current + " yet"
+                      }
+                      action={() => simulate("normal")}
+                      actionLabel="Show sample records"
+                    />
+                  ) : (
+                    children
+                  )}
                 </div>
               ) : (
                 <section className="panel space-y-4 p-6" role="alert">
@@ -230,14 +240,7 @@ export default function Workspace({ children, account, preview = false }) {
                     Return to dashboard
                   </Link>
                 </section>
-              )
-            ) : (
-              !error && (
-                <div role="status" className="h-56 animate-pulse rounded-xl bg-slate-200">
-                  <span className="sr-only">Loading records</span>
-                </div>
-              )
-            )}
+              ))}
           </main>
         </div>
       </div>

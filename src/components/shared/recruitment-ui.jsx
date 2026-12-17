@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { EmptyState } from "./request-states";
 import { Button } from "@/components/ui/button";
 
 export function Action({ children, secondary = false, ...props }) {
@@ -92,12 +93,7 @@ export function DataTable({ headers, rows, renderRow, empty = "No matching recor
   const count = Math.ceil(rows.length / pageSize);
   const current = Math.min(page, count);
   const start = (current - 1) * pageSize;
-  if (!rows.length)
-    return (
-      <p role="status" className="p-10 text-center text-slate-500">
-        {empty}
-      </p>
-    );
+  if (!rows.length) return <EmptyState title={empty} />;
   return (
     <>
       <div className="overflow-x-auto">
