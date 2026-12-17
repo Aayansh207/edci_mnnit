@@ -1,0 +1,70 @@
+# Recruitment admin frontend
+
+## Try the sample workspace
+
+Run `npm ci` from the repository root. For the frontend preview alone, run
+`npx next dev -H 127.0.0.1 -p 3030` and open
+[the preview](http://127.0.0.1:3030/admin-preview). Calling Next directly
+skips the Prisma predev step. This route is development-only and uses a
+fictional staff account. It works without Clerk keys or a database.
+
+Both the preview and protected screens currently use sample records. Changes
+live in session storage for the current tab and account. Use **Reset sample
+data** in the sidebar to restore the fixtures. Use fictional information only.
+
+To try a mixed result, select Aarav Mehta and Arjun Das under Applications
+and choose **Verify**. Aarav advances and Arjun stays pending. Review each
+result, then open the applicant details to check the history.
+
+## Routes and shared components
+
+| Route | Purpose |
+| --- | --- |
+| `/admin/dashboard` | Overview, application volume, upcoming interviews and recent applications |
+| `/admin/companies` | Search, filter, create, edit and change company status |
+| `/admin/openings` | Create drafts, edit, publish, pause, resume, close and archive |
+| `/admin/applications` | Filter, review, act in bulk and inspect status history |
+| `/admin/interviews` | Schedule, reschedule, cancel, complete and record feedback |
+
+Append `/[id]` for record details. Companies, openings and interviews accept
+`/new` for creation. Replace `/admin` with `/admin-preview` for local previews.
+
+Keep route entries in `src/app/(admin)/admin` thin. Implement screens in
+`src/features/admin`, add navigation in `workspace.jsx` and register preview
+screens in `src/app/admin-preview/[[...path]]/page.jsx`. Use the existing JSX
+convention. The workspace owns the sample dataset and storage errors.
+`records.jsx` handles common forms, details and confirmation actions.
+
+Shared controls live in `src/components/shared/recruitment-ui.jsx`. Use
+`Action` for buttons, `Field` for inputs, text areas and selects, `Dialog`
+for modal actions, `Badge` for status and `DataTable` for local pagination.
+Import them from student screens without importing the admin workspace.
+
+## Access and API dependencies
+
+Normal routes use the existing Clerk setup. Set the team's development
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY`
+in the ignored `.env.local`. The regular `npm run dev` predev step also
+reads `DATABASE_URL` from the environment or `.env`.
+
+The provisional staff values in Clerk public metadata are `HR`, `ADMIN`
+and `SUPER_ADMIN`. Only Student and Startup are self-selectable during
+signup. The sample UI shows internal interview feedback to ADMIN and
+SUPER_ADMIN. Confirm the access matrix with the auth team before integration.
+
+Use `requestJson` from `src/lib/api-client.js` for same-origin API requests.
+It prefixes paths with `/api/`, includes session cookies and exposes HTTP
+failures through `ApiError.status` and `ApiError.fields`. For example,
+`requestJson("auth/me")` reads the current user. Recruitment endpoints
+and their payloads are pending.
+
+- Replace sample reads and writes with authorized queries and mutations.
+  Keep real student data and internal feedback out of session storage.
+- Request dashboard counts, activity, paginated filters, eligibility reasons,
+  authorized resume URLs and application history from the server.
+- Render server-provided actions and validation errors. Map every bulk result
+  by application ID. The sample transitions in `sample-review.js` and
+  `openings.jsx` illustrate UI states only.
+- Agree on interview time zones, feedback permissions and scheduling rules.
+  The sample form uses browser-local time.
+- Confirm audit log and notification scope before adding those routes.
