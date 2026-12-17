@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Action, Badge, DataTable, Field, Dialog } from "@/components/shared/recruitment-ui";
 import { useAdmin } from "./workspace";
-import { Details, Missing } from "./records";
+import { Missing } from "./records";
+import { ApplicationProfile, Eligibility } from "./application-profile";
 import { localDate } from "./sample-data";
 import { availableActions, reviewBatch } from "./sample-review";
 
@@ -45,6 +46,14 @@ function Review({ records, clear }) {
       )}
       {action && (
         <Dialog close={() => setAction("")} title={action + " — " + records.length + " selected"}>
+          <ul className="mb-5 max-h-48 space-y-2 overflow-auto text-sm">
+            {records.map((record) => (
+              <li key={record.id} className="flex flex-wrap justify-between gap-2">
+                <span>{record.name}</span>
+                <span className="text-slate-500">{record.status}</span>
+              </li>
+            ))}
+          </ul>
           <div className="flex justify-end gap-3">
             <Action secondary onClick={() => setAction("")}>
               Cancel
@@ -74,46 +83,6 @@ function Review({ records, clear }) {
   );
 }
 
-function Application({ app }) {
-  const { base } = useAdmin();
-  return (
-    <>
-      <Details
-        title={app.name}
-        back={base + "/applications"}
-        fields={{
-          Opening: app.opening,
-          Company: app.company,
-          Email: app.email,
-          Status: app.status,
-          Academics: [app.branch, app.batch, "CGPA " + app.cgpa].join(" · "),
-          Eligibility: app.eligibility + " — " + app.reason,
-          Resume: app.resumeUrl?.startsWith("https://") ? (
-            <a className="text-link" href={app.resumeUrl} target="_blank" rel="noreferrer">
-              View resume
-            </a>
-          ) : (
-            "No resume available"
-          ),
-        }}
-      >
-        <Review records={[app]} />
-      </Details>
-      <section className="panel p-6">
-        <h2>Status history</h2>
-        <ol className="ml-2 mt-5 space-y-5 border-l border-indigo-200">
-          {app.history.map((event, index) => (
-            <li key={index} className="flex items-center gap-4 text-sm">
-              <span className="-ml-1.5 size-3 rounded-full bg-indigo-500" />
-              {event.status}
-              <span className="text-slate-500">{event.date}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </>
-  );
-}
 const filters = {
   company: "Company",
   opening: "Opening",
@@ -133,7 +102,13 @@ export default function Applications({ params }) {
   });
   if (params?.id) {
     const app = rows.find((item) => item.id === params.id);
-    return app ? <Application key={app.id} app={app} /> : <Missing section="applications" />;
+    return app ? (
+      <ApplicationProfile key={app.id} app={app}>
+        <Review records={[app]} />
+      </ApplicationProfile>
+    ) : (
+      <Missing section="applications" />
+    );
   }
   const visible = rows.filter((row) =>
     Object.entries(values).every(([key, value]) => !value || row[key] === value),
@@ -220,7 +195,9 @@ export default function Applications({ params }) {
                 {row.opening}
                 <p className="text-xs text-slate-500">{row.company}</p>
               </td>
-              <td>{row.eligibility}</td>
+              <td>
+                <Eligibility value={row.eligibility} />
+              </td>
               <td>
                 <Badge
                   tone={row.status === "Rejected" ? "red" : row.status === "Verified" ? "green" : "blue"}

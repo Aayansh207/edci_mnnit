@@ -25,6 +25,46 @@ export function localDate(date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+const resumeExamples = [
+  {
+    skills: ["React", "TypeScript", "CSS"],
+    project: "Campus timetable",
+    summary: "Built a mobile schedule with keyboard navigation and saved filters for six departments.",
+  },
+  {
+    skills: ["SQL", "Python", "Excel"],
+    project: "Canteen demand study",
+    summary: "Compared daily orders across three outlets and charted peak demand by meal period.",
+  },
+  {
+    skills: ["Figma", "Prototyping", "User research"],
+    project: "Library search",
+    summary: "Interviewed students and tested a redesigned book reservation flow.",
+  },
+  {
+    skills: ["Scheduling", "Excel", "Logistics"],
+    project: "Student innovation fair",
+    summary: "Coordinated room assignments and volunteer shifts for 24 project teams.",
+  },
+];
+
+// Enrich records saved by earlier previews without resetting their status history.
+export function withSampleProfiles(records) {
+  const applications = records.applications.map((app, index) => {
+    const graduation = Number(app.batch);
+    return {
+      enrollment: graduation - 4 + "DEMO" + String(index + 1).padStart(3, "0"),
+      degree: "B.Tech",
+      semester: app.batch === "2027" ? 7 : 5,
+      backlogs: 0,
+      transcript: app.eligibility === "Pending" ? "Pending verification" : "Verified",
+      resume: index === 5 ? null : resumeExamples[index % resumeExamples.length],
+      ...app,
+    };
+  });
+  return { ...records, applications };
+}
+
 export function sampleData() {
   const now = new Date();
   function day(offset) {
@@ -101,5 +141,5 @@ export function sampleData() {
     instructions: "Bring your student ID.",
     status: "Scheduled",
   }));
-  return { companies, openings, applications, interviews };
+  return withSampleProfiles({ companies, openings, applications, interviews });
 }

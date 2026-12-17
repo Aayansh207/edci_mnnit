@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { sampleData } from "./sample-data";
+import { sampleData, withSampleProfiles } from "./sample-data";
 
 export function useWorkspaceData(accountId, preview, pathname) {
   const key = "edci:sample:v1:" + accountId;
@@ -26,7 +26,7 @@ export function useWorkspaceData(accountId, preview, pathname) {
         )
       )
         throw new Error();
-      setData(records);
+      setData(saved ? withSampleProfiles(records) : records);
     } catch {
       setData(null);
       setError("Sample data could not be loaded. Retry or reset sample data.");

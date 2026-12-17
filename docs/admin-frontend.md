@@ -21,6 +21,10 @@ To try a mixed result, select Aarav Mehta and Arjun Das under Applications
 and choose **Verify**. Aarav advances and Arjun stays pending. Review each
 result, then open the applicant details to check the history.
 
+Open Aarav Mehta for a sample résumé preview and downloadable text copy.
+Arjun Das demonstrates pending eligibility and Sara Khan has no résumé.
+All sample profiles are fictional.
+
 ## Routes and shared components
 
 | Route | Purpose |
