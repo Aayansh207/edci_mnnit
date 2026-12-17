@@ -32,6 +32,12 @@ export default function PublicNavbar() {
           {/* Navigation Links */}
           <div className="hidden items-center space-x-8 rounded-lg p-3 md:flex">
             <Link
+              href="/"
+              className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+            >
+              Home
+            </Link>
+            <Link
               href="/about"
               className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
             >
