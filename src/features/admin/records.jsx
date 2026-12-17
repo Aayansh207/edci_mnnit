@@ -6,7 +6,7 @@ import { Action, Dialog } from "@/components/shared/recruitment-ui";
 import { useAdmin } from "./workspace";
 
 export function useSaveRecord(section, record) {
-  const { base, data, save } = useAdmin();
+  const { base, save } = useAdmin();
   const router = useRouter();
   const active = useRef(true);
   useEffect(() => {
@@ -16,12 +16,9 @@ export function useSaveRecord(section, record) {
     };
   }, []);
   return async (fields, notice) => {
-    const next = { ...record, ...fields, id: record?.id || crypto.randomUUID() };
-    const rows = record
-      ? data[section].map((row) => (row.id === record.id ? next : row))
-      : [next, ...data[section]];
-    if (!(await save({ ...data, [section]: rows }, notice))) return false;
-    if (!record && active.current) router.replace(base + "/" + section + "/" + next.id);
+    const result = await save({ type: "upsert", section, id: record?.id, fields }, notice);
+    if (!result) return false;
+    if (!record && active.current) router.replace(base + "/" + section + "/" + result.record.id);
     return true;
   };
 }

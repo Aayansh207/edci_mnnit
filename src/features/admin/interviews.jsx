@@ -47,7 +47,7 @@ function Interview({ interview }) {
               { value: "", label: "Select an applicant" },
               ...candidates.map((app) => ({
                 value: app.id,
-                label: app.name + " · " + data.openings.find((o) => o.id === app.openingId).title,
+                label: app.name + " · " + app.opening,
               })),
             ]}
           />

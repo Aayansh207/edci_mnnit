@@ -5,27 +5,20 @@ import { Action, Badge, DataTable, Field, Dialog } from "@/components/shared/rec
 import { useAdmin } from "./workspace";
 import { Missing } from "./records";
 import { ApplicationProfile, Eligibility } from "./application-profile";
-import { localDate } from "./sample-data";
-import { availableActions, reviewBatch } from "./sample-review";
 
 function Review({ records, clear }) {
-  const { data, save, permissions, saving } = useAdmin();
+  const { save, permissions, saving } = useAdmin();
   const [action, setAction] = useState("");
   const [results, setResults] = useState([]);
-  const choices = [...new Set(records.flatMap(availableActions))].filter(
+  const choices = [...new Set(records.flatMap((record) => record.allowedActions))].filter(
     (action) => action !== "Select" || permissions.finalSelection,
   );
   async function apply() {
     const ids = records.map((row) => row.id);
-    const { updated, results } = reviewBatch(data.applications, ids, action, localDate(new Date()));
     setAction("");
-    const count = results.filter((result) => !result.failure).length;
-    if (
-      count &&
-      !(await save({ ...data, applications: updated }, count + " of " + results.length + " updated."))
-    )
-      return;
-    setResults(results);
+    const result = await save({ type: "review", ids, action });
+    if (!result) return;
+    setResults(result.results);
     clear?.();
   }
   return (
@@ -95,11 +88,7 @@ export default function Applications({ params }) {
   const { base, data } = useAdmin();
   const [values, setValues] = useState({});
   const [selection, setSelection] = useState([]);
-  const rows = data.applications.map((app) => {
-    const opening = data.openings.find((item) => item.id === app.openingId);
-    const company = data.companies.find((item) => item.id === opening.companyId);
-    return { ...app, company: company.name, opening: opening.title };
-  });
+  const rows = data.applications;
   if (params?.id) {
     const app = rows.find((item) => item.id === params.id);
     return app ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { localPage } from "@/lib/pagination";
 import { EmptyState } from "./request-states";
 import { Button } from "@/components/ui/button";
 
@@ -88,12 +89,22 @@ export function Badge({ children, tone = "blue" }) {
   );
 }
 
-export function DataTable({ headers, rows, renderRow, empty = "No matching records.", pageSize = 8 }) {
-  const [page, setPage] = useState(1);
-  const count = Math.ceil(rows.length / pageSize);
-  const current = Math.min(page, count);
-  const start = (current - 1) * pageSize;
-  if (!rows.length) return <EmptyState title={empty} />;
+// A controlled page already contains just the rows returned by the server.
+export function DataTable({
+  headers,
+  rows,
+  renderRow,
+  empty = "No matching records.",
+  pageSize = 8,
+  page,
+  onPageChange,
+}) {
+  const [local, setLocal] = useState(1);
+  const result = page ?? localPage(rows, { page: local, pageSize });
+  const count = Math.ceil(result.total / result.pageSize);
+  const current = result.page;
+  const setPage = page ? onPageChange : setLocal;
+  if (!result.items.length) return <EmptyState title={empty} />;
   return (
     <>
       <div className="overflow-x-auto">
@@ -108,7 +119,7 @@ export function DataTable({ headers, rows, renderRow, empty = "No matching recor
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.slice(start, start + pageSize).map((row) => (
+            {result.items.map((row) => (
               <tr key={row.id} className="text-slate-600 hover:bg-slate-50/60 [&>td]:px-5 [&>td]:py-4">
                 {renderRow(row)}
               </tr>

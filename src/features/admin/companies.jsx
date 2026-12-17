@@ -6,7 +6,7 @@ import { RecordForm, ConfirmAction, Details, Missing, useSaveRecord } from "./re
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 
 function Company({ company }) {
-  const { base, data, save } = useAdmin();
+  const { base } = useAdmin();
   const [editing, setEditing] = useState(!company);
   const saveCompany = useSaveRecord("companies", company);
   const verb = company?.active ? "Deactivate" : "Activate";
@@ -17,12 +17,9 @@ function Company({ company }) {
         cancel={company ? () => setEditing(false) : null}
         onSave={async (fields) => {
           if (
-            data.companies.some(
-              (c) => c.id !== company?.id && c.name.toLowerCase() === fields.name.toLowerCase(),
-            )
+            (await saveCompany(company ? fields : { active: true, ...fields }, "Company saved.")) &&
+            company
           )
-            return "A company with this name already exists.";
-          if ((await saveCompany({ active: true, ...company, ...fields }, "Company saved.")) && company)
             setEditing(false);
         }}
       >
@@ -47,17 +44,7 @@ function Company({ company }) {
       <ConfirmAction
         label={verb}
         subject={company.name}
-        confirm={() =>
-          save(
-            {
-              ...data,
-              companies: data.companies.map((c) =>
-                c.id === company.id ? { ...c, active: !c.active } : c,
-              ),
-            },
-            "Company status updated.",
-          )
-        }
+        confirm={() => saveCompany({ active: !company.active }, "Company status updated.")}
       />
     </Details>
   );
