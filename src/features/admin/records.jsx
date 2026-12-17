@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Action, Dialog } from "@/components/shared/recruitment-ui";
 import { useAdmin } from "./workspace";
 
@@ -22,6 +22,7 @@ export function useSaveRecord(section, record) {
 export function RecordForm({ title, cancel, onSave, children }) {
   const [error, setError] = useState("");
   const router = useRouter();
+  const pathname = usePathname();
   function submit(event) {
     event.preventDefault();
     const values = {};
@@ -44,7 +45,7 @@ export function RecordForm({ title, cancel, onSave, children }) {
         </p>
       )}
       <div className="flex justify-end gap-3">
-        <Action secondary onClick={cancel || (() => router.back())}>
+        <Action secondary onClick={cancel || (() => router.replace(pathname.replace(/\/new$/, "")))}>
           Cancel
         </Action>
         <Action type="submit">Save</Action>
