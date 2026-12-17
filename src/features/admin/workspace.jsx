@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { LayoutDashboard, Menu, X, ChevronRight, Layers, FlaskConical } from "lucide-react";
 import { sampleData } from "./sample-data";
+import { Files } from "lucide-react";
 import { BriefcaseBusiness } from "lucide-react";
 import { Building2 } from "lucide-react";
 import "./workspace.css";
@@ -16,6 +17,7 @@ const sections = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["companies", "Companies", Building2],
   ["openings", "Openings", BriefcaseBusiness],
+  ["applications", "Applications", Files],
 ];
 
 function Account() {
