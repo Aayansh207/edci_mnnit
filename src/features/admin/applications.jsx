@@ -8,10 +8,12 @@ import { localDate } from "./sample-data";
 import { availableActions, reviewBatch } from "./sample-review";
 
 function Review({ records, clear }) {
-  const { data, save } = useAdmin();
+  const { data, save, permissions } = useAdmin();
   const [action, setAction] = useState("");
   const [results, setResults] = useState([]);
-  const choices = [...new Set(records.flatMap(availableActions))];
+  const choices = [...new Set(records.flatMap(availableActions))].filter(
+    (action) => action !== "Select" || permissions.finalSelection,
+  );
   function apply() {
     const ids = records.map((row) => row.id);
     const { updated, results } = reviewBatch(data.applications, ids, action, localDate(new Date()));

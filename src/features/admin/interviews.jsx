@@ -4,15 +4,14 @@ import { useState } from "react";
 import { useAdmin } from "./workspace";
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { Details, ConfirmAction, RecordForm, Missing, useSaveRecord } from "./records";
-import { ROLES } from "@/constants/roles";
 
 function Interview({ interview }) {
-  const { data, base, role } = useAdmin();
+  const { data, base, permissions } = useAdmin();
   const [editing, setEditing] = useState(!interview);
   const [mode, setMode] = useState(interview?.mode || "In person");
   const [feedback, setFeedback] = useState(false);
   const save = useSaveRecord("interviews", interview);
-  const canReadFeedback = [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(role);
+  const canReadFeedback = permissions.feedback;
   const candidates = data.applications.filter(
     (app) => app.status === "Interview" || app.id === interview?.applicationId,
   );

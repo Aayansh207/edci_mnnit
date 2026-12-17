@@ -17,7 +17,11 @@ import {
   Building2,
 } from "lucide-react";
 import { sampleData } from "./sample-data";
+import { STAFF_ROLES } from "@/constants/roles";
+import { permissionsFor } from "./permissions";
 import "./workspace.css";
+
+const roleKey = "edci:preview-role";
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
@@ -41,6 +45,12 @@ export default function Workspace({ children, account, preview = false }) {
   const base = preview ? "/admin-preview" : "/admin";
   const pathname = usePathname();
   const current = pathname.split("/")[2] || "dashboard";
+  const [previewRole, setPreviewRole] = useState(account.role);
+  const role = preview ? previewRole : account.role;
+  const permissions = permissionsFor(role);
+  const allowed =
+    permissions.sections.includes(current) &&
+    (!pathname.endsWith("/new") || permissions.create.includes(current));
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(null);
   const [message, setMessage] = useState("");
@@ -49,12 +59,16 @@ export default function Workspace({ children, account, preview = false }) {
 
   useEffect(() => {
     try {
+      if (preview) {
+        const savedRole = sessionStorage.getItem(roleKey);
+        if (STAFF_ROLES.includes(savedRole)) setPreviewRole(savedRole);
+      }
       const saved = sessionStorage.getItem(key);
       setData(saved ? JSON.parse(saved) : sampleData());
     } catch {
       setError("Sample data could not be loaded. Reset to try again.");
     }
-  }, [key]);
+  }, [key, preview]);
 
   function save(next, notice) {
     try {
@@ -76,7 +90,7 @@ export default function Workspace({ children, account, preview = false }) {
   }, [message]);
 
   return (
-    <AdminContext.Provider value={{ base, data, save, role: account.role }}>
+    <AdminContext.Provider value={{ base, data, save, role, permissions }}>
       <div className="staff min-h-screen bg-[#f6f7fb] text-slate-900">
         {open && (
           <button
@@ -105,18 +119,20 @@ export default function Workspace({ children, account, preview = false }) {
             </button>
           </div>
           <nav className="mt-12 space-y-1.5" aria-label="Recruitment">
-            {sections.map(([path, label, Icon]) => (
-              <Link
-                key={path}
-                onClick={() => setOpen(false)}
-                href={base + "/" + path}
-                aria-current={current === path ? "page" : undefined}
-                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white"
-              >
-                <Icon size={19} />
-                {label}
-              </Link>
-            ))}
+            {sections
+              .filter(([path]) => permissions.sections.includes(path))
+              .map(([path, label, Icon]) => (
+                <Link
+                  key={path}
+                  onClick={() => setOpen(false)}
+                  href={base + "/" + path}
+                  aria-current={current === path ? "page" : undefined}
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-300 hover:bg-white/10 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white"
+                >
+                  <Icon size={19} />
+                  {label}
+                </Link>
+              ))}
           </nav>
           <div className="mt-auto border-t border-white/10 px-3 pt-5 text-xs text-slate-300">
             <p className="flex items-center gap-2 font-medium text-white">
@@ -147,10 +163,37 @@ export default function Workspace({ children, account, preview = false }) {
               <span className="mr-2 rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
                 Sample data
               </span>
-              <div className="text-right">
-                <p className="text-sm font-semibold">{account.name}</p>
-                <p className="text-xs text-slate-500">{account.role.replaceAll("_", " ")}</p>
-              </div>
+              {preview ? (
+                <label className="grid gap-0.5 text-xs text-slate-500">
+                  Preview role
+                  <select
+                    aria-label="Preview role"
+                    value={role}
+                    className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm font-semibold text-slate-800"
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setPreviewRole(next);
+                      setMessage("");
+                      try {
+                        sessionStorage.setItem(roleKey, next);
+                      } catch {
+                        setError("This browser cannot remember your preview role.");
+                      }
+                    }}
+                  >
+                    {STAFF_ROLES.map((value) => (
+                      <option key={value} value={value}>
+                        {value.replaceAll("_", " ")}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <div className="text-right">
+                  <p className="text-sm font-semibold">{account.name}</p>
+                  <p className="text-xs text-slate-500">{role.replaceAll("_", " ")}</p>
+                </div>
+              )}
               {preview ? (
                 <span className="grid size-10 place-items-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800">
                   YP
@@ -174,13 +217,27 @@ export default function Workspace({ children, account, preview = false }) {
                 {message}
               </p>
             )}
-            {data
-              ? children
-              : !error && (
-                  <div role="status" className="h-56 animate-pulse rounded-xl bg-slate-200">
-                    <span className="sr-only">Loading records</span>
-                  </div>
-                )}
+            {data ? (
+              allowed ? (
+                <div key={role} className="space-y-6">
+                  {children}
+                </div>
+              ) : (
+                <section className="panel space-y-4 p-6" role="alert">
+                  <h1>Access restricted</h1>
+                  <p>Your current role cannot open this page.</p>
+                  <Link className="text-link" href={base + "/dashboard"}>
+                    Return to dashboard
+                  </Link>
+                </section>
+              )
+            ) : (
+              !error && (
+                <div role="status" className="h-56 animate-pulse rounded-xl bg-slate-200">
+                  <span className="sr-only">Loading records</span>
+                </div>
+              )
+            )}
           </main>
         </div>
       </div>

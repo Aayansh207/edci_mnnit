@@ -3,7 +3,7 @@
 ## Try the sample workspace
 
 Run `npm ci` from the repository root. For the frontend preview alone, run
-`npx next dev -H 127.0.0.1 -p 3030` and open
+`npm run preview:admin` and open
 [the preview](http://127.0.0.1:3030/admin-preview). Calling Next directly
 skips the Prisma predev step. This route is development-only and uses a
 fictional staff account. It works without Clerk keys or a database.
@@ -49,8 +49,17 @@ reads `DATABASE_URL` from the environment or `.env`.
 
 The provisional staff values in Clerk public metadata are `HR`, `ADMIN`
 and `SUPER_ADMIN`. Only Student and Startup are self-selectable during
-signup. The sample UI shows internal interview feedback to ADMIN and
-SUPER_ADMIN. Confirm the access matrix with the auth team before integration.
+signup. Use **Preview role** in development to switch roles within a tab.
+The provisional navigation and actions are as follows.
+
+| Role | Sample access |
+| --- | --- |
+| HR | Read openings, review applications and manage interviews |
+| ADMIN | HR actions plus companies, opening edits and publication, final selection and internal feedback |
+| SUPER_ADMIN | ADMIN actions plus archiving |
+
+Switching roles clears open forms. The protected layout takes its role from
+Clerk. The backend must check every request and omit restricted fields. Confirm the access matrix with the auth team before integration.
 
 Use `requestJson` from `src/lib/api-client.js` for same-origin API requests.
 It prefixes paths with `/api/`, includes session cookies and exposes HTTP
