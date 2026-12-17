@@ -1,0 +1,115 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Action, Dialog } from "@/components/shared/recruitment-ui";
+import { useAdmin } from "./workspace";
+
+export function useSaveRecord(section, record) {
+  const { base, data, save } = useAdmin();
+  const router = useRouter();
+  return (fields, notice) => {
+    const next = { ...record, ...fields, id: record?.id || crypto.randomUUID() };
+    const rows = record
+      ? data[section].map((row) => (row.id === record.id ? next : row))
+      : [next, ...data[section]];
+    if (!save({ ...data, [section]: rows }, notice)) return false;
+    if (!record) router.replace(base + "/" + section + "/" + next.id);
+    return true;
+  };
+}
+
+export function RecordForm({ title, cancel, onSave, children }) {
+  const [error, setError] = useState("");
+  const router = useRouter();
+  function submit(event) {
+    event.preventDefault();
+    const values = {};
+    for (const [name, value] of new FormData(event.currentTarget)) {
+      values[name] = value.trim();
+      if (!values[name] && event.currentTarget.elements.namedItem(name).required) {
+        setError("Enter a value for each required field.");
+        return;
+      }
+    }
+    setError(onSave(values) || "");
+  }
+  return (
+    <form onSubmit={submit} className="panel mx-auto max-w-2xl space-y-5 p-6">
+      <h1>{title}</h1>
+      {children}
+      {error && (
+        <p role="alert" className="text-sm text-rose-700">
+          {error}
+        </p>
+      )}
+      <div className="flex justify-end gap-3">
+        <Action secondary onClick={cancel || (() => router.back())}>
+          Cancel
+        </Action>
+        <Action type="submit">Save</Action>
+      </div>
+    </form>
+  );
+}
+
+export function Missing({ section }) {
+  const { base } = useAdmin();
+  return (
+    <div className="panel p-6">
+      <p role="alert">This record is unavailable.</p>
+      <Link className="text-link" href={base + "/" + section}>
+        Back to {section}
+      </Link>
+    </div>
+  );
+}
+
+export function Details({ title, back, fields, children }) {
+  return (
+    <section className="panel space-y-6 p-6">
+      <Link className="text-link" href={back}>
+        ← Back to list
+      </Link>
+      <h1 className="break-words">{title}</h1>
+      <dl className="grid gap-5 sm:grid-cols-2">
+        {Object.entries(fields).map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="mb-1 text-sm text-slate-500">{label}</dt>
+            <dd className="whitespace-pre-wrap break-words font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+    </section>
+  );
+}
+
+export function ConfirmAction({ label, subject, confirm }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Action secondary onClick={() => setOpen(true)}>
+        {label}
+      </Action>
+      {open && (
+        <Dialog close={close} title={label + " " + subject + "?"}>
+          <div className="flex justify-end gap-3">
+            <Action secondary onClick={close}>
+              Cancel
+            </Action>
+            <Action
+              onClick={() => {
+                close();
+                confirm();
+              }}
+            >
+              Confirm
+            </Action>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

@@ -6,11 +6,15 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { LayoutDashboard, Menu, X, ChevronRight, Layers, FlaskConical } from "lucide-react";
 import { sampleData } from "./sample-data";
+import { Building2 } from "lucide-react";
 import "./workspace.css";
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
-const sections = [["dashboard", "Dashboard", LayoutDashboard]];
+const sections = [
+  ["dashboard", "Dashboard", LayoutDashboard],
+  ["companies", "Companies", Building2],
+];
 
 function Account() {
   const { isLoaded, isSignedIn } = useAuth();
