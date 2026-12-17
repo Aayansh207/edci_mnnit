@@ -56,3 +56,43 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes float-x-right {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes float-x-left {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-10px);
+  }
+}
+
+.animate-float-x-even {
+  animation: float-x-right 5s ease-in-out infinite;
+}
+
+.animate-float-x-odd {
+  animation: float-x-left 5s ease-in-out infinite;
+}
+
+.animate-float-x-even:hover,
+.animate-float-x-odd:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-x-even,
+  .animate-float-x-odd {
+    animation: none;
+  }
+}
