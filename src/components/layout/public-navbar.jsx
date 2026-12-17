@@ -13,21 +13,18 @@ export default function PublicNavbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* EDCI Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 rounded-lg bg-black px-2.5 py-1 dark:bg-transparent dark:px-0 dark:py-0"
-          >
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md bg-black">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md">
               <Image
                 src="/images/edcilogo.jpeg"
                 alt="EDCI Logo"
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-md object-contain"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-md object-contain"
                 priority
               />
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">
+            <span className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
               eDCI
             </span>
           </Link>
