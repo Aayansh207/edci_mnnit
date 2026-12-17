@@ -1,0 +1,94 @@
+import { useCallback, useMemo, useEffect, useRef, useState } from "react";
+import { createSampleService } from "./sample-service";
+import { ApiError } from "@/lib/api-client";
+
+export function useWorkspaceData(accountId, preview, pathname) {
+  const service = useMemo(() => createSampleService(accountId), [accountId]);
+  const [data, setData] = useState(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
+  const [scenario, setScenario] = useState("normal");
+  const busy = useRef(false);
+  const timer = useRef(null);
+  const dismiss = useCallback(() => {
+    setError("");
+    setMessage("");
+  }, []);
+
+  const load = useCallback(() => {
+    try {
+      setData(service.load());
+    } catch {
+      setData(null);
+      setError("Sample data could not be loaded. Retry or reset sample data.");
+    } finally {
+      setLoading(false);
+    }
+  }, [service]);
+
+  useEffect(() => {
+    load();
+    return () => clearTimeout(timer.current);
+  }, [load]);
+
+  useEffect(() => {
+    if (data) setError("");
+  }, [pathname, data]);
+
+  function simulate(name) {
+    clearTimeout(timer.current);
+    dismiss();
+    setScenario(name);
+    setLoading(false);
+    if (name === "offline") {
+      setData(null);
+      setError("Could not reach the server. Check your connection and retry.");
+    } else if (name === "slow") {
+      setLoading(true);
+      timer.current = setTimeout(() => {
+        load();
+        setScenario("normal");
+      }, 1800);
+    } else if (!data) load();
+  }
+
+  async function save(command, notice) {
+    if (busy.current) return false;
+    busy.current = true;
+    setSaving(true);
+    dismiss();
+    try {
+      if (preview) await new Promise((resolve) => setTimeout(resolve, 350));
+      if (scenario === "failSave" && command.type !== "reset") {
+        setScenario("normal");
+        setError("The save failed. Your changes were not applied. Try again.");
+        return false;
+      }
+      const result = await service.mutate(command);
+      setData(result.data);
+      setMessage(result.notice || notice);
+      return result;
+    } catch (error) {
+      setError(
+        error instanceof ApiError
+          ? error.message
+          : "Could not save changes in this tab. Check browser storage and try again.",
+      );
+      return false;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }
+
+  async function reset() {
+    clearTimeout(timer.current);
+    setLoading(false);
+    setScenario("normal");
+    if (await save({ type: "reset" }, "Sample data reset.")) setResetCount((value) => value + 1);
+  }
+  return { data, save, saving, error, loading, message, reset, resetCount, simulate, scenario, dismiss };
+}

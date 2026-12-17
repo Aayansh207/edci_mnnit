@@ -5,7 +5,7 @@ import {
 } from "@clerk/nextjs/server";
 
 import { redirect } from "next/navigation";
-import { ROLES } from "@/constants/roles";
+import { ROLES, SIGNUP_ROLES } from "@/constants/roles";
 
 const VALID_ROLES = new Set(Object.values(ROLES));
 
@@ -29,7 +29,7 @@ export default async function CompleteSignupPage() {
   const requestedRole = user.unsafeMetadata?.requestedRole;
 
   // Validate against our allowed roles
-  const role = VALID_ROLES.has(requestedRole)
+  const role = SIGNUP_ROLES.includes(requestedRole)
     ? requestedRole
     : null;
 
