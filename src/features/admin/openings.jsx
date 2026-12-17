@@ -3,23 +3,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { useAdmin } from "./workspace";
-import { localDate } from "./sample-data";
+import { localDate } from "./dates";
 import { RecordForm, ConfirmAction, Details, Missing, useSaveRecord } from "./records";
 
-// Illustrative only. The API must supply allowed actions when connected.
-const sampleActions = {
-  Draft: { Publish: "Published", Archive: "Archived" },
-  Published: { Pause: "Paused", Close: "Closed" },
-  Paused: { Resume: "Published", Close: "Closed" },
-  Closed: { Archive: "Archived" },
-  Archived: {},
-};
 function Opening({ opening }) {
   const { base, data, permissions } = useAdmin();
   const [editing, setEditing] = useState(!opening);
-  const [error, setError] = useState("");
+
   const save = useSaveRecord("openings", opening);
-  const company = data.companies.find((c) => c.id === opening?.companyId);
+
   const choices = data.companies
     .filter((c) => c.active || c.id === opening?.companyId)
     .map((c) => ({ label: c.name, value: c.id }));
@@ -91,7 +83,7 @@ function Opening({ opening }) {
       title={opening.title}
       back={base + "/openings"}
       fields={{
-        Company: company.name,
+        Company: opening.company,
         Status: opening.status,
         Description: opening.description,
         Type: opening.type,
@@ -104,31 +96,18 @@ function Opening({ opening }) {
       {permissions.manageOpenings && !["Closed", "Archived"].includes(opening.status) && (
         <Action onClick={() => setEditing(true)}>Edit opening</Action>
       )}
-      {Object.entries(sampleActions[opening.status])
-        .filter(([label]) => permissions.manageOpenings && (label !== "Archive" || permissions.archive))
-        .map(([label, status]) => (
+      {opening.allowedActions
+        .filter(
+          ({ label }) => permissions.manageOpenings && (label !== "Archive" || permissions.archive),
+        )
+        .map(({ label, status }) => (
           <ConfirmAction
             key={label}
             label={label}
             subject={opening.title}
-            confirm={() => {
-              if (
-                status === "Published" &&
-                (!company.active || opening.deadline < localDate(new Date()))
-              ) {
-                setError("Check that the company is active and the deadline has not passed.");
-                return;
-              }
-              setError("");
-              save({ status }, "Opening status updated.");
-            }}
+            confirm={() => save({ status }, "Opening status updated.")}
           />
         ))}
-      {error && (
-        <p role="alert" className="text-rose-700">
-          {error}
-        </p>
-      )}
     </Details>
   );
 }
@@ -157,7 +136,7 @@ export default function Openings({ params }) {
         <div className="max-w-xs p-5">
           <Field
             label="Status"
-            options={["All", ...Object.keys(sampleActions)]}
+            options={["All", ...data.openingStatuses]}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           />
@@ -173,7 +152,7 @@ export default function Openings({ params }) {
                   {o.title}
                 </Link>
               </td>
-              <td>{data.companies.find((c) => c.id === o.companyId)?.name}</td>
+              <td>{o.company}</td>
               <td>{o.type}</td>
               <td>{o.deadline}</td>
               <td>

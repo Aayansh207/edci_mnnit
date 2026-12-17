@@ -1,3 +1,5 @@
+import { localDate } from "./dates.js";
+
 const candidates = [
   "Aarav Mehta",
   "Diya Kapoor",
@@ -20,10 +22,6 @@ const employers = [
   ["Cobalt AI", "AI", "Hyderabad"],
   ["Meridian", "Education", "Chennai"],
 ];
-
-export function localDate(date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
 
 const resumeExamples = [
   {

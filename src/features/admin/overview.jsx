@@ -3,7 +3,7 @@
 import { Building2, BriefcaseBusiness, Files, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { useAdmin } from "./workspace";
-import { localDate } from "./sample-data";
+import { localDate } from "./dates";
 import { Badge, DataTable } from "@/components/shared/recruitment-ui";
 
 export default function Overview() {
@@ -131,7 +131,6 @@ export default function Overview() {
           headers={["Applicant", "Opening", "Company", "Status", "Submitted"]}
           rows={applications.slice(0, 5)}
           renderRow={(app) => {
-            const opening = openings.find((item) => item.id === app.openingId);
             return (
               <>
                 <td>
@@ -139,8 +138,8 @@ export default function Overview() {
                     {app.name}
                   </Link>
                 </td>
-                <td>{opening.title}</td>
-                <td>{companies.find((c) => c.id === opening.companyId)?.name}</td>
+                <td>{app.opening}</td>
+                <td>{app.company}</td>
                 <td>
                   <Badge>{app.status}</Badge>
                 </td>

@@ -76,13 +76,24 @@ failures through `ApiError.status` and `ApiError.fields`. For example,
 `requestJson("auth/me")` reads the current user. Recruitment endpoints
 and their payloads are pending.
 
+The local adapter in `sample-service.js` loads sample records, prepares
+display fields and applies record changes or batch reviews. Keep storage in
+this adapter. `use-workspace-data.js` manages loading, saving and retry state.
+
+For integration, `requestPage(path, {page, pageSize, filters}, signal)` expects
+a one-based page with `items`, `total`, `page` and `pageSize`. Pass that result
+as `page` with `onPageChange` to `DataTable` to avoid slicing a page twice.
+`sendJson(path, method, fields, signal)` supports JSON writes. Adapt these
+provisional shapes to the agreed endpoints. Network errors use status 0
+and cancelled requests propagate the original abort error.
+
 - Replace sample reads and writes with authorized queries and mutations.
   Keep real student data and internal feedback out of session storage.
 - Request dashboard counts, activity, paginated filters, eligibility reasons,
   authorized resume URLs and application history from the server.
 - Render server-provided actions and validation errors. Map every bulk result
   by application ID. The sample transitions in `sample-review.js` and
-  `openings.jsx` illustrate UI states only.
+  `sample-service.js` illustrate UI states only.
 - Agree on interview time zones, feedback permissions and scheduling rules.
   The sample form uses browser-local time.
 - Confirm audit log and notification scope before adding those routes.
