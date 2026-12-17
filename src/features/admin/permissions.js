@@ -1,4 +1,4 @@
-import { ROLES } from "@/constants/roles";
+import { ROLES } from "../../constants/roles.js";
 
 // Provisional interface rules. The API will supply record-specific permissions.
 export function permissionsFor(role) {

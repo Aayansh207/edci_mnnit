@@ -11,6 +11,7 @@ fictional staff account. It works without Clerk keys or a database.
 Both the preview and protected screens currently use sample records. Changes
 live in session storage for the current tab and account. Use **Reset sample
 data** in the sidebar to restore the fixtures. Use fictional information only.
+Press Escape to close dialogs or the mobile menu.
 
 Click **Sample data** in the header for **Slow load**, **Empty records**,
 **Load error** and **Fail next save**. Retry a failed load with **Retry**.

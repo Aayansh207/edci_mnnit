@@ -9,6 +9,7 @@ export function useWorkspaceData(accountId, preview, pathname) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
   const [scenario, setScenario] = useState("normal");
   const busy = useRef(false);
   const timer = useRef(null);
@@ -87,7 +88,7 @@ export function useWorkspaceData(accountId, preview, pathname) {
     clearTimeout(timer.current);
     setLoading(false);
     setScenario("normal");
-    await save({ type: "reset" }, "Sample data reset.");
+    if (await save({ type: "reset" }, "Sample data reset.")) setResetCount((value) => value + 1);
   }
-  return { data, save, saving, error, loading, message, reset, simulate, scenario, dismiss };
+  return { data, save, saving, error, loading, message, reset, resetCount, simulate, scenario, dismiss };
 }

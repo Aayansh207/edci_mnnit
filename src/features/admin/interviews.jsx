@@ -29,8 +29,12 @@ function Interview({ interview }) {
             : null
         }
         onSave={async (fields) => {
-          if (new Date(fields.time).getTime() <= Date.now()) return "Choose a future date and time.";
-          if (mode === "Online" && !/^https:\/\//i.test(fields.venue))
+          if (!Number.isFinite(Date.parse(fields.time)) || Date.parse(fields.time) <= Date.now())
+            return "Choose a future date and time.";
+          if (
+            mode === "Online" &&
+            (!URL.canParse(fields.venue) || new URL(fields.venue).protocol !== "https:")
+          )
             return "Enter an HTTPS meeting link.";
           if ((await save({ ...fields, status: "Scheduled" }, "Interview scheduled.")) && interview)
             setEditing(false);
@@ -105,7 +109,14 @@ function Interview({ interview }) {
         Status: interview.status,
         Time: new Date(interview.time).toLocaleString("en-IN"),
         Mode: interview.mode,
-        [interview.mode === "Online" ? "Meeting link" : "Venue"]: interview.venue,
+        [interview.mode === "Online" ? "Meeting link" : "Venue"]:
+          interview.mode === "Online" && /^https:\/\//i.test(interview.venue) ? (
+            <a href={interview.venue} target="_blank" rel="noreferrer" className="text-link">
+              {interview.venue}
+            </a>
+          ) : (
+            interview.venue
+          ),
         Instructions: interview.instructions || "None",
         ...(canReadFeedback && interview.status === "Completed"
           ? { "Internal feedback": interview.feedback || "No feedback recorded" }
