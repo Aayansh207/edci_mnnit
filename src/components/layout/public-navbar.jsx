@@ -19,7 +19,7 @@ export default function PublicNavbar() {
                             />
                         </div>
                         <span className="text-xl font-bold tracking-tight text-white">
-                            EDCI
+                            eDCI
                         </span>
                     </Link>
 
