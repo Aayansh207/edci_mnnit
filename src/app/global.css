@@ -78,13 +78,13 @@
 .animate-marquee-ltr {
   display: flex;
   width: max-content;
-  animation: marquee-ltr 28s linear infinite;
+  animation: marquee-ltr 18s linear infinite;
 }
 
 .animate-marquee-rtl {
   display: flex;
   width: max-content;
-  animation: marquee-rtl 32s linear infinite;
+  animation: marquee-rtl 22s linear infinite;
 }
 
 .animate-marquee-ltr:hover,
