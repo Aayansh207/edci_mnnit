@@ -28,10 +28,13 @@ function Opening({ opening }) {
       <RecordForm
         title={opening ? "Edit opening" : "New opening"}
         cancel={opening ? () => setEditing(false) : null}
-        onSave={(fields) => {
+        onSave={async (fields) => {
           if (!data.companies.find((c) => c.id === fields.companyId)?.active)
             return "Choose an active company.";
-          if (save({ status: opening?.status || "Draft", ...fields }, "Opening saved.") && opening)
+          if (
+            (await save({ status: opening?.status || "Draft", ...fields }, "Opening saved.")) &&
+            opening
+          )
             setEditing(false);
         }}
       >

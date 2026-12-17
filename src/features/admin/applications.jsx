@@ -8,20 +8,20 @@ import { localDate } from "./sample-data";
 import { availableActions, reviewBatch } from "./sample-review";
 
 function Review({ records, clear }) {
-  const { data, save, permissions } = useAdmin();
+  const { data, save, permissions, saving } = useAdmin();
   const [action, setAction] = useState("");
   const [results, setResults] = useState([]);
   const choices = [...new Set(records.flatMap(availableActions))].filter(
     (action) => action !== "Select" || permissions.finalSelection,
   );
-  function apply() {
+  async function apply() {
     const ids = records.map((row) => row.id);
     const { updated, results } = reviewBatch(data.applications, ids, action, localDate(new Date()));
     setAction("");
     const count = results.filter((result) => !result.failure).length;
     if (
       count &&
-      !save({ ...data, applications: updated }, count + " of " + results.length + " updated.")
+      !(await save({ ...data, applications: updated }, count + " of " + results.length + " updated."))
     )
       return;
     setResults(results);
@@ -34,7 +34,7 @@ function Review({ records, clear }) {
           {clear && <strong className="mr-2 text-sm">{records.length} selected</strong>}
           {choices.length ? (
             choices.map((label) => (
-              <Action key={label} secondary onClick={() => setAction(label)}>
+              <Action disabled={saving} key={label} secondary onClick={() => setAction(label)}>
                 {label}
               </Action>
             ))

@@ -15,14 +15,14 @@ function Company({ company }) {
       <RecordForm
         title={company ? "Edit company" : "New company"}
         cancel={company ? () => setEditing(false) : null}
-        onSave={(fields) => {
+        onSave={async (fields) => {
           if (
             data.companies.some(
               (c) => c.id !== company?.id && c.name.toLowerCase() === fields.name.toLowerCase(),
             )
           )
             return "A company with this name already exists.";
-          if (saveCompany({ active: true, ...company, ...fields }, "Company saved.") && company)
+          if ((await saveCompany({ active: true, ...company, ...fields }, "Company saved.")) && company)
             setEditing(false);
         }}
       >
