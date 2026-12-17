@@ -74,7 +74,6 @@ export default function AboutPage() {
       <section className="relative overflow-hidden border-b border-zinc-200 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-100/70 via-white to-white dark:border-zinc-900 dark:from-purple-950/35 dark:via-black dark:to-black">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">
-            <Sparkles className="h-3.5 w-3.5" />
             <span>For MNNIT Students • Startup Talent Bridge</span>
           </div>
 

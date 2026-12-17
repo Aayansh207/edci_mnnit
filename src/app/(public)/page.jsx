@@ -130,7 +130,7 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 py-24 text-center sm:px-6 lg:px-8">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-white/80 px-4 py-1.5 text-xs font-medium tracking-wide text-purple-800 backdrop-blur-md dark:border-purple-400/30 dark:bg-black/60 dark:text-purple-200">
-            <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+    
             <span>EDC &amp; Innovation Hub • MNNIT Allahabad</span>
           </div>
 
