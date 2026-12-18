@@ -36,3 +36,4 @@ export default function StudentOpeningDetailPage({ params }) {
     </div>
   );
 }
+
