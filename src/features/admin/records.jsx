@@ -33,11 +33,15 @@ export function RecordForm({ title, cancel, onSave, children }) {
     if (saving) return;
     const values = {};
     for (const [name, value] of new FormData(event.currentTarget)) {
-      values[name] = value.trim();
-      if (!values[name] && event.currentTarget.elements.namedItem(name).required) {
-        const field = event.currentTarget.elements.namedItem(name);
-        field.focus();
-        setError("Enter a value for " + field.getAttribute("aria-label") + ".");
+      values[name] = typeof value === "string" ? value.trim() : value;
+      const field = event.currentTarget.elements.namedItem(name);
+      if (!values[name] && field && "required" in field && field.required) {
+        if ("focus" in field && typeof field.focus === "function") field.focus();
+        setError(
+          "Enter a value for " +
+            (("getAttribute" in field && field.getAttribute("aria-label")) || name) +
+            "."
+        );
         return;
       }
     }

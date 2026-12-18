@@ -61,6 +61,7 @@ export type OpeningMinAggregateOutputType = {
   maxSemester: number | null
   deadline: Date | null
   vacancies: number | null
+  additionalInstructions: string | null
   status: $Enums.OpeningStatus | null
   publishedAt: Date | null
   createdBy: string | null
@@ -86,6 +87,7 @@ export type OpeningMaxAggregateOutputType = {
   maxSemester: number | null
   deadline: Date | null
   vacancies: number | null
+  additionalInstructions: string | null
   status: $Enums.OpeningStatus | null
   publishedAt: Date | null
   createdBy: string | null
@@ -112,6 +114,7 @@ export type OpeningCountAggregateOutputType = {
   maxSemester: number
   deadline: number
   vacancies: number
+  additionalInstructions: number
   status: number
   publishedAt: number
   createdBy: number
@@ -157,6 +160,7 @@ export type OpeningMinAggregateInputType = {
   maxSemester?: true
   deadline?: true
   vacancies?: true
+  additionalInstructions?: true
   status?: true
   publishedAt?: true
   createdBy?: true
@@ -182,6 +186,7 @@ export type OpeningMaxAggregateInputType = {
   maxSemester?: true
   deadline?: true
   vacancies?: true
+  additionalInstructions?: true
   status?: true
   publishedAt?: true
   createdBy?: true
@@ -208,6 +213,7 @@ export type OpeningCountAggregateInputType = {
   maxSemester?: true
   deadline?: true
   vacancies?: true
+  additionalInstructions?: true
   status?: true
   publishedAt?: true
   createdBy?: true
@@ -321,6 +327,7 @@ export type OpeningGroupByOutputType = {
   maxSemester: number | null
   deadline: Date
   vacancies: number | null
+  additionalInstructions: string | null
   status: $Enums.OpeningStatus
   publishedAt: Date | null
   createdBy: string
@@ -370,6 +377,7 @@ export type OpeningWhereInput = {
   maxSemester?: Prisma.IntNullableFilter<"Opening"> | number | null
   deadline?: Prisma.DateTimeFilter<"Opening"> | Date | string
   vacancies?: Prisma.IntNullableFilter<"Opening"> | number | null
+  additionalInstructions?: Prisma.StringNullableFilter<"Opening"> | string | null
   status?: Prisma.EnumOpeningStatusFilter<"Opening"> | $Enums.OpeningStatus
   publishedAt?: Prisma.DateTimeNullableFilter<"Opening"> | Date | string | null
   createdBy?: Prisma.UuidFilter<"Opening"> | string
@@ -401,6 +409,7 @@ export type OpeningOrderByWithRelationInput = {
   maxSemester?: Prisma.SortOrderInput | Prisma.SortOrder
   deadline?: Prisma.SortOrder
   vacancies?: Prisma.SortOrderInput | Prisma.SortOrder
+  additionalInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -435,6 +444,7 @@ export type OpeningWhereUniqueInput = Prisma.AtLeast<{
   maxSemester?: Prisma.IntNullableFilter<"Opening"> | number | null
   deadline?: Prisma.DateTimeFilter<"Opening"> | Date | string
   vacancies?: Prisma.IntNullableFilter<"Opening"> | number | null
+  additionalInstructions?: Prisma.StringNullableFilter<"Opening"> | string | null
   status?: Prisma.EnumOpeningStatusFilter<"Opening"> | $Enums.OpeningStatus
   publishedAt?: Prisma.DateTimeNullableFilter<"Opening"> | Date | string | null
   createdBy?: Prisma.UuidFilter<"Opening"> | string
@@ -466,6 +476,7 @@ export type OpeningOrderByWithAggregationInput = {
   maxSemester?: Prisma.SortOrderInput | Prisma.SortOrder
   deadline?: Prisma.SortOrder
   vacancies?: Prisma.SortOrderInput | Prisma.SortOrder
+  additionalInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -500,6 +511,7 @@ export type OpeningScalarWhereWithAggregatesInput = {
   maxSemester?: Prisma.IntNullableWithAggregatesFilter<"Opening"> | number | null
   deadline?: Prisma.DateTimeWithAggregatesFilter<"Opening"> | Date | string
   vacancies?: Prisma.IntNullableWithAggregatesFilter<"Opening"> | number | null
+  additionalInstructions?: Prisma.StringNullableWithAggregatesFilter<"Opening"> | string | null
   status?: Prisma.EnumOpeningStatusWithAggregatesFilter<"Opening"> | $Enums.OpeningStatus
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Opening"> | Date | string | null
   createdBy?: Prisma.UuidWithAggregatesFilter<"Opening"> | string
@@ -525,6 +537,7 @@ export type OpeningCreateInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -554,6 +567,7 @@ export type OpeningUncheckedCreateInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -581,6 +595,7 @@ export type OpeningUpdateInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -610,6 +625,7 @@ export type OpeningUncheckedUpdateInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -638,6 +654,7 @@ export type OpeningCreateManyInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -663,6 +680,7 @@ export type OpeningUpdateManyMutationInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -687,6 +705,7 @@ export type OpeningUncheckedUpdateManyInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -731,6 +750,7 @@ export type OpeningCountOrderByAggregateInput = {
   maxSemester?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   vacancies?: Prisma.SortOrder
+  additionalInstructions?: Prisma.SortOrder
   status?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -765,6 +785,7 @@ export type OpeningMaxOrderByAggregateInput = {
   maxSemester?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   vacancies?: Prisma.SortOrder
+  additionalInstructions?: Prisma.SortOrder
   status?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -790,6 +811,7 @@ export type OpeningMinOrderByAggregateInput = {
   maxSemester?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   vacancies?: Prisma.SortOrder
+  additionalInstructions?: Prisma.SortOrder
   status?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -1024,6 +1046,7 @@ export type OpeningCreateWithoutCreatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -1052,6 +1075,7 @@ export type OpeningUncheckedCreateWithoutCreatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   updatedBy: string
@@ -1088,6 +1112,7 @@ export type OpeningCreateWithoutUpdatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -1116,6 +1141,7 @@ export type OpeningUncheckedCreateWithoutUpdatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1172,6 +1198,7 @@ export type OpeningScalarWhereInput = {
   maxSemester?: Prisma.IntNullableFilter<"Opening"> | number | null
   deadline?: Prisma.DateTimeFilter<"Opening"> | Date | string
   vacancies?: Prisma.IntNullableFilter<"Opening"> | number | null
+  additionalInstructions?: Prisma.StringNullableFilter<"Opening"> | string | null
   status?: Prisma.EnumOpeningStatusFilter<"Opening"> | $Enums.OpeningStatus
   publishedAt?: Prisma.DateTimeNullableFilter<"Opening"> | Date | string | null
   createdBy?: Prisma.UuidFilter<"Opening"> | string
@@ -1213,6 +1240,7 @@ export type OpeningCreateWithoutCompanyInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -1240,6 +1268,7 @@ export type OpeningUncheckedCreateWithoutCompanyInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1293,6 +1322,7 @@ export type OpeningCreateWithoutEligibleBranchesInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -1321,6 +1351,7 @@ export type OpeningUncheckedCreateWithoutEligibleBranchesInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1363,6 +1394,7 @@ export type OpeningUpdateWithoutEligibleBranchesInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1391,6 +1423,7 @@ export type OpeningUncheckedUpdateWithoutEligibleBranchesInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1417,6 +1450,7 @@ export type OpeningCreateWithoutApplicationsInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -1445,6 +1479,7 @@ export type OpeningUncheckedCreateWithoutApplicationsInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1487,6 +1522,7 @@ export type OpeningUpdateWithoutApplicationsInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1515,6 +1551,7 @@ export type OpeningUncheckedUpdateWithoutApplicationsInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1542,6 +1579,7 @@ export type OpeningCreateManyCreatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   updatedBy: string
@@ -1567,6 +1605,7 @@ export type OpeningCreateManyUpdatedByUserInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1591,6 +1630,7 @@ export type OpeningUpdateWithoutCreatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1619,6 +1659,7 @@ export type OpeningUncheckedUpdateWithoutCreatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1646,6 +1687,7 @@ export type OpeningUncheckedUpdateManyWithoutCreatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1670,6 +1712,7 @@ export type OpeningUpdateWithoutUpdatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1698,6 +1741,7 @@ export type OpeningUncheckedUpdateWithoutUpdatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1725,6 +1769,7 @@ export type OpeningUncheckedUpdateManyWithoutUpdatedByUserInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1749,6 +1794,7 @@ export type OpeningCreateManyCompanyInput = {
   maxSemester?: number | null
   deadline: Date | string
   vacancies?: number | null
+  additionalInstructions?: string | null
   status?: $Enums.OpeningStatus
   publishedAt?: Date | string | null
   createdBy: string
@@ -1774,6 +1820,7 @@ export type OpeningUpdateWithoutCompanyInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1801,6 +1848,7 @@ export type OpeningUncheckedUpdateWithoutCompanyInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1828,6 +1876,7 @@ export type OpeningUncheckedUpdateManyWithoutCompanyInput = {
   maxSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vacancies?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  additionalInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumOpeningStatusFieldUpdateOperationsInput | $Enums.OpeningStatus
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1894,6 +1943,7 @@ export type OpeningSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   maxSemester?: boolean
   deadline?: boolean
   vacancies?: boolean
+  additionalInstructions?: boolean
   status?: boolean
   publishedAt?: boolean
   createdBy?: boolean
@@ -1926,6 +1976,7 @@ export type OpeningSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   maxSemester?: boolean
   deadline?: boolean
   vacancies?: boolean
+  additionalInstructions?: boolean
   status?: boolean
   publishedAt?: boolean
   createdBy?: boolean
@@ -1955,6 +2006,7 @@ export type OpeningSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   maxSemester?: boolean
   deadline?: boolean
   vacancies?: boolean
+  additionalInstructions?: boolean
   status?: boolean
   publishedAt?: boolean
   createdBy?: boolean
@@ -1984,6 +2036,7 @@ export type OpeningSelectScalar = {
   maxSemester?: boolean
   deadline?: boolean
   vacancies?: boolean
+  additionalInstructions?: boolean
   status?: boolean
   publishedAt?: boolean
   createdBy?: boolean
@@ -1992,7 +2045,7 @@ export type OpeningSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OpeningOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "title" | "description" | "responsibilities" | "qualifications" | "employmentType" | "workMode" | "location" | "compensation" | "minCgpa" | "maxBacklogs" | "eligibleBatchYears" | "minSemester" | "maxSemester" | "deadline" | "vacancies" | "status" | "publishedAt" | "createdBy" | "updatedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["opening"]>
+export type OpeningOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "companyId" | "title" | "description" | "responsibilities" | "qualifications" | "employmentType" | "workMode" | "location" | "compensation" | "minCgpa" | "maxBacklogs" | "eligibleBatchYears" | "minSemester" | "maxSemester" | "deadline" | "vacancies" | "additionalInstructions" | "status" | "publishedAt" | "createdBy" | "updatedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["opening"]>
 export type OpeningInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -2039,6 +2092,7 @@ export type $OpeningPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     maxSemester: number | null
     deadline: Date
     vacancies: number | null
+    additionalInstructions: string | null
     status: $Enums.OpeningStatus
     publishedAt: Date | null
     createdBy: string
@@ -2490,6 +2544,7 @@ export interface OpeningFieldRefs {
   readonly maxSemester: Prisma.FieldRef<"Opening", 'Int'>
   readonly deadline: Prisma.FieldRef<"Opening", 'DateTime'>
   readonly vacancies: Prisma.FieldRef<"Opening", 'Int'>
+  readonly additionalInstructions: Prisma.FieldRef<"Opening", 'String'>
   readonly status: Prisma.FieldRef<"Opening", 'OpeningStatus'>
   readonly publishedAt: Prisma.FieldRef<"Opening", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"Opening", 'String'>

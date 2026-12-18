@@ -29,3 +29,14 @@ export function localPage(rows, { page = 1, pageSize = 8 } = {}) {
   const start = (current - 1) * pageSize;
   return { items: rows.slice(start, start + pageSize), page: current, total, pageSize };
 }
+
+/**
+ * Builds a standardized server-side page payload matching `requestPage`.
+ *
+ * @template T
+ * @param {{ items: T[], total: number, page: number, pageSize: number }} result
+ * @returns {Page<T>}
+ */
+export function buildPage({ items, total, page, pageSize }) {
+  return { items, total, page, pageSize };
+}
