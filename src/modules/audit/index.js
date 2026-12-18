@@ -1,1 +1,2 @@
-export { recordAuditLog } from "./audit.service";
+export { recordAuditLog, listAuditLogs } from "./audit.service";
+export { listAuditLogsQuerySchema } from "./audit.validation";
