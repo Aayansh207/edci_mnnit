@@ -88,7 +88,7 @@ function Sidebar({ current }) {
 
       <div className="mt-auto border-t border-white/10 px-3 pt-5 text-xs text-slate-400">
         <p className="font-medium text-slate-200">Student Portal</p>
-        <p className="mt-1">EDC Recruitment Hub</p>
+        <p className="mt-1">eD Recruitment Hub</p>
       </div>
     </>
   );
@@ -178,3 +178,4 @@ export default function StudentShell({ user, children }) {
     </div>
   );
 }
+
