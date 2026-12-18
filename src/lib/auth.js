@@ -1,43 +1,29 @@
-
-
-import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { ROLES } from "@/constants/roles";
+import { ACCOUNT_STATUS } from "@/constants/roles";
+import { resolveCurrentUser, normalizeRole } from "@/modules/auth";
 
-const VALID_ROLES = new Set(Object.values(ROLES));
+export { normalizeRole };
 
-export function normalizeRole(role) {
-  return VALID_ROLES.has(role) ? role : null;
-}
-
+/**
+ * Resolves the current authenticated user for Server Components.
+ * Returns null if unauthenticated.
+ */
 export async function getCurrentAppUser() {
-  const clerkUser = await currentUser();
-
-  if (!clerkUser) return null;
-
-  const primaryEmail = clerkUser.emailAddresses?.find(
-    (item) => item.id === clerkUser.primaryEmailAddressId
-  )?.emailAddress || null;
-
-  return {
-    id: clerkUser.id,
-    firstName: clerkUser.firstName || "",
-    lastName: clerkUser.lastName || "",
-    fullName: [
-      clerkUser.firstName,
-      clerkUser.lastName,
-    ].filter(Boolean).join(" "),
-    email: primaryEmail,
-    imageUrl: clerkUser.imageUrl,
-    role: normalizeRole(clerkUser.publicMetadata?.role),
-  };
+  return resolveCurrentUser();
 }
 
+/**
+ * Requires an authenticated, active user in Server Components.
+ */
 export async function requireUser() {
   const user = await getCurrentAppUser();
 
   if (!user) {
     redirect("/sign-in");
+  }
+
+  if (user.accountStatus !== ACCOUNT_STATUS.ACTIVE) {
+    redirect("/unauthorized");
   }
 
   if (!user.role) {
@@ -47,6 +33,9 @@ export async function requireUser() {
   return user;
 }
 
+/**
+ * Requires an authenticated, active user with one of `allowedRoles` in Server Components.
+ */
 export async function requireRole(allowedRoles) {
   const user = await requireUser();
 

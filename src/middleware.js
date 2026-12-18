@@ -1,7 +1,20 @@
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-import { clerkMiddleware } from "@clerk/nextjs/server";
+const isProtectedRoute = createRouteMatcher([
+  "/api/v1/(.*)",
+  "/api/auth/me",
+  "/admin(.*)",
+  "/student(.*)",
+  "/dashboard(.*)",
+  "/profile(.*)",
+  "/applications(.*)",
+]);
 
-export default clerkMiddleware();
+export default clerkMiddleware(async (auth, req) => {
+  if (isProtectedRoute(req)) {
+    await auth.protect();
+  }
+});
 
 export const config = {
   matcher: [
@@ -9,4 +22,3 @@ export const config = {
     "/(api|trpc)(.*)",
   ],
 };
-
