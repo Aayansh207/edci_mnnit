@@ -1,0 +1,33 @@
+import { ok, created, handleApiError } from "@/lib/api-response";
+import { parseBody } from "@/lib/validation";
+import { requireStudentContext } from "@/modules/auth";
+import {
+  listStudentResumes,
+  createStudentResume,
+  createResumeSchema,
+} from "@/modules/resumes";
+
+export async function GET() {
+  try {
+    const { studentProfile } = await requireStudentContext();
+    const resumes = await listStudentResumes(studentProfile.id);
+    return ok({ resumes });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(request) {
+  try {
+    const { user, studentProfile } = await requireStudentContext();
+    const payload = await parseBody(request, createResumeSchema);
+    const result = await createStudentResume({
+      userId: user.id,
+      studentId: studentProfile.id,
+      payload,
+    });
+    return created(result);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
