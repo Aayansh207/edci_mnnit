@@ -1,3 +1,5 @@
+import { StudentRecruitmentSection } from "@/features/student/student-portal";
+
 export default function StudentInterviewsPage() {
   return (
     <div className="space-y-6">
@@ -11,11 +13,7 @@ export default function StudentInterviewsPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm text-slate-500">
-          No interviews scheduled yet.
-        </p>
-      </section>
+      <StudentRecruitmentSection section="interviews" />
     </div>
   );
 }

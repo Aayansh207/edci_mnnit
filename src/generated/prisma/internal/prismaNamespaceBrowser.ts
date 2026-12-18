@@ -204,6 +204,7 @@ export const OpeningScalarFieldEnum = {
   maxSemester: 'maxSemester',
   deadline: 'deadline',
   vacancies: 'vacancies',
+  additionalInstructions: 'additionalInstructions',
   status: 'status',
   publishedAt: 'publishedAt',
   createdBy: 'createdBy',

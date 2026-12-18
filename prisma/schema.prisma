@@ -300,9 +300,10 @@ model Opening {
   eligibleBatchYears Int[]
   minSemester        Int?
   maxSemester        Int?
-  deadline           DateTime
-  vacancies          Int?
-  status             OpeningStatus  @default(DRAFT)
+  deadline               DateTime
+  vacancies              Int?
+  additionalInstructions String?        @db.Text
+  status                 OpeningStatus  @default(DRAFT)
   publishedAt        DateTime?
   createdBy          String         @db.Uuid
   updatedBy          String         @db.Uuid

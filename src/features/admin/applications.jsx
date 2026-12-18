@@ -1,17 +1,28 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Action, Badge, DataTable, Field, Dialog } from "@/components/shared/recruitment-ui";
+import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { useAdmin } from "./workspace";
 import { Missing } from "./records";
 import { ApplicationProfile, Eligibility } from "./application-profile";
+import {
+  bulkAdminApplicationAction,
+  fetchAdminApplication,
+  fetchAdminApplicationsPage,
+  fetchAdminCompaniesPage,
+  fetchAdminOpeningsPage,
+  fetchBranches,
+} from "./admin-api-service";
+import { APPLICATION_STATUS_VALUES, ELIGIBILITY_STATUS_VALUES } from "@/modules/applications/applications.constants";
 
-function Review({ records, clear }) {
+function PreviewReview({ records, clear }) {
   const { save, permissions, saving } = useAdmin();
   const [action, setAction] = useState("");
   const [results, setResults] = useState([]);
   const choices = [...new Set(records.flatMap((record) => record.allowedActions))].filter(
-    (action) => action !== "Select" || permissions.finalSelection,
+    (action) => action !== "Select" || permissions.finalSelection
   );
   async function apply() {
     const ids = records.map((row) => row.id);
@@ -76,7 +87,7 @@ function Review({ records, clear }) {
   );
 }
 
-const filters = {
+const previewFilters = {
   company: "Company",
   opening: "Opening",
   branch: "Branch",
@@ -84,7 +95,8 @@ const filters = {
   status: "Status",
   eligibility: "Eligibility",
 };
-export default function Applications({ params }) {
+
+function PreviewApplications({ params }) {
   const { base, data } = useAdmin();
   const [values, setValues] = useState({});
   const [selection, setSelection] = useState([]);
@@ -93,14 +105,14 @@ export default function Applications({ params }) {
     const app = rows.find((item) => item.id === params.id);
     return app ? (
       <ApplicationProfile key={app.id} app={app}>
-        <Review records={[app]} />
+        <PreviewReview records={[app]} />
       </ApplicationProfile>
     ) : (
       <Missing section="applications" />
     );
   }
   const visible = rows.filter((row) =>
-    Object.entries(values).every(([key, value]) => !value || row[key] === value),
+    Object.entries(values).every(([key, value]) => !value || row[key] === value)
   );
   function filter(key, value) {
     setSelection([]);
@@ -130,7 +142,7 @@ export default function Applications({ params }) {
       </div>
       <section className="panel">
         <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
-          {Object.entries(filters).map(([key, label]) => (
+          {Object.entries(previewFilters).map(([key, label]) => (
             <Field
               key={key}
               label={label}
@@ -147,7 +159,7 @@ export default function Applications({ params }) {
           />
         </div>
         <div className={selection.length ? "px-5 pb-5" : ""}>
-          <Review
+          <PreviewReview
             records={visible.filter((row) => selection.includes(row.id))}
             clear={() => setSelection([])}
           />
@@ -167,7 +179,7 @@ export default function Applications({ params }) {
                     setSelection(
                       event.target.checked
                         ? [...selection, row.id]
-                        : selection.filter((id) => id !== row.id),
+                        : selection.filter((id) => id !== row.id)
                     )
                   }
                 />
@@ -189,7 +201,9 @@ export default function Applications({ params }) {
               </td>
               <td>
                 <Badge
-                  tone={row.status === "Rejected" ? "red" : row.status === "Verified" ? "green" : "blue"}
+                  tone={
+                    row.status === "Rejected" ? "red" : row.status === "Verified" ? "green" : "blue"
+                  }
                 >
                   {row.status}
                 </Badge>
@@ -201,4 +215,403 @@ export default function Applications({ params }) {
       </section>
     </>
   );
+}
+
+function LiveReviewBar({ records, clear, onComplete }) {
+  const { saving, setSaving, notify, fail } = useAdmin();
+  const [selectedAction, setSelectedAction] = useState(null);
+  const [remarks, setRemarks] = useState("");
+  const [results, setResults] = useState([]);
+
+  const actionMap = new Map();
+  for (const record of records) {
+    for (const item of record.allowedActions || []) {
+      actionMap.set(item.action, item);
+    }
+  }
+  const choices = Array.from(actionMap.values());
+
+  async function apply() {
+    if (!selectedAction) return;
+    const applicationIds = records.map((row) => row.id);
+    const actionKey = selectedAction.action;
+    setSelectedAction(null);
+    setSaving(true);
+    try {
+      const response = await bulkAdminApplicationAction({
+        applicationIds,
+        action: actionKey,
+        remarks: remarks.trim() || undefined,
+      });
+      setRemarks("");
+      setResults(response.results || []);
+      notify(
+        `${response.summary?.succeeded ?? 0} of ${response.summary?.requested ?? applicationIds.length} updated.`
+      );
+      clear?.();
+      await onComplete?.();
+    } catch (err) {
+      fail(err?.message || "Unable to apply review action.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <>
+      {records.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {clear && <strong className="mr-2 text-sm">{records.length} selected</strong>}
+          {choices.length ? (
+            choices.map((item) => (
+              <Action
+                disabled={saving}
+                key={item.action}
+                secondary
+                onClick={() => setSelectedAction(item)}
+              >
+                {item.label}
+              </Action>
+            ))
+          ) : (
+            <p className="text-sm">No further actions available.</p>
+          )}
+        </div>
+      )}
+      {selectedAction && (
+        <Dialog
+          close={() => setSelectedAction(null)}
+          title={`${selectedAction.label} — ${records.length} selected`}
+        >
+          <ul className="mb-4 max-h-40 space-y-2 overflow-auto text-sm">
+            {records.map((record) => (
+              <li key={record.id} className="flex flex-wrap justify-between gap-2">
+                <span>{record.student?.fullName || "Applicant"}</span>
+                <span className="text-slate-500">{record.status.replaceAll("_", " ")}</span>
+              </li>
+            ))}
+          </ul>
+          <Field
+            label="Remarks (optional)"
+            multiline
+            rows={2}
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+          />
+          <div className="mt-5 flex justify-end gap-3">
+            <Action secondary onClick={() => setSelectedAction(null)}>
+              Cancel
+            </Action>
+            <Action onClick={apply}>Confirm</Action>
+          </div>
+        </Dialog>
+      )}
+      {!!results.length && (
+        <Dialog close={() => setResults([])} title="Review results">
+          <ul className="space-y-3 text-sm">
+            {results.map((item) => (
+              <li key={item.applicationId}>
+                {item.studentName || item.applicationId} ·{" "}
+                <span className={item.success ? "text-emerald-700" : "text-rose-700"}>
+                  {item.success ? `Updated to ${item.status}` : item.error}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5">
+            <Action onClick={() => setResults([])}>Done</Action>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+function LiveApplicationDetail({ id }) {
+  const [app, setApp] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(
+    async (signal) => {
+      setLoading(true);
+      setError("");
+      try {
+        const result = await fetchAdminApplication(id, signal);
+        setApp(result);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        setError(err?.message || "Could not load application.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [id]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  if (loading) return <LoadingRecords />;
+  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
+  if (!app) return <Missing section="applications" />;
+
+  return (
+    <ApplicationProfile key={app.id} app={app} onUpdated={setApp}>
+      <LiveReviewBar records={[app]} onComplete={() => load()} />
+    </ApplicationProfile>
+  );
+}
+
+function LiveApplications({ params }) {
+  const { base } = useAdmin();
+  const [filters, setFilters] = useState({});
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageData, setPageData] = useState(null);
+  const [selection, setSelection] = useState([]);
+  const [options, setOptions] = useState({ companies: [], openings: [], branches: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const id = params?.id;
+
+  useEffect(() => {
+    if (id) return;
+    const controller = new AbortController();
+    Promise.all([
+      fetchAdminCompaniesPage({ page: 1, pageSize: 100, filters: {} }, controller.signal),
+      fetchAdminOpeningsPage({ page: 1, pageSize: 100, filters: {} }, controller.signal),
+      fetchBranches(controller.signal),
+    ])
+      .then(([comp, open, branches]) => {
+        setOptions({
+          companies: comp.items || [],
+          openings: open.items || [],
+          branches: branches || [],
+        });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id]);
+
+  const load = useCallback(
+    async (signal) => {
+      if (id) return;
+      setLoading(true);
+      setError("");
+      try {
+        const result = await fetchAdminApplicationsPage(
+          {
+            page: pageNumber,
+            pageSize: 8,
+            filters,
+          },
+          signal
+        );
+        setPageData(result);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        setError(err?.message || "Could not load applications.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [id, pageNumber, filters]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  if (id) return <LiveApplicationDetail key={id} id={id} />;
+
+  const items = pageData?.items || [];
+
+  function setFilter(key, value) {
+    setSelection([]);
+    setPageNumber(1);
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  }
+
+  const checkbox = (
+    <input
+      type="checkbox"
+      aria-label="Select all applications on this page"
+      checked={!!items.length && selection.length === items.length}
+      onChange={(event) => setSelection(event.target.checked ? items.map((row) => row.id) : [])}
+    />
+  );
+
+  return (
+    <>
+      <div className="heading">
+        <h1>Applications</h1>
+        <Action
+          secondary
+          onClick={() => {
+            setSelection([]);
+            setPageNumber(1);
+            setFilters({});
+          }}
+        >
+          Clear filters
+        </Action>
+      </div>
+      {error && <ErrorNotice retry={() => load()}>{error}</ErrorNotice>}
+      <section className="panel">
+        <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+          <Field
+            label="Search"
+            placeholder="Student, enrollment or opening"
+            value={filters.search || ""}
+            onChange={(e) => setFilter("search", e.target.value)}
+          />
+          <Field
+            label="Company"
+            options={[
+              { value: "", label: "All" },
+              ...options.companies.map((c) => ({ value: c.id, label: c.name })),
+            ]}
+            value={filters.companyId || ""}
+            onChange={(e) => setFilter("companyId", e.target.value)}
+          />
+          <Field
+            label="Opening"
+            options={[
+              { value: "", label: "All" },
+              ...options.openings.map((o) => ({ value: o.id, label: o.title })),
+            ]}
+            value={filters.openingId || ""}
+            onChange={(e) => setFilter("openingId", e.target.value)}
+          />
+          <Field
+            label="Branch"
+            options={[
+              { value: "", label: "All" },
+              ...options.branches.map((b) => ({ value: b.id, label: b.code })),
+            ]}
+            value={filters.branchId || ""}
+            onChange={(e) => setFilter("branchId", e.target.value)}
+          />
+          <Field
+            label="Batch year"
+            type="number"
+            placeholder="e.g. 2027"
+            value={filters.batchYear || ""}
+            onChange={(e) => setFilter("batchYear", e.target.value)}
+          />
+          <Field
+            label="Status"
+            options={[
+              { value: "", label: "All" },
+              ...APPLICATION_STATUS_VALUES.map((s) => ({
+                value: s,
+                label: s.replaceAll("_", " "),
+              })),
+            ]}
+            value={filters.status || ""}
+            onChange={(e) => setFilter("status", e.target.value)}
+          />
+          <Field
+            label="Eligibility"
+            options={[
+              { value: "", label: "All" },
+              ...ELIGIBILITY_STATUS_VALUES.map((s) => ({
+                value: s,
+                label: s.replaceAll("_", " "),
+              })),
+            ]}
+            value={filters.eligibilityStatus || ""}
+            onChange={(e) => setFilter("eligibilityStatus", e.target.value)}
+          />
+          <Field
+            type="date"
+            label="Submitted on"
+            value={filters.submittedDate || ""}
+            onChange={(e) => setFilter("submittedDate", e.target.value)}
+          />
+        </div>
+        <div className={selection.length ? "px-5 pb-5" : ""}>
+          <LiveReviewBar
+            records={items.filter((row) => selection.includes(row.id))}
+            clear={() => setSelection([])}
+            onComplete={() => load()}
+          />
+        </div>
+        {loading ? (
+          <div className="p-5">
+            <LoadingRecords />
+          </div>
+        ) : (
+          pageData && (
+            <DataTable
+              headers={[checkbox, "Applicant", "Opening", "Eligibility", "Status", "Submitted"]}
+              page={pageData}
+              onPageChange={(next) => {
+                setSelection([]);
+                setPageNumber(next);
+              }}
+              renderRow={(row) => (
+                <>
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={"Select " + (row.student?.fullName || row.id)}
+                      checked={selection.includes(row.id)}
+                      onChange={(event) =>
+                        setSelection(
+                          event.target.checked
+                            ? [...selection, row.id]
+                            : selection.filter((item) => item !== row.id)
+                        )
+                      }
+                    />
+                  </td>
+                  <td>
+                    <Link className="text-link" href={base + "/applications/" + row.id}>
+                      {row.student?.fullName || "Applicant"}
+                    </Link>
+                    <p className="text-xs text-slate-500">
+                      {row.student?.branch?.code || "—"} · {row.student?.batchYear || "—"}
+                    </p>
+                  </td>
+                  <td>
+                    {row.opening?.title || "—"}
+                    <p className="text-xs text-slate-500">{row.opening?.company?.name || ""}</p>
+                  </td>
+                  <td>
+                    <Eligibility value={row.eligibilityStatus} />
+                  </td>
+                  <td>
+                    <Badge
+                      tone={
+                        row.status === "REJECTED" || row.status === "NOT_SELECTED"
+                          ? "red"
+                          : row.status === "VERIFIED" || row.status === "SELECTED" || row.status === "HIRED"
+                            ? "green"
+                            : "blue"
+                      }
+                    >
+                      {row.status.replaceAll("_", " ")}
+                    </Badge>
+                  </td>
+                  <td>{new Date(row.submittedAt).toLocaleDateString("en-IN")}</td>
+                </>
+              )}
+            />
+          )
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function Applications({ params }) {
+  const { preview } = useAdmin();
+  return preview ? <PreviewApplications params={params} /> : <LiveApplications params={params} />;
 }

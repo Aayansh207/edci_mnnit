@@ -1,3 +1,5 @@
+import { StudentRecruitmentSection } from "@/features/student/student-portal";
+
 export default function StudentApplicationsPage() {
   return (
     <div className="space-y-6">
@@ -10,11 +12,7 @@ export default function StudentApplicationsPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm text-slate-500">
-          You have not submitted any applications yet.
-        </p>
-      </section>
+      <StudentRecruitmentSection section="applications" />
     </div>
   );
 }

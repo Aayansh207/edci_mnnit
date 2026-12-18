@@ -1,17 +1,24 @@
 "use client";
+
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Download, FileText, GraduationCap, ListChecks } from "lucide-react";
-import { Action, Badge, Dialog } from "@/components/shared/recruitment-ui";
+import { ArrowLeft, Download, FileText, GraduationCap, ListChecks, ShieldAlert } from "lucide-react";
+import { Action, Badge, Dialog, Field } from "@/components/shared/recruitment-ui";
 import { useAdmin } from "./workspace";
+import { overrideAdminApplicationEligibility } from "./admin-api-service";
 
 export function Eligibility({ value }) {
-  return (
-    <Badge tone={value === "Eligible" ? "green" : value === "Pending" ? "amber" : "red"}>{value}</Badge>
-  );
+  const normalized = String(value || "").toUpperCase();
+  const tone =
+    normalized === "ELIGIBLE"
+      ? "green"
+      : normalized === "PENDING" || normalized === "NEEDS_REVIEW"
+        ? "amber"
+        : "red";
+  return <Badge tone={tone}>{String(value).replaceAll("_", " ")}</Badge>;
 }
 
-function Resume({ app }) {
+function PreviewResume({ app }) {
   const [open, setOpen] = useState(false);
   if (app.resumeUrl?.startsWith("https://"))
     return (
@@ -79,16 +86,128 @@ function Resume({ app }) {
   );
 }
 
-export function ApplicationProfile({ app, children }) {
-  const { base } = useAdmin();
+function LiveResume({ resume }) {
+  if (!resume?.downloadUrl) {
+    return <span className="text-sm text-slate-500">No resume attached</span>;
+  }
+  return (
+    <a
+      className="create gap-2"
+      href={resume.downloadUrl}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <Download size={16} />
+      {resume.title || resume.originalName || "Download resume"}
+    </a>
+  );
+}
+
+export function ApplicationProfile({ app, onUpdated, children }) {
+  const { base, preview, permissions, setSaving, notify, fail } = useAdmin();
+  const [overrideOpen, setOverrideOpen] = useState(false);
+  const [overrideStatus, setOverrideStatus] = useState(app.eligibilityStatus || "ELIGIBLE");
+  const [overrideReason, setOverrideReason] = useState("");
+
+  if (preview) {
+    const facts = {
+      Program: app.degree,
+      Branch: app.branch,
+      Graduation: app.batch,
+      Semester: app.semester,
+      CGPA: app.cgpa + " / 10",
+      "Active backlogs": app.backlogs,
+    };
+    return (
+      <>
+        <Link href={base + "/applications"} className="text-link inline-flex items-center gap-2">
+          <ArrowLeft size={16} />
+          Back to applications
+        </Link>
+        <section className="panel p-5 sm:p-6">
+          <div className="heading">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1>{app.name}</h1>
+                <Badge>{app.status}</Badge>
+              </div>
+              <p className="mt-2 break-words text-sm text-slate-600">
+                {app.email} · {app.enrollment}
+              </p>
+            </div>
+            <PreviewResume app={app} />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5">
+            <h2>
+              {app.opening} · {app.company}
+            </h2>
+            <span className="text-sm text-slate-500">Submitted {app.date}</span>
+          </div>
+        </section>
+        <div className="grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-5">
+            <section className="panel p-5 sm:p-6">
+              <h2 className="flex items-center gap-2">
+                <GraduationCap size={20} className="text-indigo-600" />
+                Academic snapshot
+              </h2>
+              <dl className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3">
+                {Object.entries(facts).map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-sm text-slate-500">{label}</dt>
+                    <dd className="mt-1 font-medium">{value ?? "Unavailable"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <section className="panel space-y-4 p-5 sm:p-6">
+              <div className="heading">
+                <h2 className="flex items-center gap-2">
+                  <ListChecks size={20} className="text-indigo-600" />
+                  Eligibility
+                </h2>
+                <Eligibility value={app.eligibility} />
+              </div>
+              <p className="text-sm text-slate-700">{app.reason}</p>
+              <p className="flex flex-wrap justify-between gap-2 text-sm text-slate-600">
+                Transcript <strong>{app.transcript}</strong>
+              </p>
+            </section>
+          </div>
+          <section className="panel p-5 sm:p-6">
+            <h2>Status history</h2>
+            <ol className="ml-2 mt-5 space-y-5 border-l border-indigo-200">
+              {app.history.map((event, index) => (
+                <li key={index} className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="-ml-1.5 size-3 rounded-full bg-indigo-500" />
+                  {event.status}
+                  <time className="ml-auto text-slate-500">{event.date}</time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+        <section className="panel space-y-4 p-5 sm:p-6">
+          <h2>Review actions</h2>
+          {children}
+        </section>
+      </>
+    );
+  }
+
+  const snapshot = app.eligibilitySnapshot || {};
+  const studentSnap = snapshot.studentSnapshot || {};
+  const studentEval = snapshot.student || {};
   const facts = {
-    Program: app.degree,
-    Branch: app.branch,
-    Graduation: app.batch,
-    Semester: app.semester,
-    CGPA: app.cgpa + " / 10",
-    "Active backlogs": app.backlogs,
+    Branch: studentSnap.branchName || app.student?.branch?.name || "—",
+    Graduation: studentSnap.batchYear ?? app.student?.batchYear ?? "—",
+    Semester: studentSnap.currentSemester ?? app.student?.currentSemester ?? "—",
+    CGPA: studentEval.percentageOrCgpa != null ? `${studentEval.percentageOrCgpa} / 10` : "Unavailable",
+    "Active backlogs": studentEval.backlogs ?? "Unavailable",
+    "Verification status": studentEval.academicVerificationStatus || "Unavailable",
   };
+  const reasons = Array.isArray(app.eligibilityReasons) ? app.eligibilityReasons : [];
+
   return (
     <>
       <Link href={base + "/applications"} className="text-link inline-flex items-center gap-2">
@@ -99,20 +218,22 @@ export function ApplicationProfile({ app, children }) {
         <div className="heading">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1>{app.name}</h1>
-              <Badge>{app.status}</Badge>
+              <h1>{app.student?.fullName || studentSnap.fullName || "Applicant"}</h1>
+              <Badge>{app.status.replaceAll("_", " ")}</Badge>
             </div>
             <p className="mt-2 break-words text-sm text-slate-600">
-              {app.email} · {app.enrollment}
+              {app.student?.email || studentSnap.email} · {app.student?.enrollmentNumber || studentSnap.enrollmentNumber}
             </p>
           </div>
-          <Resume app={app} />
+          <LiveResume resume={app.resume} />
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5">
           <h2>
-            {app.opening} · {app.company}
+            {app.opening?.title} · {app.opening?.company?.name}
           </h2>
-          <span className="text-sm text-slate-500">Submitted {app.date}</span>
+          <span className="text-sm text-slate-500">
+            Submitted {new Date(app.submittedAt).toLocaleString("en-IN")}
+          </span>
         </div>
       </section>
       <div className="grid items-start gap-5 xl:grid-cols-[1.6fr_1fr]">
@@ -137,22 +258,40 @@ export function ApplicationProfile({ app, children }) {
                 <ListChecks size={20} className="text-indigo-600" />
                 Eligibility
               </h2>
-              <Eligibility value={app.eligibility} />
+              <Eligibility value={app.eligibilityStatus} />
             </div>
-            <p className="text-sm text-slate-700">{app.reason}</p>
-            <p className="flex flex-wrap justify-between gap-2 text-sm text-slate-600">
-              Transcript <strong>{app.transcript}</strong>
-            </p>
+            {reasons.length > 0 ? (
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+                {reasons.map((reason, idx) => (
+                  <li key={idx}>{reason}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-700">All configured eligibility rules satisfied.</p>
+            )}
+            {permissions.finalSelection && (
+              <div className="pt-2">
+                <Action secondary onClick={() => setOverrideOpen(true)}>
+                  <ShieldAlert size={16} />
+                  Override eligibility
+                </Action>
+              </div>
+            )}
           </section>
         </div>
         <section className="panel p-5 sm:p-6">
           <h2>Status history</h2>
           <ol className="ml-2 mt-5 space-y-5 border-l border-indigo-200">
-            {app.history.map((event, index) => (
-              <li key={index} className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="-ml-1.5 size-3 rounded-full bg-indigo-500" />
-                {event.status}
-                <time className="ml-auto text-slate-500">{event.date}</time>
+            {(app.statusHistory || []).map((event) => (
+              <li key={event.id} className="space-y-1 pl-3 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="-ml-[1.15rem] size-3 rounded-full bg-indigo-500" />
+                  <span className="font-medium">{event.newStatus.replaceAll("_", " ")}</span>
+                  <time className="ml-auto text-xs text-slate-500">
+                    {new Date(event.createdAt).toLocaleDateString("en-IN")}
+                  </time>
+                </div>
+                {event.remarks && <p className="text-xs text-slate-600">{event.remarks}</p>}
               </li>
             ))}
           </ol>
@@ -162,6 +301,56 @@ export function ApplicationProfile({ app, children }) {
         <h2>Review actions</h2>
         {children}
       </section>
+      {overrideOpen && (
+        <Dialog title="Override application eligibility" close={() => setOverrideOpen(false)}>
+          <form
+            className="space-y-4"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setSaving(true);
+              try {
+                const updated = await overrideAdminApplicationEligibility(app.id, {
+                  eligibilityStatus: overrideStatus,
+                  reason: overrideReason,
+                });
+                onUpdated?.(updated);
+                setOverrideOpen(false);
+                setOverrideReason("");
+                notify("Eligibility overridden and audited.");
+              } catch (err) {
+                fail(err?.message || "Unable to override eligibility.");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            <Field
+              label="New eligibility status"
+              options={[
+                { value: "ELIGIBLE", label: "ELIGIBLE" },
+                { value: "NEEDS_REVIEW", label: "NEEDS REVIEW" },
+                { value: "INELIGIBLE", label: "INELIGIBLE" },
+              ]}
+              value={overrideStatus}
+              onChange={(e) => setOverrideStatus(e.target.value)}
+            />
+            <Field
+              label="Override reason (audited)"
+              multiline
+              rows={3}
+              required
+              value={overrideReason}
+              onChange={(e) => setOverrideReason(e.target.value)}
+            />
+            <div className="flex justify-end gap-3">
+              <Action secondary onClick={() => setOverrideOpen(false)}>
+                Cancel
+              </Action>
+              <Action type="submit">Apply override</Action>
+            </div>
+          </form>
+        </Dialog>
+      )}
     </>
   );
 }
