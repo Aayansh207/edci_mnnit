@@ -7,6 +7,8 @@ import {
   createResumeSchema,
 } from "@/modules/resumes";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const { studentProfile } = await requireStudentContext();

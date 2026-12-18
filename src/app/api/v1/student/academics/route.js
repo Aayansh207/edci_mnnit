@@ -7,6 +7,8 @@ import {
   createAcademicSchema,
 } from "@/modules/students";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const { studentProfile } = await requireStudentContext();

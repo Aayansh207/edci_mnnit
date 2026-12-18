@@ -8,6 +8,8 @@ import {
   updateStudentProfileSchema,
 } from "@/modules/students";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await requireApiRole([ROLES.STUDENT]);

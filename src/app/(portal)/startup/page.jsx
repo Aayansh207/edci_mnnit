@@ -1,10 +1,10 @@
 
 
 import { requireRole } from "@/lib/auth";
-import { ROLES } from "@/constants/roles";
+import { STARTUP_ROLE } from "@/constants/roles";
 
 export default async function StartupDashboard() {
-  const user = await requireRole([ROLES.STARTUP]);
+  const user = await requireRole([STARTUP_ROLE]);
 
   return (
     <main className="min-h-screen bg-slate-950 p-8 text-white">

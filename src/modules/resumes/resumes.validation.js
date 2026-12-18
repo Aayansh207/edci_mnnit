@@ -14,7 +14,7 @@ export const createResumeSchema = z.object({
       message: "Resume file must have a .pdf extension",
     }),
   mimeType: z.literal("application/pdf", {
-    errorMap: () => ({ message: "Only PDF resumes (application/pdf) are supported" }),
+    error: "Only PDF resumes (application/pdf) are supported",
   }),
   sizeBytes: z.coerce
     .number()

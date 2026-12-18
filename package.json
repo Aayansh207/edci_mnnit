@@ -4,28 +4,42 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview:admin": "next dev -H 127.0.0.1 -p 3030",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "node --test \"src/**/*.test.js\""
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint --no-eslintrc -c ops/eslint.json src scripts tests --ext .js,.jsx,.mjs --ignore-pattern src/generated",
+    "docker:build": "docker compose build web migrate",
+    "docker:up": "docker compose up -d --build --wait",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "typecheck": "tsc -p ops/tsconfig.json",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs",
+    "generate": "prisma generate --config prisma7.config.ts",
+    "migrate": "prisma migrate deploy --config prisma7.config.ts",
+    "prebuild": "npm run generate",
+    "predev": "npm run generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@clerk/nextjs": "^5.7.6",
     "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "^7.0.5",
-    "@prisma/client": "^5.22.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@tanstack/react-query": "^5.107.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
+    "dotenv": "^18.0.10",
     "gsap": "^3.15.1",
     "lucide-react": "^1.70.0",
     "next": "^14.2.3",
-    "prisma": "^5.22.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.91.0",
+    "server-only": "^0.0.1",
     "shadcn": "^4.23.0",
     "tailwind-merge": "^3.7.0",
     "tailwindcss-animate": "^1.0.7",
@@ -38,6 +52,10 @@
     "eslint": "^8.57.0",
     "eslint-config-next": "14.2.3",
     "postcss": "^8.5.32",
+    "prisma": "^7.10.1",
     "tailwindcss": "^3.4.19"
+  },
+  "optionalDependencies": {
+    "@next/swc-linux-arm64-musl": "^16.4.6"
   }
 }

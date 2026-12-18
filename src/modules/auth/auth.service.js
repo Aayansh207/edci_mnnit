@@ -1,5 +1,5 @@
 import { currentUser } from "@clerk/nextjs/server";
-import { ACCOUNT_STATUS, ROLES } from "@/constants/roles";
+import { ACCOUNT_STATUS, ROLES, STARTUP_ROLE } from "@/constants/roles";
 import { prisma } from "@/lib/prisma";
 import {
   ForbiddenError,
@@ -32,6 +32,15 @@ export async function resolveCurrentUser() {
   let dbUser = await prisma.user.findUnique({
     where: { clerkUserId: clerkUser.id },
   });
+
+  // Keep legacy startup accounts outside the recruitment database.
+  if (clerkUser.publicMetadata?.role === STARTUP_ROLE) {
+    return {
+      role: STARTUP_ROLE,
+      firstName: clerkUser.firstName ?? "",
+      accountStatus: dbUser?.accountStatus ?? ACCOUNT_STATUS.ACTIVE,
+    };
+  }
 
   if (!dbUser) {
     const metadataRole = normalizeRole(clerkUser.publicMetadata?.role);
@@ -69,6 +78,10 @@ export async function requireApiUser() {
 
   if (!user) {
     throw new UnauthorizedError("Authentication required");
+  }
+
+  if (user.role === STARTUP_ROLE) {
+    throw new ForbiddenError("Startup accounts cannot access recruitment APIs");
   }
 
   if (user.accountStatus !== ACCOUNT_STATUS.ACTIVE) {

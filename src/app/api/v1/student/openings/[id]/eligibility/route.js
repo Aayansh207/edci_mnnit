@@ -3,6 +3,8 @@ import { parseUuidParam } from "@/lib/validation";
 import { requireStudentContext } from "@/modules/auth";
 import { checkStudentOpeningEligibility } from "@/modules/eligibility";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(_request, { params }) {
   try {
     const { studentProfile } = await requireStudentContext();

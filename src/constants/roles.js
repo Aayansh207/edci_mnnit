@@ -11,6 +11,11 @@ export const ROLES = {
 
 export const ADMIN_ROLES = [ROLES.HR, ROLES.ADMIN, ROLES.SUPER_ADMIN];
 
+export const STAFF_ROLES = ADMIN_ROLES;
+// Legacy Clerk-only dashboard. Startup is not a recruitment API role.
+export const STARTUP_ROLE = "Startup";
+export const SIGNUP_ROLES = [ROLES.STUDENT, STARTUP_ROLE];
+
 export const ACCOUNT_STATUS = {
   ACTIVE: "ACTIVE",
   DISABLED: "DISABLED",
