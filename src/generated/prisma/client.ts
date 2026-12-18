@@ -46,3 +46,78 @@ export { Prisma }
  * 
  */
 export type SystemCheck = Prisma.SystemCheckModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Branch
+ * 
+ */
+export type Branch = Prisma.BranchModel
+/**
+ * Model StudentProfile
+ * 
+ */
+export type StudentProfile = Prisma.StudentProfileModel
+/**
+ * Model StudentAcademic
+ * 
+ */
+export type StudentAcademic = Prisma.StudentAcademicModel
+/**
+ * Model StudentResume
+ * 
+ */
+export type StudentResume = Prisma.StudentResumeModel
+/**
+ * Model Company
+ * 
+ */
+export type Company = Prisma.CompanyModel
+/**
+ * Model Opening
+ * 
+ */
+export type Opening = Prisma.OpeningModel
+/**
+ * Model OpeningEligibleBranch
+ * 
+ */
+export type OpeningEligibleBranch = Prisma.OpeningEligibleBranchModel
+/**
+ * Model Application
+ * 
+ */
+export type Application = Prisma.ApplicationModel
+/**
+ * Model ApplicationStatusHistory
+ * 
+ */
+export type ApplicationStatusHistory = Prisma.ApplicationStatusHistoryModel
+/**
+ * Model Interview
+ * 
+ */
+export type Interview = Prisma.InterviewModel
+/**
+ * Model InterviewFeedback
+ * 
+ */
+export type InterviewFeedback = Prisma.InterviewFeedbackModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
+ * Model File
+ * 
+ */
+export type File = Prisma.FileModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

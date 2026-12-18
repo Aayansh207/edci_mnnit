@@ -1,6 +1,6 @@
 
 import { requireUser } from "@/lib/auth";
-import { ROLES, STAFF_ROLES } from "@/constants/roles";
+import { STARTUP_ROLE, ROLES, STAFF_ROLES } from "@/constants/roles";
 import { redirect } from "next/navigation";
 
 export default async function DashboardRedirect() {
@@ -12,7 +12,7 @@ export default async function DashboardRedirect() {
     redirect("/student");
   }
 
-  if (user.role === ROLES.STARTUP) {
+  if (user.role === STARTUP_ROLE) {
     redirect("/startup");
   }
 
