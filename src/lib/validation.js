@@ -1,4 +1,18 @@
+import { z } from "zod";
 import { BadRequestError } from "./errors";
+
+const uuidSchema = z.string().uuid();
+
+/**
+ * Validates that a dynamic route parameter is a valid UUID.
+ */
+export function parseUuidParam(value, label = "id") {
+  const parsed = uuidSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new BadRequestError(`Invalid ${label}: expected a valid UUID`);
+  }
+  return parsed.data;
+}
 
 /**
  * Parses and validates a JSON request body against a Zod schema.
