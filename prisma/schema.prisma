@@ -1,0 +1,494 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums (SRS v2.0)
+// ============================================================================
+
+enum Role {
+  STUDENT
+  HR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum QualificationType {
+  CLASS_10
+  CLASS_12
+  DIPLOMA
+  UG
+  PG
+  OTHER
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  INTERN
+  PART_TIME
+  CONTRACT
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum OpeningStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  CLOSED
+  ARCHIVED
+}
+
+enum EligibilityStatus {
+  NOT_EVALUATED
+  ELIGIBLE
+  INELIGIBLE
+  NEEDS_REVIEW
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  SHORTLISTED
+  ON_HOLD
+  REJECTED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_COMPLETED
+  SELECTED
+  OFFERED
+  HIRED
+  NOT_SELECTED
+  WITHDRAWN
+}
+
+enum InterviewMode {
+  ONLINE
+  OFFLINE
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum InterviewRecommendation {
+  STRONG_YES
+  YES
+  HOLD
+  NO
+}
+
+enum NotificationType {
+  OPENING_PUBLISHED
+  APPLICATION_SUBMITTED
+  APPLICATION_VERIFIED
+  APPLICATION_SHORTLISTED
+  APPLICATION_REJECTED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_RESCHEDULED
+  INTERVIEW_CANCELLED
+  DECISION_UPDATED
+  SYSTEM
+}
+
+// ============================================================================
+// 1. users
+// ============================================================================
+
+model User {
+  id            String        @id @default(uuid()) @db.Uuid
+  clerkUserId   String        @unique
+  email         String        @unique
+  role          Role          @default(STUDENT)
+  accountStatus AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  studentProfile         StudentProfile?
+  uploadedFiles          File[]                     @relation("FileUploadedBy")
+  createdCompanies       Company[]                  @relation("CompanyCreatedBy")
+  updatedCompanies       Company[]                  @relation("CompanyUpdatedBy")
+  createdOpenings        Opening[]                  @relation("OpeningCreatedBy")
+  updatedOpenings        Opening[]                  @relation("OpeningUpdatedBy")
+  statusChanges          ApplicationStatusHistory[] @relation("StatusChangedBy")
+  createdInterviews      Interview[]                @relation("InterviewCreatedBy")
+  submittedFeedbacks     InterviewFeedback[]        @relation("FeedbackSubmittedBy")
+  notifications          Notification[]
+  auditLogs              AuditLog[]                 @relation("AuditActor")
+
+  @@index([clerkUserId])
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+// ============================================================================
+// 2. branches
+// ============================================================================
+
+model Branch {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     String
+  code     String  @unique
+  isActive Boolean @default(true)
+
+  studentProfiles         StudentProfile[]
+  openingEligibleBranches OpeningEligibleBranch[]
+
+  @@map("branches")
+}
+
+// ============================================================================
+// 3. student_profiles
+// ============================================================================
+
+model StudentProfile {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @db.Uuid
+  enrollmentNumber   String   @unique
+  fullName           String
+  phone              String
+  branchId           String   @db.Uuid
+  batchYear          Int
+  currentSemester    Int
+  profilePhotoFileId String?  @db.Uuid
+  profileCompleted   Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  profilePhotoFile File?             @relation("StudentProfilePhoto", fields: [profilePhotoFileId], references: [id], onDelete: SetNull)
+  academics        StudentAcademic[]
+  resumes          StudentResume[]
+  applications     Application[]
+
+  @@index([enrollmentNumber])
+  @@index([branchId])
+  @@index([batchYear])
+  @@map("student_profiles")
+}
+
+// ============================================================================
+// 4. student_academics
+// ============================================================================
+
+model StudentAcademic {
+  id                 String             @id @default(uuid()) @db.Uuid
+  studentId          String             @db.Uuid
+  qualification      QualificationType
+  institution        String
+  boardOrUniversity  String
+  passingYear        Int
+  percentageOrCgpa   Decimal            @db.Decimal(5, 2)
+  backlogs           Int                @default(0)
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("student_academics")
+}
+
+// ============================================================================
+// 5. student_resumes
+// ============================================================================
+
+model StudentResume {
+  id        String   @id @default(uuid()) @db.Uuid
+  studentId String   @db.Uuid
+  fileId    String   @db.Uuid
+  title     String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  file         File           @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  applications Application[]
+
+  @@index([studentId])
+  @@index([studentId, isDefault])
+  @@map("student_resumes")
+}
+
+// ============================================================================
+// 6. companies (Admin-controlled entity; no login/account)
+// ============================================================================
+
+model Company {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String
+  description   String?       @db.Text
+  website       String?
+  industry      String?
+  location      String?
+  logoFileId    String?       @db.Uuid
+  contactPerson String?
+  contactEmail  String?
+  contactPhone  String?
+  adminNotes    String?       @db.Text
+  status        CompanyStatus @default(ACTIVE)
+  createdBy     String        @db.Uuid
+  updatedBy     String        @db.Uuid
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  logoFile      File?     @relation("CompanyLogo", fields: [logoFileId], references: [id], onDelete: SetNull)
+  createdByUser User      @relation("CompanyCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updatedByUser User      @relation("CompanyUpdatedBy", fields: [updatedBy], references: [id], onDelete: Restrict)
+  openings      Opening[]
+
+  @@index([status, name])
+  @@map("companies")
+}
+
+// ============================================================================
+// 7. openings
+// ============================================================================
+
+model Opening {
+  id                 String         @id @default(uuid()) @db.Uuid
+  companyId          String         @db.Uuid
+  title              String
+  description        String         @db.Text
+  responsibilities   String?        @db.Text
+  qualifications     String?        @db.Text
+  employmentType     EmploymentType
+  workMode           WorkMode
+  location           String?
+  compensation       String?
+  minCgpa            Decimal?       @db.Decimal(4, 2)
+  maxBacklogs        Int?
+  eligibleBatchYears Int[]
+  minSemester        Int?
+  maxSemester        Int?
+  deadline           DateTime
+  vacancies          Int?
+  status             OpeningStatus  @default(DRAFT)
+  publishedAt        DateTime?
+  createdBy          String         @db.Uuid
+  updatedBy          String         @db.Uuid
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  company         Company                 @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdByUser   User                    @relation("OpeningCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  updatedByUser   User                    @relation("OpeningUpdatedBy", fields: [updatedBy], references: [id], onDelete: Restrict)
+  eligibleBranches OpeningEligibleBranch[]
+  applications    Application[]
+
+  @@index([companyId, status])
+  @@index([status, deadline])
+  @@index([createdAt])
+  @@map("openings")
+}
+
+// ============================================================================
+// 8. opening_eligible_branches
+// ============================================================================
+
+model OpeningEligibleBranch {
+  id        String @id @default(uuid()) @db.Uuid
+  openingId String @db.Uuid
+  branchId  String @db.Uuid
+
+  opening Opening @relation(fields: [openingId], references: [id], onDelete: Cascade)
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([openingId, branchId])
+  @@index([openingId])
+  @@index([branchId])
+  @@map("opening_eligible_branches")
+}
+
+// ============================================================================
+// 9. applications
+// ============================================================================
+
+model Application {
+  id                  String            @id @default(uuid()) @db.Uuid
+  studentId           String            @db.Uuid
+  openingId           String            @db.Uuid
+  resumeId            String            @db.Uuid
+  eligibilityStatus   EligibilityStatus @default(NOT_EVALUATED)
+  eligibilityReasons  Json?
+  eligibilitySnapshot Json?
+  status              ApplicationStatus @default(SUBMITTED)
+  submittedAt         DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  student       StudentProfile             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  opening       Opening                    @relation(fields: [openingId], references: [id], onDelete: Restrict)
+  resume        StudentResume              @relation(fields: [resumeId], references: [id], onDelete: Restrict)
+  statusHistory ApplicationStatusHistory[]
+  interviews    Interview[]
+
+  @@unique([studentId, openingId])
+  @@index([studentId, submittedAt])
+  @@index([openingId, status])
+  @@index([status, submittedAt])
+  @@map("applications")
+}
+
+// ============================================================================
+// 10. application_status_history
+// ============================================================================
+
+model ApplicationStatusHistory {
+  id            String             @id @default(uuid()) @db.Uuid
+  applicationId String             @db.Uuid
+  oldStatus     ApplicationStatus?
+  newStatus     ApplicationStatus
+  changedBy     String             @db.Uuid
+  remarks       String?            @db.Text
+  createdAt     DateTime           @default(now())
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedByUser User        @relation("StatusChangedBy", fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@index([applicationId, createdAt])
+  @@map("application_status_history")
+}
+
+// ============================================================================
+// 11. interviews
+// ============================================================================
+
+model Interview {
+  id            String          @id @default(uuid()) @db.Uuid
+  applicationId String          @db.Uuid
+  roundNumber   Int
+  title         String
+  scheduledAt   DateTime
+  endAt         DateTime?
+  mode          InterviewMode
+  venue         String?
+  meetingLink   String?
+  instructions  String?         @db.Text
+  status        InterviewStatus @default(SCHEDULED)
+  createdBy     String          @db.Uuid
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  application   Application         @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdByUser User                @relation("InterviewCreatedBy", fields: [createdBy], references: [id], onDelete: Restrict)
+  feedbacks     InterviewFeedback[]
+
+  @@index([applicationId, scheduledAt])
+  @@map("interviews")
+}
+
+// ============================================================================
+// 12. interview_feedback (Internal admin/HR only)
+// ============================================================================
+
+model InterviewFeedback {
+  id             String                   @id @default(uuid()) @db.Uuid
+  interviewId    String                   @db.Uuid
+  submittedBy    String                   @db.Uuid
+  rating         Decimal?                 @db.Decimal(3, 1)
+  feedback       String                   @db.Text
+  recommendation InterviewRecommendation?
+  createdAt      DateTime                 @default(now())
+
+  interview       Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  submittedByUser User      @relation("FeedbackSubmittedBy", fields: [submittedBy], references: [id], onDelete: Restrict)
+
+  @@index([interviewId])
+  @@map("interview_feedback")
+}
+
+// ============================================================================
+// 13. notifications
+// ============================================================================
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  title      String
+  message    String           @db.Text
+  type       NotificationType @default(SYSTEM)
+  entityType String?
+  entityId   String?          @db.Uuid
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+// ============================================================================
+// 14. files (Private object storage metadata)
+// ============================================================================
+
+model File {
+  id           String   @id @default(uuid()) @db.Uuid
+  storageKey   String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    BigInt
+  uploadedBy   String   @db.Uuid
+  createdAt    DateTime @default(now())
+
+  uploadedByUser        User             @relation("FileUploadedBy", fields: [uploadedBy], references: [id], onDelete: Restrict)
+  studentProfilePhotos  StudentProfile[] @relation("StudentProfilePhoto")
+  studentResumes        StudentResume[]
+  companyLogos          Company[]        @relation("CompanyLogo")
+
+  @@index([uploadedBy])
+  @@map("files")
+}
+
+// ============================================================================
+// 15. audit_logs
+// ============================================================================
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @db.Uuid
+  action     String
+  entityType String
+  entityId   String   @db.Uuid
+  oldValues  Json?
+  newValues  Json?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
