@@ -7,11 +7,18 @@
     "preview:admin": "next dev -H 127.0.0.1 -p 3030",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "docker:build": "npm run build && docker compose build web",
-    "docker:up": "npm run build && docker compose up -d --build",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint --no-eslintrc -c ops/eslint.json src scripts tests --ext .js,.jsx,.mjs --ignore-pattern src/generated",
+    "docker:build": "docker compose build web migrate",
+    "docker:up": "docker compose up -d --build --wait",
     "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f"
+    "docker:logs": "docker compose logs -f",
+    "typecheck": "tsc -p ops/tsconfig.json",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs",
+    "generate": "prisma generate --config prisma7.config.ts",
+    "migrate": "prisma migrate deploy --config prisma7.config.ts",
+    "prebuild": "npm run generate",
+    "predev": "npm run generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

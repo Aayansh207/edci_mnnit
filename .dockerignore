@@ -10,3 +10,9 @@ yarn-error.log*
 compose.yaml
 docs
 README.md
+
+node_modules
+.DS_Store
+.github
+ops
+*.md

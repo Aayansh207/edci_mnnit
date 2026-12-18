@@ -1,22 +1,13 @@
+import { ok, handleApiError } from "@/lib/api-response";
+import { requireApiUser } from "@/modules/auth";
 
-import { NextResponse } from "next/server";
-import { getCurrentAppUser } from "@/lib/auth";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentAppUser();
-
-  if (!user) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unauthenticated",
-      },
-      { status: 401 }
-    );
+  try {
+    const user = await requireApiUser();
+    return ok({ user });
+  } catch (error) {
+    return handleApiError(error);
   }
-
-  return NextResponse.json({
-    success: true,
-    user,
-  });
 }

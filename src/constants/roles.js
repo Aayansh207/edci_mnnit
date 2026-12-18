@@ -1,10 +1,45 @@
+/**
+ * System roles aligned with SRS v2.0 (Admin-Controlled Recruitment System).
+ * There is no STARTUP role in V1.
+ */
 export const ROLES = {
-  STUDENT: "Student",
-  STARTUP: "Startup",
+  STUDENT: "STUDENT",
   HR: "HR",
   ADMIN: "ADMIN",
   SUPER_ADMIN: "SUPER_ADMIN",
 };
 
-export const STAFF_ROLES = [ROLES.HR, ROLES.ADMIN, ROLES.SUPER_ADMIN];
-export const SIGNUP_ROLES = [ROLES.STUDENT, ROLES.STARTUP];
+export const ADMIN_ROLES = [ROLES.HR, ROLES.ADMIN, ROLES.SUPER_ADMIN];
+
+export const STAFF_ROLES = ADMIN_ROLES;
+// Legacy Clerk-only dashboard. Startup is not a recruitment API role.
+export const STARTUP_ROLE = "Startup";
+export const SIGNUP_ROLES = [ROLES.STUDENT, STARTUP_ROLE];
+
+export const ACCOUNT_STATUS = {
+  ACTIVE: "ACTIVE",
+  DISABLED: "DISABLED",
+};
+
+export const ELIGIBILITY_STATUS = {
+  NOT_EVALUATED: "NOT_EVALUATED",
+  ELIGIBLE: "ELIGIBLE",
+  INELIGIBLE: "INELIGIBLE",
+  NEEDS_REVIEW: "NEEDS_REVIEW",
+};
+
+export const APPLICATION_STATUS = {
+  SUBMITTED: "SUBMITTED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  VERIFIED: "VERIFIED",
+  SHORTLISTED: "SHORTLISTED",
+  ON_HOLD: "ON_HOLD",
+  REJECTED: "REJECTED",
+  INTERVIEW_SCHEDULED: "INTERVIEW_SCHEDULED",
+  INTERVIEW_COMPLETED: "INTERVIEW_COMPLETED",
+  SELECTED: "SELECTED",
+  OFFERED: "OFFERED",
+  HIRED: "HIRED",
+  NOT_SELECTED: "NOT_SELECTED",
+  WITHDRAWN: "WITHDRAWN",
+};

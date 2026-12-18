@@ -1,46 +1,30 @@
-# -----------------------------------------------------------------------------
-# Stage 1: Build Next.js application inside Docker
-# -----------------------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:22-bookworm-slim AS base
 WORKDIR /app
-RUN apk add --no-cache libc6-compat
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
-# Copy package definitions and host node_modules (avoids internet downloads)
-COPY package.json package-lock.json* ./
-COPY node_modules ./node_modules
+FROM base AS dependencies
+COPY package*.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY prisma ./prisma
+COPY prisma7.config.ts ./
+
+FROM dependencies AS migrate
+USER node
+CMD ["npm", "run", "migrate"]
+
+FROM dependencies AS builder
 COPY . .
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+# Route collection imports the Prisma singleton. No runtime credentials during build.
+RUN test -n "$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" && DATABASE_URL=postgresql://localhost/build npm run build
 
-# Build-time environment variables for Prisma 7 and Next.js
-ENV DATABASE_URL="postgresql://edci_user:development_password@localhost:5432/edci_mnnit?schema=public"
-ENV PRISMA_ENGINES_CHECKSUM_IGNORE_MISSING=1
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_ENV=production
-
-# Generate Prisma 7 Client and build Next.js standalone output
-RUN npx prisma generate
-RUN npx next build
-
-# -----------------------------------------------------------------------------
-# Stage 2: Production runner (lightweight, non-root)
-# -----------------------------------------------------------------------------
-FROM node:22-alpine AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-
-RUN apk add --no-cache libc6-compat
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
-
+FROM base AS runner
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=builder /app/public ./public
-RUN mkdir .next && chown nextjs:nodejs .next
-
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+USER node
 EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=8s --start-period=15s --retries=3 CMD ["node","-e","fetch('http://127.0.0.1:3000/api/health',{redirect:'error'}).then(async r=>{if(!r.ok||(await r.json()).status!=='healthy')process.exit(1)})"]
 CMD ["node", "server.js"]

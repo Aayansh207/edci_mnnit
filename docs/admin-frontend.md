@@ -54,7 +54,7 @@ Import them from student screens without importing the admin workspace.
 
 Normal routes use the existing Clerk setup. Set the team's development
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and server-only `CLERK_SECRET_KEY`
-in the ignored `.env.local`. On branches with a Prisma predev step, generation
+in the ignored `.env.local`. The regular `npm run dev` predev step also
 reads `DATABASE_URL` from the environment or `.env`.
 
 The provisional staff values in Clerk public metadata are `HR`, `ADMIN`

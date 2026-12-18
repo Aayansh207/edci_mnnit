@@ -1,40 +1,47 @@
+x-database-url: &database-url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+
 services:
   db:
     image: postgres:16-alpine
-    container_name: edci-postgres
-    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-edci_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development_password}
-      POSTGRES_DB: ${POSTGRES_DB:-edci_mnnit}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - edci_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-edci_user} -d ${POSTGRES_DB:-edci_mnnit}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 15
 
-  web:
+  migrate:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: edci-web
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
+      target: migrate
     environment:
-      - NODE_ENV=production
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-edci_user}:${POSTGRES_PASSWORD:-development_password}@db:5432/${POSTGRES_DB:-edci_mnnit}?schema=public
-      - PORT=3000
-      - HOSTNAME=0.0.0.0
+      DATABASE_URL: *database-url
     depends_on:
       db:
         condition: service_healthy
 
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: *database-url
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   edci_postgres_data:
-    name: edci_postgres_data
+    name: ${POSTGRES_VOLUME:-edci_postgres_data}

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const startTime = Date.now();
   try {
@@ -25,8 +27,8 @@ export async function GET() {
         },
       }
     );
-  } catch (error) {
-    console.error('[HealthCheck] Database connectivity failed:', error.message);
+  } catch {
+    console.error('[HealthCheck] Database connectivity failed');
     return NextResponse.json(
       {
         status: 'unhealthy',
