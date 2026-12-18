@@ -32,3 +32,4 @@ export default function StudentApplicationDetailPage({ params }) {
     </div>
   );
 }
+
