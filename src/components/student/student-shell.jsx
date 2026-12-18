@@ -54,7 +54,7 @@ function Sidebar({ current }) {
           <Layers size={23} />
         </span>
         <div>
-          <strong className="text-xl tracking-wide text-white">EDCI</strong>
+          <strong className="text-xl tracking-wide text-white">eDCI</strong>
           <p className="text-xs text-slate-300">MNNIT Allahabad</p>
         </div>
         <button
@@ -88,7 +88,7 @@ function Sidebar({ current }) {
 
       <div className="mt-auto border-t border-white/10 px-3 pt-5 text-xs text-slate-400">
         <p className="font-medium text-slate-200">Student Portal</p>
-        <p className="mt-1">eD Recruitment Hub</p>
+        <p className="mt-1">eDCI Recruitment Hub</p>
       </div>
     </>
   );
