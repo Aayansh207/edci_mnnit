@@ -19,7 +19,6 @@ docker run --rm --env-file /etc/edci/migrate.env "edci-migrate:$sha"
 
 exists() { docker container inspect "$1" >/dev/null 2>&1; }
 rollback() {
-  trap - ERR
   echo "Release failed, restoring previous application if present"
   if exists edci-web; then docker rm -f edci-web; fi
   if exists edci-previous; then
@@ -34,15 +33,13 @@ if exists edci-web; then
   if exists edci-previous; then docker rm -f edci-previous; fi
   docker stop edci-web
   docker rename edci-web edci-previous || { docker start edci-web; exit 1; }
-  trap rollback ERR
-  docker update --restart=no edci-previous
+  docker update --restart=no edci-previous || rollback
 fi
 
-trap rollback ERR
 docker run -d --restart=unless-stopped --name edci-web --env-file "$config" \
   --label "edci.release=$sha" --env "RELEASE_SHA=$sha" \
   --log-opt max-size=10m --log-opt max-file=3 \
-  -p 127.0.0.1:3000:3000 "edci-web:$sha"
+  -p 127.0.0.1:3000:3000 "edci-web:$sha" || rollback
 for attempt in {1..30}; do
   if [[ $(docker inspect -f '{{.State.Health.Status}}' edci-web) == healthy ]]; then
     echo "Healthy release $sha"
