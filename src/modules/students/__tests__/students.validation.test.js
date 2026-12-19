@@ -42,4 +42,28 @@ describe("PB-01: academic validation schemas", () => {
       );
     }
   });
+
+  it("rejects scores > 10 when gradeScale is CGPA_10 and accepts 55 for PERCENT_100", () => {
+    assert.throws(() =>
+      createAcademicSchema.parse({
+        qualification: "UG",
+        institution: "MNNIT",
+        boardOrUniversity: "MNNIT",
+        passingYear: 2027,
+        percentageOrCgpa: 55,
+        gradeScale: "CGPA_10",
+      })
+    );
+
+    const pct = createAcademicSchema.parse({
+      qualification: "CLASS_12",
+      institution: "School",
+      boardOrUniversity: "CBSE",
+      passingYear: 2023,
+      percentageOrCgpa: 55,
+      gradeScale: "PERCENT_100",
+    });
+    assert.equal(pct.gradeScale, "PERCENT_100");
+    assert.equal(pct.percentageOrCgpa, 55);
+  });
 });

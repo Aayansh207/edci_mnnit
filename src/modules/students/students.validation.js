@@ -44,23 +44,58 @@ export const QUALIFICATION_TYPES = [
   "OTHER",
 ];
 
+export const GRADE_SCALES = ["CGPA_10", "PERCENT_100"];
+
+export function validateScoreAgainstScale(score, gradeScale) {
+  if (score == null) return true;
+  if (gradeScale === "CGPA_10") {
+    return score >= 0 && score <= 10;
+  }
+  return score >= 0 && score <= 100;
+}
+
 const academicBaseFields = {
   qualification: z.enum(QUALIFICATION_TYPES),
   institution: z.string().trim().min(2).max(200),
   boardOrUniversity: z.string().trim().min(2).max(200),
   passingYear: strictNumeric(z.number().int().min(2000).max(2035)),
   percentageOrCgpa: strictNumeric(z.number().finite().min(0).max(100)),
+  gradeScale: z.enum(GRADE_SCALES),
   backlogs: strictNumeric(z.number().int().min(0).max(50)),
 };
 
-export const createAcademicSchema = z.object({
-  ...academicBaseFields,
-  backlogs: academicBaseFields.backlogs.default(0),
-});
+export const createAcademicSchema = z
+  .object({
+    ...academicBaseFields,
+    gradeScale: academicBaseFields.gradeScale.default("CGPA_10"),
+    backlogs: academicBaseFields.backlogs.default(0),
+  })
+  .superRefine((data, ctx) => {
+    if (!validateScoreAgainstScale(data.percentageOrCgpa, data.gradeScale)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["percentageOrCgpa"],
+        message: `Score must be between 0 and 10 when gradeScale is ${data.gradeScale}`,
+      });
+    }
+  });
 
 export const updateAcademicSchema = z
   .object(academicBaseFields)
   .partial()
   .refine((obj) => Object.keys(obj).length > 0, {
     message: "At least one academic field must be provided",
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.percentageOrCgpa !== undefined &&
+      data.gradeScale !== undefined &&
+      !validateScoreAgainstScale(data.percentageOrCgpa, data.gradeScale)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["percentageOrCgpa"],
+        message: `Score must be between 0 and 10 when gradeScale is ${data.gradeScale}`,
+      });
+    }
   });

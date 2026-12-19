@@ -14,4 +14,6 @@ export {
   createAcademicSchema,
   updateAcademicSchema,
   QUALIFICATION_TYPES,
+  GRADE_SCALES,
+  validateScoreAgainstScale,
 } from "./students.validation";

@@ -3,4 +3,7 @@ export {
   selectPrimaryAcademicRecord,
 } from "./eligibility.evaluator";
 
-export { checkStudentOpeningEligibility } from "./eligibility.service";
+export {
+  checkStudentOpeningEligibility,
+  isOpeningAcceptingApplications,
+} from "./eligibility.service";

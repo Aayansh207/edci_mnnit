@@ -1,6 +1,14 @@
 import { prisma } from "@/lib/prisma";
-import { BadRequestError, ForbiddenError, NotFoundError } from "@/lib/errors";
-import { createStudentProfileSchema } from "./students.validation";
+import {
+  BadRequestError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/lib/errors";
+import {
+  createStudentProfileSchema,
+  validateScoreAgainstScale,
+} from "./students.validation";
 
 const MANDATORY_PROFILE_FIELDS = [
   "enrollmentNumber",
@@ -187,14 +195,15 @@ const SUPPORTED_ACADEMIC_FIELDS = [
   "boardOrUniversity",
   "passingYear",
   "percentageOrCgpa",
+  "gradeScale",
   "backlogs",
 ];
 
 /**
  * Updates an academic record owned by `studentId`.
  * Only writes supported fields that were explicitly provided, preserves untouched
- * fields (including backlogs), and resets `verificationStatus` to PENDING only
- * when a value actually changed.
+ * fields (including backlogs), validates score against scale, and resets
+ * `verificationStatus` to PENDING only when a value actually changed.
  */
 export async function updateStudentAcademic(studentId, academicId, payload) {
   const existing = await prisma.studentAcademic.findUnique({
@@ -207,6 +216,20 @@ export async function updateStudentAcademic(studentId, academicId, payload) {
 
   if (existing.studentId !== studentId) {
     throw new ForbiddenError("You cannot modify another student's academic record");
+  }
+
+  const effectiveScore =
+    payload.percentageOrCgpa !== undefined
+      ? payload.percentageOrCgpa
+      : Number(existing.percentageOrCgpa);
+  const effectiveScale =
+    payload.gradeScale !== undefined ? payload.gradeScale : existing.gradeScale;
+
+  if (effectiveScale && !validateScoreAgainstScale(effectiveScore, effectiveScale)) {
+    throw new ValidationError(
+      `Score (${effectiveScore}) is out of range for gradeScale ${effectiveScale}`,
+      [{ path: "percentageOrCgpa", message: `Must be <= 10 for ${effectiveScale}` }]
+    );
   }
 
   const updateData = {};
