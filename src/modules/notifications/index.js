@@ -1,6 +1,7 @@
 export {
   sendNotification,
   sendBulkNotifications,
+  dispatchBatchedNotifications,
   getUnreadNotificationCount,
   listStudentNotifications,
   markNotificationAsRead,

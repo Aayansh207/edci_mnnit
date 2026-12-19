@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 import {
   EVENT_CONTRACTS,
@@ -99,5 +101,17 @@ describe("Cross-module event contracts", () => {
     assert.throws(() =>
       validateEventPayload(EVENT_NAMES.APPLICATION_SUBMITTED, { applicationId: "bad-uuid" })
     );
+  });
+
+  it("reconciles every event contract producer name with actual service exports", () => {
+    const rootDir = process.cwd();
+    for (const contract of Object.values(EVENT_CONTRACTS)) {
+      const match = contract.producer.match(/^([^\s]+)\s+\(([^)]+)\)/);
+      assert.ok(match, `Invalid producer format: ${contract.producer}`);
+      const [, relPath, fnName] = match;
+      const source = fs.readFileSync(path.join(rootDir, relPath), "utf8");
+      const fnRegex = new RegExp(`function\\s+${fnName}\\b`);
+      assert.match(source, fnRegex, `Producer ${fnName} not found in ${relPath}`);
+    }
   });
 });

@@ -1,12 +1,79 @@
 import { listParams } from "./pagination.js";
 
 export class ApiError extends Error {
-  constructor(message, status, fields = {}) {
+  /**
+   * @param {string} message
+   * @param {number} status
+   * @param {Record<string, string>} [fields]
+   * @param {{ code?: string, details?: unknown }} [meta]
+   */
+  constructor(message, status, fields = {}, meta = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fields = fields;
+    this.code = meta.code;
+    this.details = meta.details;
   }
+}
+
+function appendFieldMessage(fields, key, message) {
+  if (!message) return;
+  if (!fields[key]) {
+    fields[key] = message;
+  } else if (!fields[key].split("; ").includes(message)) {
+    fields[key] = `${fields[key]}; ${message}`;
+  }
+}
+
+function normalizeIssuePath(path) {
+  if (Array.isArray(path)) {
+    return path.length > 0 ? path.map(String).join(".") : "_form";
+  }
+  if (typeof path === "string") {
+    const trimmed = path.trim();
+    return trimmed.length > 0 ? trimmed : "_form";
+  }
+  return "_form";
+}
+
+/**
+ * Converts backend `error.details` issues and legacy `errors` / `error.fields` maps
+ * into a flat `{ [path]: string }` field-error map. Empty paths and plain string
+ * reasons map to `_form`.
+ *
+ * @param {unknown} details
+ * @param {unknown} legacyFields
+ * @returns {Record<string, string>}
+ */
+export function normalizeFieldErrors(details, legacyFields) {
+  /** @type {Record<string, string>} */
+  const fields = {};
+
+  if (legacyFields && typeof legacyFields === "object" && !Array.isArray(legacyFields)) {
+    for (const [key, value] of Object.entries(legacyFields)) {
+      if (typeof value === "string" && value.trim()) {
+        appendFieldMessage(fields, key || "_form", value);
+      }
+    }
+  }
+
+  if (Array.isArray(details)) {
+    for (const issue of details) {
+      if (typeof issue === "string") {
+        appendFieldMessage(fields, "_form", issue);
+        continue;
+      }
+      if (issue && typeof issue === "object") {
+        const msg = typeof issue.message === "string" ? issue.message : "";
+        if (!msg) continue;
+        const key = normalizeIssuePath(issue.path);
+        appendFieldMessage(fields, key, msg);
+      }
+    }
+  }
+
+  return fields;
 }
 
 /**
@@ -28,21 +95,39 @@ export async function requestJson(path, options = {}) {
       credentials: "same-origin",
     });
   } catch (error) {
-    if (options.signal?.aborted || error.name === "AbortError") throw error;
+    if (options.signal?.aborted || error?.name === "AbortError") throw error;
     throw new ApiError("Could not reach the server. Check your connection and retry.", 0);
   }
   if (response.status === 204) return undefined;
-  const data = await response.json().catch((error) => {
-    if (options.signal?.aborted || error.name === "AbortError") throw error;
-    return null;
-  });
+
+  let text = "";
+  try {
+    text = await response.text();
+  } catch (error) {
+    if (options.signal?.aborted || error?.name === "AbortError") throw error;
+    text = "";
+  }
+
+  let data = null;
+  if (text && text.trim().length > 0) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
+
   if (!response.ok || data?.success === false || data === null) {
     const fallback =
       response.status === 401 ? "Session expired. Sign in again." : "Unable to complete the request.";
+    const code = data?.error?.code ?? data?.code;
+    const details = data?.error?.details ?? data?.details;
+    const fields = normalizeFieldErrors(details, data?.errors ?? data?.error?.fields);
     throw new ApiError(
-      data?.message || data?.error?.message || fallback,
+      data?.error?.message || data?.message || fallback,
       response.status,
-      data?.errors ?? data?.error?.fields,
+      fields,
+      { code, details }
     );
   }
   return data;
