@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request) {
   try {
-    await requireApiRole(ADMIN_ROLES);
+    const user = await requireApiRole(ADMIN_ROLES);
     const query = parseQuery(request.nextUrl.searchParams, listCompaniesQuerySchema);
-    const page = await listAdminCompanies(query);
+    const page = await listAdminCompanies(query, user.role);
     return ok(page);
   } catch (error) {
     return handleApiError(error);

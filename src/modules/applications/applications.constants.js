@@ -120,11 +120,24 @@ export function canRolePerformFinalDecision(role) {
 
 /**
  * Computes UI/API-allowed admin review actions for an application given its status,
- * eligibility, and the caller's role.
+ * eligibility, interview round state, and the caller's role.
+ * Raw MOVE_TO_INTERVIEW / COMPLETE_INTERVIEW actions are only offered when
+ * underlying interview records satisfy synchronization constraints.
  */
 export function getAllowedApplicationActions(application, role) {
   const allowedTargets = ALLOWED_APPLICATION_TRANSITIONS[application.status] || [];
   const actions = [];
+
+  const counts =
+    application._interviewCounts ??
+    (Array.isArray(application.interviews)
+      ? {
+          active: application.interviews.filter((iv) =>
+            ["SCHEDULED", "RESCHEDULED"].includes(iv.status)
+          ).length,
+          completed: application.interviews.filter((iv) => iv.status === "COMPLETED").length,
+        }
+      : null);
 
   for (const [actionKey, config] of Object.entries(BULK_ACTIONS)) {
     if (config.requiresFinalRole && !canRolePerformFinalDecision(role)) continue;
@@ -139,6 +152,13 @@ export function getAllowedApplicationActions(application, role) {
       continue;
     }
     if (!allowedTargets.includes(config.targetStatus)) continue;
+    if (actionKey === "MOVE_TO_INTERVIEW" && (!counts || counts.active === 0)) continue;
+    if (
+      actionKey === "COMPLETE_INTERVIEW" &&
+      (!counts || counts.active > 0 || counts.completed === 0)
+    ) {
+      continue;
+    }
     actions.push({
       action: actionKey,
       label: config.label,

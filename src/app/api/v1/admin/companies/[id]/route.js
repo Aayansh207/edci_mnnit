@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   try {
-    await requireApiRole(ADMIN_ROLES);
+    const user = await requireApiRole(ADMIN_ROLES);
     const companyId = parseUuidParam(params?.id, "company id");
-    const company = await getAdminCompanyById(companyId);
+    const company = await getAdminCompanyById(companyId, user.role);
     return ok({ company });
   } catch (error) {
     return handleApiError(error);

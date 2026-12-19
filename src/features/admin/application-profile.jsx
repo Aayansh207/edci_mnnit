@@ -198,14 +198,23 @@ export function ApplicationProfile({ app, onUpdated, children }) {
   const snapshot = app.eligibilitySnapshot || {};
   const studentSnap = snapshot.studentSnapshot || {};
   const studentEval = snapshot.student || {};
+  const scoreLabel =
+    studentEval.percentageOrCgpa != null
+      ? studentEval.gradeScale === "PERCENT_100"
+        ? `${studentEval.percentageOrCgpa}%`
+        : studentEval.gradeScale === "CGPA_10"
+          ? `${studentEval.percentageOrCgpa} / 10`
+          : `${studentEval.percentageOrCgpa} (scale unset)`
+      : "Unavailable";
   const facts = {
     Branch: studentSnap.branchName || app.student?.branch?.name || "—",
     Graduation: studentSnap.batchYear ?? app.student?.batchYear ?? "—",
     Semester: studentSnap.currentSemester ?? app.student?.currentSemester ?? "—",
-    CGPA: studentEval.percentageOrCgpa != null ? `${studentEval.percentageOrCgpa} / 10` : "Unavailable",
+    Score: scoreLabel,
     "Active backlogs": studentEval.backlogs ?? "Unavailable",
     "Verification status": studentEval.academicVerificationStatus || "Unavailable",
   };
+  const overrides = Array.isArray(snapshot.overrides) ? snapshot.overrides : [];
   const reasons = Array.isArray(app.eligibilityReasons) ? app.eligibilityReasons : [];
 
   return (
@@ -269,6 +278,25 @@ export function ApplicationProfile({ app, onUpdated, children }) {
             ) : (
               <p className="text-sm text-slate-700">All configured eligibility rules satisfied.</p>
             )}
+            {overrides.length > 0 && (
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Internal override history (staff-only)
+                </h3>
+                <ul className="space-y-2 text-xs text-slate-600">
+                  {overrides.map((item, idx) => (
+                    <li key={idx} className="rounded-lg bg-slate-50 p-2.5">
+                      <span className="font-medium text-slate-800">
+                        {item.previousStatus} → {item.newStatus}
+                      </span>{" "}
+                      by {item.actorEmail || "staff"} on{" "}
+                      {new Date(item.overriddenAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                      {item.reason && <p className="mt-1 text-slate-700">{item.reason}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {permissions.finalSelection && (
               <div className="pt-2">
                 <Action secondary onClick={() => setOverrideOpen(true)}>
@@ -291,7 +319,12 @@ export function ApplicationProfile({ app, onUpdated, children }) {
                     {new Date(event.createdAt).toLocaleDateString("en-IN")}
                   </time>
                 </div>
-                {event.remarks && <p className="text-xs text-slate-600">{event.remarks}</p>}
+                {event.remarks && (
+                  <p className="text-xs text-slate-600">
+                    <span className="font-medium text-slate-500">Internal: </span>
+                    {event.remarks}
+                  </p>
+                )}
               </li>
             ))}
           </ol>
@@ -307,6 +340,10 @@ export function ApplicationProfile({ app, onUpdated, children }) {
             className="space-y-4"
             onSubmit={async (event) => {
               event.preventDefault();
+              if (overrideReason.trim().length < 3) {
+                fail("Override reason must be at least 3 characters.");
+                return;
+              }
               setSaving(true);
               try {
                 const updated = await overrideAdminApplicationEligibility(app.id, {

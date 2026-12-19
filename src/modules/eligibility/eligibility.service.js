@@ -3,6 +3,18 @@ import { NotFoundError } from "@/lib/errors";
 import { evaluateEligibility } from "./eligibility.evaluator";
 
 /**
+ * Shared Prisma `where` predicate for openings accepting student discovery
+ * and applications (PUBLISHED, ACTIVE company, deadline strictly in the future).
+ */
+export function getAcceptingOpeningsWhere(now = new Date()) {
+  return {
+    status: "PUBLISHED",
+    deadline: { gt: now },
+    company: { status: "ACTIVE" },
+  };
+}
+
+/**
  * Shared visibility & deadline predicate for published openings.
  * Rejects at exact deadline equality (`deadline <= now`).
  */

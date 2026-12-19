@@ -9,7 +9,7 @@ import { buildPage } from "@/lib/pagination";
 import { recordAuditLog } from "@/modules/audit";
 import { sendBulkNotifications } from "@/modules/notifications";
 import { toPublicCompanyDto } from "@/modules/companies";
-import { evaluateEligibility } from "@/modules/eligibility";
+import { evaluateEligibility, getAcceptingOpeningsWhere } from "@/modules/eligibility";
 import {
   canTransitionOpeningStatus,
   getAllowedOpeningActions,
@@ -25,13 +25,18 @@ function formatBranches(eligibleBranches = []) {
 }
 
 function buildCriteriaSnapshot(opening) {
+  const eligibleBatchYears = [...new Set(opening.eligibleBatchYears ?? [])].sort((a, b) => a - b);
+  const eligibleBranchIds = [
+    ...new Set((opening.eligibleBranches || []).map((item) => item.branchId)),
+  ].sort();
+
   return {
     minCgpa: opening.minCgpa != null ? Number(opening.minCgpa) : null,
     maxBacklogs: opening.maxBacklogs ?? null,
-    eligibleBatchYears: opening.eligibleBatchYears ?? [],
+    eligibleBatchYears,
     minSemester: opening.minSemester ?? null,
     maxSemester: opening.maxSemester ?? null,
-    eligibleBranchIds: (opening.eligibleBranches || []).map((item) => item.branchId),
+    eligibleBranchIds,
   };
 }
 
@@ -141,11 +146,11 @@ const ADMIN_OPENING_INCLUDE = {
   _count: { select: { applications: true } },
 };
 
-async function validateBranchIds(branchIds = []) {
-  const uniqueIds = [...new Set(branchIds)];
+async function validateBranchIds(branchIds = [], db = prisma) {
+  const uniqueIds = [...new Set(branchIds)].sort();
   if (uniqueIds.length === 0) return [];
 
-  const found = await prisma.branch.findMany({
+  const found = await db.branch.findMany({
     where: { id: { in: uniqueIds }, isActive: true },
     select: { id: true },
   });
@@ -184,7 +189,7 @@ export async function listAdminOpenings(query) {
     prisma.opening.findMany({
       where,
       include: ADMIN_OPENING_INCLUDE,
-      orderBy: [{ createdAt: "desc" }],
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
@@ -294,66 +299,85 @@ export async function createOpening({ userId, payload }) {
 }
 
 /**
- * Updates an opening while preventing edits to CLOSED or ARCHIVED openings
- * and auditing material eligibility changes.
+ * Updates an opening atomically while preserving omitted fields and eligibility
+ * relations, blocking edits to CLOSED or ARCHIVED openings, and auditing
+ * material eligibility criteria changes on PUBLISHED openings.
  */
 export async function updateOpening({ openingId, userId, payload }) {
-  const existing = await prisma.opening.findUnique({
-    where: { id: openingId },
-    include: {
-      company: { select: { id: true, status: true } },
-      eligibleBranches: { select: { branchId: true } },
-    },
-  });
-
-  if (!existing) {
-    throw new NotFoundError("Opening not found");
-  }
-
-  if (existing.status === OPENING_STATUSES.CLOSED || existing.status === OPENING_STATUSES.ARCHIVED) {
-    throw new ConflictError(`Cannot modify an opening in ${existing.status} status`);
-  }
-
-  if (payload.companyId && payload.companyId !== existing.companyId) {
-    const company = await prisma.company.findUnique({
-      where: { id: payload.companyId },
-      select: { id: true, status: true },
-    });
-    if (!company) {
-      throw new NotFoundError("Referenced company was not found");
-    }
-    if (existing.status === OPENING_STATUSES.PUBLISHED && company.status !== "ACTIVE") {
-      throw new ConflictError("Published openings cannot be assigned to an inactive company");
-    }
-  }
-
-  const nextMinSem = payload.minSemester !== undefined ? payload.minSemester : existing.minSemester;
-  const nextMaxSem = payload.maxSemester !== undefined ? payload.maxSemester : existing.maxSemester;
-  if (nextMinSem != null && nextMaxSem != null && nextMinSem > nextMaxSem) {
-    throw new ValidationError("Maximum semester must be greater than or equal to minimum semester", [
-      { path: "maxSemester", message: "Maximum semester must be >= minimum semester" },
-    ]);
-  }
-
-  const branchIds =
-    payload.eligibleBranchIds !== undefined
-      ? await validateBranchIds(payload.eligibleBranchIds)
-      : null;
-
-  const batchYears =
-    payload.eligibleBatchYears !== undefined
-      ? [...new Set(payload.eligibleBatchYears)].sort((a, b) => a - b)
-      : undefined;
-
-  const oldCriteria = buildCriteriaSnapshot(existing);
-
   const updatedOpening = await prisma.$transaction(async (tx) => {
+    // Follow global lock order: companies (FOR SHARE) -> openings (FOR UPDATE)
+    if (payload.companyId) {
+      await tx.$queryRaw`SELECT id FROM companies WHERE id = ${payload.companyId}::uuid FOR SHARE`;
+    }
+
+    await tx.$queryRaw`SELECT id FROM openings WHERE id = ${openingId}::uuid FOR UPDATE`;
+
+    const existing = await tx.opening.findUnique({
+      where: { id: openingId },
+      include: {
+        company: { select: { id: true, status: true } },
+        eligibleBranches: { select: { branchId: true } },
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Opening not found");
+    }
+
+    if (
+      existing.status === OPENING_STATUSES.CLOSED ||
+      existing.status === OPENING_STATUSES.ARCHIVED
+    ) {
+      throw new ConflictError(`Cannot modify an opening in ${existing.status} status`);
+    }
+
+    if (payload.companyId && payload.companyId !== existing.companyId) {
+      const company = await tx.company.findUnique({
+        where: { id: payload.companyId },
+        select: { id: true, status: true },
+      });
+      if (!company) {
+        throw new NotFoundError("Referenced company was not found");
+      }
+      if (existing.status === OPENING_STATUSES.PUBLISHED && company.status !== "ACTIVE") {
+        throw new ConflictError("Published openings cannot be assigned to an inactive company");
+      }
+    }
+
+    const nextMinSem = payload.minSemester !== undefined ? payload.minSemester : existing.minSemester;
+    const nextMaxSem = payload.maxSemester !== undefined ? payload.maxSemester : existing.maxSemester;
+    if (nextMinSem != null && nextMaxSem != null && nextMinSem > nextMaxSem) {
+      throw new ValidationError(
+        "Maximum semester must be greater than or equal to minimum semester",
+        [{ path: "maxSemester", message: "Maximum semester must be >= minimum semester" }]
+      );
+    }
+
+    const branchIds =
+      payload.eligibleBranchIds !== undefined
+        ? await validateBranchIds(payload.eligibleBranchIds, tx)
+        : null;
+
+    const batchYears =
+      payload.eligibleBatchYears !== undefined
+        ? [...new Set(payload.eligibleBatchYears)].sort((a, b) => a - b)
+        : undefined;
+
+    const oldCriteria = buildCriteriaSnapshot(existing);
+
     if (branchIds !== null) {
-      await tx.openingEligibleBranch.deleteMany({ where: { openingId } });
-      if (branchIds.length > 0) {
-        await tx.openingEligibleBranch.createMany({
-          data: branchIds.map((branchId) => ({ openingId, branchId })),
-        });
+      const existingBranchIds = [...new Set(existing.eligibleBranches.map((b) => b.branchId))].sort();
+      const branchesDiffer =
+        existingBranchIds.length !== branchIds.length ||
+        existingBranchIds.some((branchId, idx) => branchId !== branchIds[idx]);
+
+      if (branchesDiffer) {
+        await tx.openingEligibleBranch.deleteMany({ where: { openingId } });
+        if (branchIds.length > 0) {
+          await tx.openingEligibleBranch.createMany({
+            data: branchIds.map((branchId) => ({ openingId, branchId })),
+          });
+        }
       }
     }
 
@@ -429,89 +453,142 @@ export async function updateOpening({ openingId, userId, payload }) {
  * Transitions an opening status through validated lifecycle rules.
  */
 export async function transitionOpeningStatus({ openingId, userId, targetStatus }) {
-  const existing = await prisma.opening.findUnique({
+  const preRead = await prisma.opening.findUnique({
     where: { id: openingId },
-    include: {
-      company: { select: { id: true, name: true, status: true } },
-      eligibleBranches: { select: { branchId: true } },
-    },
+    select: { id: true, companyId: true },
   });
 
-  if (!existing) {
+  if (!preRead) {
     throw new NotFoundError("Opening not found");
   }
 
-  if (!canTransitionOpeningStatus(existing.status, targetStatus)) {
-    throw new ConflictError(
-      `Invalid opening status transition from ${existing.status} to ${targetStatus}`
-    );
-  }
+  const { updated, previousStatus, branchIds, eligibleBatchYears } = await prisma.$transaction(
+    async (tx) => {
+      // Global lock order: companies (FOR SHARE) -> openings (FOR UPDATE)
+      await tx.$queryRaw`SELECT id FROM companies WHERE id = ${preRead.companyId}::uuid FOR SHARE`;
+      await tx.$queryRaw`SELECT id FROM openings WHERE id = ${openingId}::uuid FOR UPDATE`;
 
-  if (targetStatus === OPENING_STATUSES.PUBLISHED) {
-    if (existing.company?.status !== "ACTIVE") {
-      throw new ConflictError("Cannot publish an opening for an inactive company");
-    }
-    if (existing.deadline <= new Date()) {
-      throw new ValidationError("Cannot publish an opening whose deadline has already passed", [
-        { path: "deadline", message: "Update the deadline to a future date before publishing" },
-      ]);
-    }
-  }
-
-  const updated = await prisma.$transaction(async (tx) => {
-    const opening = await tx.opening.update({
-      where: { id: openingId },
-      data: {
-        status: targetStatus,
-        ...(targetStatus === OPENING_STATUSES.PUBLISHED && !existing.publishedAt
-          ? { publishedAt: new Date() }
-          : {}),
-        updatedBy: userId,
-      },
-      include: ADMIN_OPENING_INCLUDE,
-    });
-
-    await recordAuditLog({
-      tx,
-      actorId: userId,
-      action: `OPENING_${targetStatus}`,
-      entityType: "Opening",
-      entityId: opening.id,
-      oldValues: { status: existing.status },
-      newValues: { status: opening.status },
-    });
-
-    return opening;
-  });
-
-  // Notify targeted active students on initial publish (best-effort, non-blocking on failure)
-  if (targetStatus === OPENING_STATUSES.PUBLISHED && existing.status === OPENING_STATUSES.DRAFT) {
-    try {
-      const branchIds = existing.eligibleBranches.map((item) => item.branchId);
-      const students = await prisma.studentProfile.findMany({
-        where: {
-          user: { accountStatus: "ACTIVE" },
-          ...(branchIds.length > 0 ? { branchId: { in: branchIds } } : {}),
-          ...(existing.eligibleBatchYears.length > 0
-            ? { batchYear: { in: existing.eligibleBatchYears } }
-            : {}),
+      const existing = await tx.opening.findUnique({
+        where: { id: openingId },
+        include: {
+          company: { select: { id: true, name: true, status: true } },
+          eligibleBranches: { select: { branchId: true } },
         },
-        select: { userId: true },
-        take: 500,
       });
 
-      await sendBulkNotifications(
-        students.map((student) => ({
-          userId: student.userId,
-          title: `New Opening: ${updated.title}`,
-          message: `${updated.company?.name || "A partner company"} is now accepting applications for ${updated.title}.`,
-          type: "OPENING_PUBLISHED",
-          entityType: "Opening",
-          entityId: updated.id,
-        }))
-      );
-    } catch {
-      console.warn("[OPENING_PUBLISH_NOTIFY_WARN]");
+      if (!existing) {
+        throw new NotFoundError("Opening not found");
+      }
+
+      if (existing.companyId !== preRead.companyId) {
+        throw new ConflictError("Opening was modified concurrently; please retry");
+      }
+
+      if (!canTransitionOpeningStatus(existing.status, targetStatus)) {
+        throw new ConflictError(
+          `Invalid opening status transition from ${existing.status} to ${targetStatus}`
+        );
+      }
+
+      if (targetStatus === OPENING_STATUSES.PUBLISHED) {
+        if (existing.company?.status !== "ACTIVE") {
+          throw new ConflictError("Cannot publish an opening for an inactive company");
+        }
+        if (existing.deadline <= new Date()) {
+          throw new ValidationError("Cannot publish an opening whose deadline has already passed", [
+            { path: "deadline", message: "Update the deadline to a future date before publishing" },
+          ]);
+        }
+      }
+
+      const opening = await tx.opening.update({
+        where: { id: openingId },
+        data: {
+          status: targetStatus,
+          ...(targetStatus === OPENING_STATUSES.PUBLISHED && !existing.publishedAt
+            ? { publishedAt: new Date() }
+            : {}),
+          updatedBy: userId,
+        },
+        include: ADMIN_OPENING_INCLUDE,
+      });
+
+      await recordAuditLog({
+        tx,
+        actorId: userId,
+        action: `OPENING_${targetStatus}`,
+        entityType: "Opening",
+        entityId: opening.id,
+        oldValues: { status: existing.status },
+        newValues: { status: opening.status },
+      });
+
+      return {
+        updated: opening,
+        previousStatus: existing.status,
+        branchIds: existing.eligibleBranches.map((item) => item.branchId),
+        eligibleBatchYears: existing.eligibleBatchYears,
+      };
+    }
+  );
+
+  // Notify targeted active students on initial publish (stable keyset pagination,
+  // per-batch idempotency against existing notifications, bounded concurrency, non-blocking).
+  if (targetStatus === OPENING_STATUSES.PUBLISHED && previousStatus === OPENING_STATUSES.DRAFT) {
+    try {
+      const baseWhere = {
+        user: { accountStatus: "ACTIVE" },
+        ...(branchIds.length > 0 ? { branchId: { in: branchIds } } : {}),
+        ...(eligibleBatchYears.length > 0 ? { batchYear: { in: eligibleBatchYears } } : {}),
+      };
+
+      const batchSize = 100;
+      let lastId = null;
+
+      while (true) {
+        const rows = await prisma.studentProfile.findMany({
+          where: {
+            ...baseWhere,
+            ...(lastId ? { id: { gt: lastId } } : {}),
+          },
+          orderBy: { id: "asc" },
+          take: batchSize,
+          select: { id: true, userId: true },
+        });
+
+        if (rows.length === 0) break;
+        lastId = rows[rows.length - 1].id;
+
+        const existing = await prisma.notification.findMany({
+          where: {
+            userId: { in: rows.map((student) => student.userId) },
+            type: "OPENING_PUBLISHED",
+            entityType: "Opening",
+            entityId: updated.id,
+          },
+          select: { userId: true },
+        });
+        const notifiedUserIds = new Set(existing.map((item) => item.userId));
+        const pending = rows.filter((student) => !notifiedUserIds.has(student.userId));
+
+        if (pending.length > 0) {
+          await sendBulkNotifications(
+            pending.map((student) => ({
+              userId: student.userId,
+              title: `New Opening: ${updated.title}`,
+              message: `${updated.company?.name || "A partner company"} is now accepting applications for ${updated.title}.`,
+              type: "OPENING_PUBLISHED",
+              entityType: "Opening",
+              entityId: updated.id,
+            })),
+            { batchSize, concurrency: 10 }
+          );
+        }
+
+        if (rows.length < batchSize) break;
+      }
+    } catch (notifyError) {
+      console.warn("[OPENING_PUBLISH_NOTIFY_WARN]", notifyError);
     }
   }
 
@@ -521,15 +598,23 @@ export async function transitionOpeningStatus({ openingId, userId, targetStatus 
 /**
  * Lists published openings belonging to active companies with active deadlines
  * for student opportunity discovery, enriched with eligibility & application status.
+ * When `eligibilityStatus` is requested, evaluates eligibility BEFORE counting and paging.
  */
 export async function listStudentOpenings({ studentId, query }) {
-  const { page = 1, pageSize = 10, search, companyId, employmentType, workMode, sortBy } = query;
+  const {
+    page = 1,
+    pageSize = 10,
+    search,
+    companyId,
+    employmentType,
+    workMode,
+    eligibilityStatus,
+    sortBy,
+  } = query;
   const now = new Date();
 
   const where = {
-    status: OPENING_STATUSES.PUBLISHED,
-    deadline: { gt: now },
-    company: { status: "ACTIVE" },
+    ...getAcceptingOpeningsWhere(now),
     ...(companyId ? { companyId } : {}),
     ...(employmentType ? { employmentType } : {}),
     ...(workMode ? { workMode } : {}),
@@ -545,31 +630,84 @@ export async function listStudentOpenings({ studentId, query }) {
   };
 
   const orderBy =
-    sortBy === "newest" ? [{ publishedAt: "desc" }, { createdAt: "desc" }] : [{ deadline: "asc" }];
+    sortBy === "newest"
+      ? [{ publishedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }]
+      : [{ deadline: "asc" }, { id: "asc" }];
 
-  const [total, openings, studentProfile] = await Promise.all([
-    prisma.opening.count({ where }),
-    prisma.opening.findMany({
-      where,
+  const studentProfile = await prisma.studentProfile.findUnique({
+    where: { id: studentId },
+    include: { academics: true },
+  });
+
+  const STUDENT_OPENING_INCLUDE = {
+    company: {
       include: {
-        company: {
-          include: {
-            logoFile: { select: { id: true, storageKey: true, originalName: true, mimeType: true } },
-          },
-        },
-        eligibleBranches: {
-          include: { branch: { select: { id: true, name: true, code: true } } },
-        },
+        logoFile: { select: { id: true, storageKey: true, originalName: true, mimeType: true } },
       },
+    },
+    eligibleBranches: {
+      include: { branch: { select: { id: true, name: true, code: true } } },
+    },
+  };
+
+  let total = 0;
+  let openings = [];
+  const eligibilityByOpening = new Map();
+
+  if (eligibilityStatus) {
+    // Evaluate eligibility across all matching accepting openings BEFORE counting and paging
+    const candidates = await prisma.opening.findMany({
+      where,
       orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    prisma.studentProfile.findUnique({
-      where: { id: studentId },
-      include: { academics: true },
-    }),
-  ]);
+      select: {
+        id: true,
+        minCgpa: true,
+        maxBacklogs: true,
+        eligibleBatchYears: true,
+        minSemester: true,
+        maxSemester: true,
+        eligibleBranches: { select: { branchId: true } },
+      },
+    });
+
+    const matchedIds = [];
+    for (const candidate of candidates) {
+      const evaluation = studentProfile
+        ? evaluateEligibility({
+            studentProfile,
+            academics: studentProfile.academics,
+            opening: candidate,
+          })
+        : null;
+      if (evaluation && evaluation.status === eligibilityStatus) {
+        matchedIds.push(candidate.id);
+        eligibilityByOpening.set(candidate.id, evaluation);
+      }
+    }
+
+    total = matchedIds.length;
+    const pageIds = matchedIds.slice((page - 1) * pageSize, page * pageSize);
+
+    if (pageIds.length > 0) {
+      const fetched = await prisma.opening.findMany({
+        where: { id: { in: pageIds } },
+        include: STUDENT_OPENING_INCLUDE,
+      });
+      const fetchedById = new Map(fetched.map((item) => [item.id, item]));
+      openings = pageIds.map((id) => fetchedById.get(id)).filter(Boolean);
+    }
+  } else {
+    [total, openings] = await Promise.all([
+      prisma.opening.count({ where }),
+      prisma.opening.findMany({
+        where,
+        include: STUDENT_OPENING_INCLUDE,
+        orderBy,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+  }
 
   const openingIds = openings.map((item) => item.id);
   const existingApplications =
@@ -584,13 +722,15 @@ export async function listStudentOpenings({ studentId, query }) {
 
   const items = await Promise.all(
     openings.map((opening) => {
-      const eligibility = studentProfile
-        ? evaluateEligibility({
-            studentProfile,
-            academics: studentProfile.academics,
-            opening,
-          })
-        : null;
+      const eligibility =
+        eligibilityByOpening.get(opening.id) ??
+        (studentProfile
+          ? evaluateEligibility({
+              studentProfile,
+              academics: studentProfile.academics,
+              opening,
+            })
+          : null);
       return toStudentOpeningDto(opening, {
         eligibility,
         application: applicationByOpening.get(opening.id) || null,
@@ -610,9 +750,7 @@ export async function getStudentOpeningById({ studentId, openingId }) {
     prisma.opening.findFirst({
       where: {
         id: openingId,
-        status: OPENING_STATUSES.PUBLISHED,
-        deadline: { gt: now },
-        company: { status: "ACTIVE" },
+        ...getAcceptingOpeningsWhere(now),
       },
       include: {
         company: {

@@ -799,22 +799,18 @@ async function run() {
 
       setClerkUser(adminClerk);
       const [r1, r2] = await Promise.all([
-        readResponse(
-          await appStatusRoute.PATCH(
-            makeRequest(`/api/v1/admin/applications/${appOverlap.id}/status`, "PATCH", {
-              status: "SHORTLISTED",
-            }),
-            { params: { id: appOverlap.id } }
-          )
-        ),
-        readResponse(
-          await appStatusRoute.PATCH(
-            makeRequest(`/api/v1/admin/applications/${appOverlap.id}/status`, "PATCH", {
-              status: "REJECTED",
-            }),
-            { params: { id: appOverlap.id } }
-          )
-        ),
+        appStatusRoute.PATCH(
+          makeRequest(`/api/v1/admin/applications/${appOverlap.id}/status`, "PATCH", {
+            status: "SHORTLISTED",
+          }),
+          { params: { id: appOverlap.id } }
+        ).then(readResponse),
+        appStatusRoute.PATCH(
+          makeRequest(`/api/v1/admin/applications/${appOverlap.id}/status`, "PATCH", {
+            status: "REJECTED",
+          }),
+          { params: { id: appOverlap.id } }
+        ).then(readResponse),
       ]);
       const statuses = [r1.status, r2.status];
       assert.ok(statuses.includes(200));
@@ -874,24 +870,20 @@ async function run() {
 
       setClerkUser(adminClerk);
       const [o1, o2] = await Promise.all([
-        readResponse(
-          await overrideRoute.POST(
-            makeRequest(`/api/v1/admin/applications/${appOverride.id}/eligibility-override`, "POST", {
-              eligibilityStatus: "ELIGIBLE",
-              reason: "Override 1",
-            }),
-            { params: { id: appOverride.id } }
-          )
-        ),
-        readResponse(
-          await overrideRoute.POST(
-            makeRequest(`/api/v1/admin/applications/${appOverride.id}/eligibility-override`, "POST", {
-              eligibilityStatus: "NEEDS_REVIEW",
-              reason: "Override 2",
-            }),
-            { params: { id: appOverride.id } }
-          )
-        ),
+        overrideRoute.POST(
+          makeRequest(`/api/v1/admin/applications/${appOverride.id}/eligibility-override`, "POST", {
+            eligibilityStatus: "ELIGIBLE",
+            reason: "Override 1",
+          }),
+          { params: { id: appOverride.id } }
+        ).then(readResponse),
+        overrideRoute.POST(
+          makeRequest(`/api/v1/admin/applications/${appOverride.id}/eligibility-override`, "POST", {
+            eligibilityStatus: "NEEDS_REVIEW",
+            reason: "Override 2",
+          }),
+          { params: { id: appOverride.id } }
+        ).then(readResponse),
       ]);
 
       const successCount = [o1.status, o2.status].filter((s) => s === 200).length;

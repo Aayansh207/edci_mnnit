@@ -11,6 +11,7 @@ import {
 } from "../src/modules/openings/openings.validation.js";
 import {
   createCompanySchema,
+  updateCompanySchema,
   updateCompanyStatusSchema,
 } from "../src/modules/companies/companies.validation.js";
 import {
@@ -24,16 +25,28 @@ import {
   applyToOpeningSchema,
   bulkApplicationActionSchema,
   eligibilityOverrideSchema,
+  listAdminApplicationsQuerySchema,
   verifyApplicationSchema,
+  withdrawApplicationSchema,
 } from "../src/modules/applications/applications.validation.js";
 import {
   canManageInterviewFeedback,
   canTransitionInterviewStatus,
+  isHttpsMeetingLink,
+  SCHEDULABLE_APPLICATION_STATUSES,
 } from "../src/modules/interviews/interviews.constants.js";
 import {
   createInterviewFeedbackSchema,
   createInterviewSchema,
+  updateInterviewSchema,
 } from "../src/modules/interviews/interviews.validation.js";
+import { listStudentOpeningsQuerySchema } from "../src/modules/openings/openings.validation.js";
+import {
+  isValidCalendarDate,
+  parseInstituteDateInput,
+  parseOptionalBody,
+} from "../src/lib/validation.js";
+import { BadRequestError } from "../src/lib/errors.js";
 
 const SAMPLE_UUID = "550e8400-e29b-41d4-a716-446655440000";
 
@@ -224,6 +237,176 @@ describe("Interview lifecycle, feedback access, and validation", () => {
         recommendation: "STRONG_YES",
       }).success,
       true
+    );
+  });
+
+  it("PV-01: updateCompanySchema forbids status mutation and preserves omitted fields", () => {
+    const partial = updateCompanySchema.parse({ description: "New description", website: "" });
+    assert.equal("status" in partial, false);
+    assert.equal("contactEmail" in partial, false);
+    assert.equal(partial.website, null);
+    assert.equal(updateCompanySchema.safeParse({ description: "x", status: "ACTIVE" }).success, false);
+    assert.equal(updateCompanySchema.safeParse({ unknownField: "nope" }).success, false);
+  });
+
+  it("PV-02: updateOpeningSchema preserves omitted arrays, allows explicit clears, and parses IST deadlines", () => {
+    const titleOnly = updateOpeningSchema.parse({ title: "Updated Title" });
+    assert.equal("eligibleBranchIds" in titleOnly, false);
+    assert.equal("eligibleBatchYears" in titleOnly, false);
+
+    const yearsOnly = updateOpeningSchema.parse({ eligibleBatchYears: [2027] });
+    assert.deepEqual(yearsOnly.eligibleBatchYears, [2027]);
+    assert.equal("eligibleBranchIds" in yearsOnly, false);
+
+    const branchesOnly = updateOpeningSchema.parse({ eligibleBranchIds: [SAMPLE_UUID] });
+    assert.deepEqual(branchesOnly.eligibleBranchIds, [SAMPLE_UUID]);
+    assert.equal("eligibleBatchYears" in branchesOnly, false);
+
+    const clearBranches = updateOpeningSchema.parse({ eligibleBranchIds: [] });
+    assert.deepEqual(clearBranches.eligibleBranchIds, []);
+    assert.equal("eligibleBatchYears" in clearBranches, false);
+
+    // Date-only deadline uses institute timezone (Asia/Kolkata, end of day IST = 18:29:59.999Z)
+    const istDeadline = updateOpeningSchema.parse({ deadline: "2030-06-01" });
+    assert.equal(istDeadline.deadline.toISOString(), "2030-06-01T18:29:59.999Z");
+
+    // Reject impossible calendar date and unknown status field
+    assert.equal(updateOpeningSchema.safeParse({ deadline: "2026-02-30" }).success, false);
+    assert.equal(updateOpeningSchema.safeParse({ title: "T", status: "PUBLISHED" }).success, false);
+  });
+
+  it("PV-03: parseOptionalBody handles empty, valid, malformed JSON, and invalid withdrawal payloads", async () => {
+    const makeReq = (body) =>
+      new Request("http://127.0.0.1:3000/api/v1/student/applications/x/withdraw", {
+        method: "POST",
+        ...(body !== undefined ? { body, headers: { "Content-Type": "application/json" } } : {}),
+      });
+
+    assert.deepEqual(await parseOptionalBody(makeReq(undefined), withdrawApplicationSchema), {});
+    assert.deepEqual(await parseOptionalBody(makeReq("   \n "), withdrawApplicationSchema), {});
+    assert.deepEqual(await parseOptionalBody(makeReq("{}"), withdrawApplicationSchema), {});
+    assert.deepEqual(
+      await parseOptionalBody(makeReq(JSON.stringify({ remarks: "Accepted offer" })), withdrawApplicationSchema),
+      { remarks: "Accepted offer" }
+    );
+    assert.deepEqual(
+      await parseOptionalBody(makeReq(JSON.stringify({ remarks: "   " })), withdrawApplicationSchema),
+      { remarks: null }
+    );
+    const maxRemarks = "a".repeat(2000);
+    assert.equal(
+      (await parseOptionalBody(makeReq(JSON.stringify({ remarks: maxRemarks })), withdrawApplicationSchema)).remarks.length,
+      2000
+    );
+
+    await assert.rejects(
+      () => parseOptionalBody(makeReq("{bad-json"), withdrawApplicationSchema),
+      (err) => err instanceof BadRequestError && err.statusCode === 400
+    );
+    await assert.rejects(
+      () => parseOptionalBody(makeReq(JSON.stringify({ remarks: 42 })), withdrawApplicationSchema),
+      (err) => err instanceof Error && err.name === "ZodError"
+    );
+    await assert.rejects(
+      () => parseOptionalBody(makeReq(JSON.stringify({ remarks: "a".repeat(2001) })), withdrawApplicationSchema),
+      (err) => err instanceof Error && err.name === "ZodError"
+    );
+    await assert.rejects(
+      () => parseOptionalBody(makeReq("null"), withdrawApplicationSchema),
+      (err) => err instanceof Error && err.name === "ZodError"
+    );
+  });
+
+  it("PV-04: enforces SHORTLISTED interview entry, strict HTTPS links, and synced action lists", () => {
+    assert.ok(!SCHEDULABLE_APPLICATION_STATUSES.includes("VERIFIED"));
+    assert.ok(SCHEDULABLE_APPLICATION_STATUSES.includes("SHORTLISTED"));
+
+    assert.equal(isHttpsMeetingLink("https://meet.example.com/room"), true);
+    assert.equal(isHttpsMeetingLink("http://meet.example.com/room"), false);
+    assert.equal(isHttpsMeetingLink("javascript:alert(1)"), false);
+    assert.equal(isHttpsMeetingLink("https://"), false);
+
+    assert.equal(
+      updateInterviewSchema.safeParse({ meetingLink: "http://insecure.example.com" }).success,
+      false
+    );
+    assert.equal(
+      updateInterviewSchema.safeParse({
+        scheduledAt: "2030-05-02T12:00:00Z",
+        endAt: "2030-05-02T11:00:00Z",
+      }).success,
+      false
+    );
+
+    // Without active interview rounds, MOVE_TO_INTERVIEW is hidden from allowedActions
+    const shortlistedNoRounds = getAllowedApplicationActions(
+      { status: "SHORTLISTED", interviews: [] },
+      "ADMIN"
+    ).map((a) => a.action);
+    assert.ok(!shortlistedNoRounds.includes("MOVE_TO_INTERVIEW"));
+
+    const shortlistedWithActive = getAllowedApplicationActions(
+      { status: "SHORTLISTED", interviews: [{ status: "SCHEDULED" }] },
+      "ADMIN"
+    ).map((a) => a.action);
+    assert.ok(shortlistedWithActive.includes("MOVE_TO_INTERVIEW"));
+
+    // COMPLETE_INTERVIEW requires zero active rounds and at least one completed round
+    const scheduledStillActive = getAllowedApplicationActions(
+      { status: "INTERVIEW_SCHEDULED", interviews: [{ status: "SCHEDULED" }] },
+      "ADMIN"
+    ).map((a) => a.action);
+    assert.ok(!scheduledStillActive.includes("COMPLETE_INTERVIEW"));
+
+    const scheduledReadyToComplete = getAllowedApplicationActions(
+      { status: "INTERVIEW_SCHEDULED", interviews: [{ status: "COMPLETED" }] },
+      "ADMIN"
+    ).map((a) => a.action);
+    assert.ok(scheduledReadyToComplete.includes("COMPLETE_INTERVIEW"));
+  });
+
+  it("PV-07: validates eligibilityStatus, calendar dates, date ranges, and schedulable filter", () => {
+    assert.equal(isValidCalendarDate(2026, 2, 28), true);
+    assert.equal(isValidCalendarDate(2026, 2, 30), false);
+    assert.equal(isValidCalendarDate(2024, 2, 29), true);
+    assert.equal(parseInstituteDateInput("2026-02-30"), null);
+    assert.equal(
+      parseInstituteDateInput("2030-06-01", { endOfDay: true })?.toISOString(),
+      "2030-06-01T18:29:59.999Z"
+    );
+
+    assert.equal(
+      listStudentOpeningsQuerySchema.parse({ eligibilityStatus: "ELIGIBLE" }).eligibilityStatus,
+      "ELIGIBLE"
+    );
+    assert.equal(
+      listStudentOpeningsQuerySchema.safeParse({ eligibilityStatus: "INVALID" }).success,
+      false
+    );
+
+    const validRange = listAdminApplicationsQuerySchema.parse({
+      submittedFrom: "2026-12-01",
+      submittedTo: "2026-12-10",
+      schedulable: "true",
+    });
+    assert.equal(validRange.schedulable, true);
+    assert.equal(validRange.submittedFrom.toISOString(), "2026-11-30T18:30:00.000Z");
+    assert.equal(validRange.submittedTo.toISOString(), "2026-12-10T18:29:59.999Z");
+
+    assert.equal(
+      listAdminApplicationsQuerySchema.safeParse({ submittedFrom: "not-a-date" }).success,
+      false
+    );
+    assert.equal(
+      listAdminApplicationsQuerySchema.safeParse({ submittedDate: "2026-02-30" }).success,
+      false
+    );
+    assert.equal(
+      listAdminApplicationsQuerySchema.safeParse({
+        submittedFrom: "2026-12-20",
+        submittedTo: "2026-12-01",
+      }).success,
+      false
     );
   });
 });

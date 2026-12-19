@@ -67,8 +67,13 @@ Paginated list endpoints return `data` as:
 ### `PATCH /api/v1/admin/companies/:id`
 - **Auth**: Required (`ACTIVE` account)
 - **Roles**: `ADMIN`, `SUPER_ADMIN`
-- **Request Body**: Partial company fields
-- **Success (`200`)**: `{ company }` (writes `COMPANY_UPDATED` audit log)
+- **Request Body**: Partial editable company fields (`name`, `description`, `website`, `industry`, `location`, `logoFileId`, `contactPerson`, `contactEmail`, `contactPhone`, `adminNotes`). **Strictly rejects `status` and unknown keys with HTTP `422`** (status changes are exclusively managed by `PATCH /api/v1/admin/companies/:id/status`). Empty strings on optional fields clear them to `null`; omitted properties preserve existing values.
+- **Logo validation**: `logoFileId` must reference an existing JPEG/PNG/WebP `File` not linked to any student resume.
+- **Success (`200`)**: `{ company }` (writes `COMPANY_UPDATED` audit log atomically inside a locked transaction; never changes `status`).
+
+### `GET /api/v1/admin/companies` & `GET /api/v1/admin/companies/:id` — HR Projection Note
+- `ADMIN` / `SUPER_ADMIN` receive full details including `contactPerson`, `contactEmail`, `contactPhone`, `adminNotes`, `createdBy`, and `updatedBy`.
+- `HR` receives a non-confidential summary/selector projection (omits `contactPerson`, `contactEmail`, `contactPhone`, `adminNotes`, `createdBy`, `updatedBy`) so HR filtering in Applications/Openings works without exposing internal contacts or admin notes. *(Open policy confirmation item for Prabhat & Yash if HR ever needs direct company contacts.)*
 
 ### `PATCH /api/v1/admin/companies/:id/status`
 - **Auth**: Required (`ACTIVE` account)
@@ -101,13 +106,14 @@ Paginated list endpoints return `data` as:
 ### `PATCH /api/v1/admin/openings/:id`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `ADMIN`, `SUPER_ADMIN`
-- **Request Body**: Partial opening fields (blocked when status is `CLOSED` or `ARCHIVED`; audits `OPENING_ELIGIBILITY_MODIFIED` when criteria change on a `PUBLISHED` opening)
+- **Request Body**: Partial opening fields (strict object; rejects `status` and unknown keys with `422`). Omitted fields preserve existing values (`eligibleBatchYears` and `eligibleBranchIds` defaults apply only on `POST` creation). Explicit empty arrays (`[]`) clear only the corresponding restriction. All branch validation, merged semester validation, relation updates, and audit logs execute inside a single transaction with `FOR UPDATE` locking. Blocked with `409` when status is `CLOSED` or `ARCHIVED`. Canonicalizes (deduplicates + sorts) criteria before comparison so no spurious `OPENING_ELIGIBILITY_MODIFIED` audit is logged when criteria are unchanged.
+- **Date-only deadline semantics**: `YYYY-MM-DD` deadlines are validated against the real Gregorian calendar (rejecting e.g. `2026-02-30` with `422`) and interpreted as end-of-day in institute timezone **`Asia/Kolkata` (IST, `23:59:59.999+05:30` = `18:29:59.999Z`)**.
 - **Success (`200`)**: `{ opening }`
 
 ### `POST /api/v1/admin/openings/:id/publish`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `ADMIN`, `SUPER_ADMIN`
-- **Rules**: Valid from `DRAFT` or `PAUSED`; requires `company.status === "ACTIVE"` and future `deadline`. Dispatches `OPENING_PUBLISHED` notifications to matching active students.
+- **Rules**: Valid from `DRAFT` or `PAUSED`; re-validates `company.status === "ACTIVE"` (with `FOR SHARE` lock on company and `FOR UPDATE` on opening) and future `deadline` inside the transaction. On initial `DRAFT -> PUBLISHED`, dispatches `OPENING_PUBLISHED` notifications via cursor-paginated batches (`dispatchBatchedNotifications`, no 500-student cap), skipping users who already have an `OPENING_PUBLISHED` notification for that opening (preventing duplicate sends on retry or pause/resume).
 - **Success (`200`)**: `{ opening }`
 
 ### `POST /api/v1/admin/openings/:id/pause`
@@ -131,8 +137,8 @@ Paginated list endpoints return `data` as:
 
 ### `GET /api/v1/student/openings`
 - **Auth**: Required (`ACTIVE`, `STUDENT` with profile)
-- **Query Params**: `page`, `pageSize` (1..50), `search`, `companyId`, `employmentType`, `workMode`, `sortBy` (`deadline` | `newest`)
-- **Visibility Rules**: Returns ONLY `PUBLISHED` openings of `ACTIVE` companies with `deadline > now`. Strips `adminNotes` and confidential company contact details. Includes per-student `eligibility` evaluation and existing `application` summary.
+- **Query Params**: `page`, `pageSize` (1..50), `search`, `companyId`, `employmentType`, `workMode`, `eligibilityStatus` (`ELIGIBLE` | `INELIGIBLE` | `NEEDS_REVIEW`), `sortBy` (`deadline` | `newest`)
+- **Visibility & Filtering Rules**: Reuses shared `getAcceptingOpeningsWhere(now)` (`PUBLISHED`, `ACTIVE` company, `deadline > now`). When `eligibilityStatus` is provided, eligibility is evaluated **before** counting and paginating so `total` and page boundaries are exact. Sorting uses a deterministic `id` tie-breaker. Strips `adminNotes` and confidential company contact details. Includes per-student `eligibility` evaluation and existing `application` summary.
 - **Success (`200`)**: `{ items, total, page, pageSize }`
 
 ### `GET /api/v1/student/openings/:id`
@@ -161,14 +167,14 @@ Paginated list endpoints return `data` as:
 
 ### `GET /api/v1/student/applications/:id`
 - **Auth**: Required (`ACTIVE`, `STUDENT`)
-- **Ownership**: Verifies `application.studentId === studentProfile.id` (`403` on mismatch). Excludes internal feedback and admin notes. Includes signed resume download URL, status history, and student-safe interview schedules.
+- **Ownership**: Verifies `application.studentId === studentProfile.id` (`403` on mismatch). Uses an explicit student-safe projection: excludes internal `feedbacks`, `adminNotes`, `storageKey`, internal `eligibilitySnapshot.overrides` (`actorId`, `actorEmail`, `reason`, `overriddenAt`), and staff-only `statusHistory[].remarks` (remarks are included only for initial `SUBMITTED` or the student's own `WITHDRAWN` entry). Includes signed resume download URL, student-safe status history, and student-safe interview schedules.
 - **Success (`200`)**: `{ application }`
 
 ### `POST /api/v1/student/applications/:id/withdraw`
 - **Auth**: Required (`ACTIVE`, `STUDENT`)
-- **Ownership**: Verifies `application.studentId === studentProfile.id`.
-- **Request Body**: `{ remarks? }` (optional)
-- **Rules**: Allowed only when `status` is in `WITHDRAWABLE_APPLICATION_STATUSES` (blocks terminal `REJECTED`, `HIRED`, `NOT_SELECTED`, `WITHDRAWN`). Preserves application, records history, cancels open interviews.
+- **Ownership**: Verifies `application.studentId === studentProfile.id` (`403` on mismatch; `404` if missing).
+- **Request Body**: Optional `{ remarks? }` (strict object; max 2,000 trimmed chars; whitespace-only strings normalize to `null`). Body is read once as text: genuinely empty/whitespace bodies behave as `{}`, malformed JSON returns **`400 BAD_REQUEST`**, and schema errors (e.g., numeric `remarks`, >2,000 chars, `null`, unknown keys) return **`422 VALIDATION_ERROR`** without calling the withdrawal service or mutating any row.
+- **Rules**: Allowed only when `status` is in `WITHDRAWABLE_APPLICATION_STATUSES` (`409` on terminal/already withdrawn). Runs inside one locked transaction, cancels open `SCHEDULED`/`RESCHEDULED` interviews, and preserves `COMPLETED` rounds.
 - **Success (`200`)**: `{ application }`
 
 ---
@@ -183,7 +189,7 @@ Paginated list endpoints return `data` as:
 ### `GET /api/v1/admin/applications`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN`
-- **Query Params**: `page`, `pageSize`, `search`, `companyId`, `openingId`, `branchId`, `batchYear`, `status`, `eligibilityStatus`, `submittedDate`, `submittedFrom`, `submittedTo`
+- **Query Params**: `page`, `pageSize`, `search`, `companyId`, `openingId`, `branchId`, `batchYear`, `status`, `schedulable` (`true`|`false` — filters strictly to `SHORTLISTED`, `INTERVIEW_SCHEDULED`, `INTERVIEW_COMPLETED` before counting/paging), `eligibilityStatus`, `submittedDate` (valid `YYYY-MM-DD`, IST day boundaries; takes precedence over `submittedFrom`/`submittedTo` when provided), `submittedFrom` (`YYYY-MM-DD` or ISO-8601), `submittedTo` (`YYYY-MM-DD` or ISO-8601; must be `>= submittedFrom`). Invalid calendar dates or reversed ranges return `422`.
 - **Success (`200`)**: `{ items, total, page, pageSize }`
 
 ### `GET /api/v1/admin/applications/:id`
@@ -206,8 +212,8 @@ Paginated list endpoints return `data` as:
 ### `POST /api/v1/admin/applications/bulk-action`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN` (final-decision bulk actions require `ADMIN` or `SUPER_ADMIN`)
-- **Request Body**: `{ applicationIds: UUID[], action: "VERIFY"|"FLAG_FOR_REVIEW"|"SHORTLIST"|"HOLD"|"REJECT"|"MOVE_TO_INTERVIEW"|"COMPLETE_INTERVIEW"|"SELECT"|"OFFER"|"HIRE"|"NOT_SELECTED", remarks? }`
-- **Success (`200`)**: `{ action, summary: { requested, succeeded, failed }, results: [{ applicationId, studentName, success, previousStatus, status, error }] }`
+- **Request Body**: `{ applicationIds: UUID[] (1..100), action: "VERIFY"|"FLAG_FOR_REVIEW"|"SHORTLIST"|"HOLD"|"REJECT"|"MOVE_TO_INTERVIEW"|"COMPLETE_INTERVIEW"|"SELECT"|"OFFER"|"HIRE"|"NOT_SELECTED", remarks? }` (repeated IDs are explicitly deduplicated; `MOVE_TO_INTERVIEW` requires an active interview round and `COMPLETE_INTERVIEW` requires zero active rounds and >=1 completed round).
+- **Success (`200`)**: `{ action, summary: { requested, received, duplicatesRemoved, succeeded, failed }, results: [{ applicationId, studentName, success, previousStatus, status, error }] }` (`requested === succeeded + failed`)
 
 ### `POST /api/v1/admin/applications/:id/eligibility-override`
 - **Auth**: Required (`ACTIVE`)
@@ -228,19 +234,30 @@ Paginated list endpoints return `data` as:
 ### `POST /api/v1/admin/interviews`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN`
-- **Request Body**: `{ applicationId, roundNumber?, title, scheduledAt (UTC ISO-8601 future), endAt?, mode ("ONLINE"|"OFFLINE"), venue?, meetingLink? (HTTPS), instructions? }`
+- **Request Body**: `{ applicationId, roundNumber?, title, scheduledAt (UTC ISO-8601 future), endAt? (must be > scheduledAt), mode ("ONLINE"|"OFFLINE"), venue?, meetingLink? (strict HTTPS URL), instructions? }`
+- **Lifecycle Rules**: Aligned with SRS §6.4/§7.2 — requires parent application status in `SHORTLISTED`, `INTERVIEW_SCHEDULED`, or `INTERVIEW_COMPLETED` (not `VERIFIED` directly). Serializes round assignment under a parent application row lock; rejects duplicate `roundNumber` values per application with `409`. Clears `venue` for `ONLINE` rounds and `meetingLink` for `OFFLINE` rounds.
 - **Success (`201`)**: `{ interview }`
 
 ### `GET /api/v1/admin/interviews/:id`
 - **Auth**: Required (`ACTIVE`)
-- **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN` (`feedbacks` omitted for `HR`)
+- **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN` (`feedbacks` omitted from query and response for `HR`)
 - **Success (`200`)**: `{ interview }`
 
 ### `PATCH /api/v1/admin/interviews/:id`
 - **Auth**: Required (`ACTIVE`)
 - **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN`
 - **Request Body**: Partial `{ roundNumber, title, scheduledAt, endAt, mode, venue, meetingLink, instructions, status ("SCHEDULED"|"RESCHEDULED"|"COMPLETED"|"CANCELLED") }`
+- **Lifecycle & Reconciliation Rules**: Clears obsolete `venue`/`meetingLink` when switching modes; enforces unique `roundNumber` per application; locks parent application row. When cancelling/completing a round while parent is `INTERVIEW_SCHEDULED`: if any active round remains, keep `INTERVIEW_SCHEDULED`; else if any `COMPLETED` round remains, transition to `INTERVIEW_COMPLETED`; else restore the recorded prior pre-interview status from `application_status_history` (returns `409` if no prior history exists rather than inventing a fallback). Never reopens withdrawn or terminal applications.
 - **Success (`200`)**: `{ interview }`
+
+---
+
+## 7. Remaining Open Policy Decisions
+- **Pre-submission eligibility override**: `INELIGIBLE` students currently receive `403 ELIGIBILITY_NOT_MET` on `POST .../apply`; eligibility override applies only to existing applications. Pre-submission approval requires an agreed schema/policy decision.
+- **HR access to company contact details**: `GET /api/v1/admin/companies*` returns a non-confidential summary/selector projection to `HR` (stripping `adminNotes` and contact fields) while `ADMIN`/`SUPER_ADMIN` receive full records. Confirm final HR permission policy with Prabhat and Yash.
+- **Student withdrawal notifications**: `POST .../withdraw` records history and `APPLICATION_WITHDRAWN` audit log without creating a notification. Confirm if confirmation notifications are desired.
+- **Cross-restart exactly-once opening publish notifications**: Intra-process cursor batching + unnotified-user filtering prevents duplicate sends on retries; durable cross-restart delivery tracking requires an agreed delivery-attempt table.
+- **Student-visible status messages vs internal staff remarks**: `statusHistory[].remarks` is treated as internal staff-only (except on initial `SUBMITTED` and student-owned `WITHDRAWN` entries). Adding a separate student-facing message requires schema approval.
 
 ### `POST /api/v1/admin/interviews/:id/feedback`
 - **Auth**: Required (`ACTIVE`)
