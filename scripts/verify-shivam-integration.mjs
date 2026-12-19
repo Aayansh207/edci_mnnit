@@ -66,6 +66,7 @@ async function run() {
             institution: "MNNIT",
             boardOrUniversity: "MNNIT",
             passingYear: 2027,
+            gradeScale: "CGPA_10",
             percentageOrCgpa: 8.6,
             backlogs: 0,
             verificationStatus: "VERIFIED",

@@ -48,6 +48,22 @@ export const VerificationStatus = {
 export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus]
 
 
+export const GradeScale = {
+  CGPA_10: 'CGPA_10',
+  PERCENT_100: 'PERCENT_100'
+} as const
+
+export type GradeScale = (typeof GradeScale)[keyof typeof GradeScale]
+
+
+export const ResumeStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY'
+} as const
+
+export type ResumeStatus = (typeof ResumeStatus)[keyof typeof ResumeStatus]
+
+
 export const CompanyStatus = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE'

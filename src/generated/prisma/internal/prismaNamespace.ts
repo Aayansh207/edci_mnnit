@@ -1788,6 +1788,7 @@ export const StudentAcademicScalarFieldEnum = {
   boardOrUniversity: 'boardOrUniversity',
   passingYear: 'passingYear',
   percentageOrCgpa: 'percentageOrCgpa',
+  gradeScale: 'gradeScale',
   backlogs: 'backlogs',
   verificationStatus: 'verificationStatus',
   createdAt: 'createdAt',
@@ -1802,6 +1803,7 @@ export const StudentResumeScalarFieldEnum = {
   studentId: 'studentId',
   fileId: 'fileId',
   title: 'title',
+  status: 'status',
   isDefault: 'isDefault',
   createdAt: 'createdAt'
 } as const
@@ -2140,6 +2142,20 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'GradeScale'
+ */
+export type EnumGradeScaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeScale'>
+    
+
+
+/**
+ * Reference to a field of type 'GradeScale[]'
+ */
+export type ListEnumGradeScaleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradeScale[]'>
+    
+
+
+/**
  * Reference to a field of type 'VerificationStatus'
  */
 export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus'>
@@ -2150,6 +2166,20 @@ export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'VerificationStatus[]'
  */
 export type ListEnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResumeStatus'
+ */
+export type EnumResumeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResumeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ResumeStatus[]'
+ */
+export type ListEnumResumeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResumeStatus[]'>
     
 
 

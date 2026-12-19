@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
 import { createResumeSchema } from "./resumes.validation";
 import { prisma } from "@/lib/prisma";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import {
   getObject,
   putObject,
@@ -15,6 +15,7 @@ function toResumeDto(resume, signedDownload = null) {
   return {
     id: resume.id,
     title: resume.title,
+    status: resume.status,
     isDefault: resume.isDefault,
     createdAt: resume.createdAt,
     file: resume.file
@@ -35,7 +36,7 @@ function toResumeDto(resume, signedDownload = null) {
  */
 export async function listStudentResumes(studentId) {
   const resumes = await prisma.studentResume.findMany({
-    where: { studentId },
+    where: { studentId, status: "READY" },
     include: {
       file: {
         select: {
@@ -115,9 +116,9 @@ export async function receiveResume(request, id, studentId) {
   await putObject(storageKey, bytes);
 }
 
-export async function completeResume(id, studentProfile) {
+export async function completeResume(id, studentProfile, requestedDefault = undefined) {
   const { id: studentId, userId } = studentProfile;
-  const existing = await prisma.studentResume.findFirst({ where: { id, studentId }, include: { file: true } });
+  const existing = await prisma.studentResume.findFirst({ where: { id, studentId, status: "READY" }, include: { file: true } });
   if (existing) return toResumeDto(existing);
   const { storageKey, metadata } = await reservation(id, studentId);
   const { originalName, mimeType, sizeBytes, title } = metadata;
@@ -126,11 +127,11 @@ export async function completeResume(id, studentProfile) {
     await tx.$queryRaw`SELECT id FROM student_profiles WHERE id = ${studentId}::uuid FOR UPDATE`;
     const claimed = await tx.storageTask.deleteMany({ where: { id, studentId, dueAt: { gt: new Date() } } });
     if (!claimed.count) {
-      const completed = await tx.studentResume.findFirst({ where: { id, studentId }, include: { file: true } });
+      const completed = await tx.studentResume.findFirst({ where: { id, studentId, status: "READY" }, include: { file: true } });
       if (completed) return toResumeDto(completed);
       throw new ConflictError("Upload expired");
     }
-    const isDefault = metadata.isDefault || !(await tx.studentResume.count({ where: { studentId } }));
+    const isDefault = (requestedDefault ?? metadata.isDefault) || !(await tx.studentResume.count({ where: { studentId, status: "READY" } }));
     if (isDefault) await tx.studentResume.updateMany({
       where: { studentId, isDefault: true }, data: { isDefault: false },
     });
@@ -138,9 +139,53 @@ export async function completeResume(id, studentProfile) {
       data: { storageKey, originalName, mimeType, sizeBytes: BigInt(sizeBytes), uploadedBy: userId },
     });
     return toResumeDto(await tx.studentResume.create({
-      data: { id, studentId, fileId: file.id, title, isDefault }, include: { file: true },
+      data: { id, studentId, fileId: file.id, title, isDefault, status: "READY" }, include: { file: true },
     }));
   });
+}
+
+export async function setDefaultStudentResume(studentId, resumeId) {
+  const existing = await prisma.studentResume.findUnique({
+    where: { id: resumeId },
+  });
+
+  if (!existing) {
+    throw new NotFoundError("Resume not found");
+  }
+
+  if (existing.studentId !== studentId) {
+    throw new ForbiddenError("You cannot modify another student's resume");
+  }
+
+  if (existing.status !== "READY") {
+    throw new BadRequestError("Only completed READY resumes can be set as default");
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM student_profiles WHERE id = ${studentId}::uuid FOR UPDATE`;
+    await tx.studentResume.updateMany({
+      where: { studentId, isDefault: true },
+      data: { isDefault: false },
+    });
+
+    return tx.studentResume.update({
+      where: { id: resumeId },
+      data: { isDefault: true },
+      include: {
+        file: {
+          select: {
+            id: true,
+            originalName: true,
+            mimeType: true,
+            sizeBytes: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+  });
+
+  return { resume: toResumeDto(updated) };
 }
 
 /**
@@ -181,7 +226,7 @@ export async function deleteStudentResume(studentId, resumeId) {
 
     if (current.isDefault) {
       const nextResume = await tx.studentResume.findFirst({
-        where: { studentId },
+        where: { studentId, status: "READY" },
         orderBy: { createdAt: "desc" },
         select: { id: true },
       });
@@ -210,8 +255,8 @@ export async function deleteStudentResume(studentId, resumeId) {
  * Verifies that `resumeId` exists and belongs to `studentId`.
  * Exported for application submission transactions.
  */
-export async function verifyResumeOwnership(studentId, resumeId) {
-  const resume = await prisma.studentResume.findUnique({
+export async function verifyResumeOwnership(studentId, resumeId, db = prisma) {
+  const resume = await db.studentResume.findUnique({
     where: { id: resumeId },
     include: {
       file: {
@@ -226,6 +271,10 @@ export async function verifyResumeOwnership(studentId, resumeId) {
 
   if (resume.studentId !== studentId) {
     throw new ForbiddenError("Selected resume does not belong to the authenticated student");
+  }
+
+  if (resume.status !== "READY") {
+    throw new BadRequestError("Selected resume upload has not been completed");
   }
 
   return resume;

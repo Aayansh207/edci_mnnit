@@ -1,12 +1,17 @@
-import { handleApiError, ok } from "@/lib/api-response";
-import { parseUuidParam } from "@/lib/validation";
+import { ok, handleApiError } from "@/lib/api-response";
+import { parseBody, parseUuidParam } from "@/lib/validation";
 import { requireStudentContext } from "@/modules/auth";
-import { completeResume } from "@/modules/resumes";
+import {
+  completeResume,
+  completeResumeSchema,
+} from "@/modules/resumes";
 
-export async function POST(_request, { params }) {
+export async function POST(request, { params }) {
   try {
     const { studentProfile } = await requireStudentContext();
-    const resume = await completeResume(parseUuidParam(params.id), studentProfile);
+    const resumeId = parseUuidParam(params?.id, "resume id");
+    const payload = request?.body ? await parseBody(request, completeResumeSchema) : {};
+    const resume = await completeResume(resumeId, studentProfile, payload.isDefault);
     return ok({ resume });
   } catch (error) {
     return handleApiError(error);

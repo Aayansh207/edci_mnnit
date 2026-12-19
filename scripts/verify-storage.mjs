@@ -140,6 +140,11 @@ async function verify() {
   assert.equal((await put(bytes)).status, 204);
   assert.equal((await complete.POST(null, { params: { id: replacement.resume.id } })).status, 200);
   assert.equal((await list())[0].id, replacement.resume.id);
+  const defaults = await import("@/app/api/v1/student/resumes/[id]/default/route.js");
+  assert.equal((await defaults.PATCH(null, next)).status, 200);
+  const updatedVersions = await list();
+  assert.ok(updatedVersions.every(version => version.status === "READY"));
+  assert.deepEqual(updatedVersions.filter(version => version.isDefault).map(version => version.id), [next.params.id]);
   assert.equal((await prisma.application.findUniqueOrThrow({ where: { id: application.id } })).resumeId, next.params.id);
   assert.equal((await remove.DELETE(null, next)).status, 409);
   setClerkUser(admin);

@@ -2,6 +2,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { ACCOUNT_STATUS, ROLES, STARTUP_ROLE } from "@/constants/roles";
 import { prisma } from "@/lib/prisma";
 import {
+  ConflictError,
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
@@ -53,6 +54,18 @@ export async function resolveCurrentUser() {
         role: metadataRole ?? ROLES.STUDENT,
         accountStatus: ACCOUNT_STATUS.ACTIVE,
       },
+    });
+  } else if (dbUser.email !== email) {
+    const emailOwner = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (emailOwner && emailOwner.id !== dbUser.id) {
+      throw new ConflictError("Primary email is already associated with another account");
+    }
+    dbUser = await prisma.user.update({
+      where: { id: dbUser.id },
+      data: { email },
     });
   }
 

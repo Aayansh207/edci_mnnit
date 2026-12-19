@@ -46,6 +46,7 @@ export type StudentAcademicMinAggregateOutputType = {
   boardOrUniversity: string | null
   passingYear: number | null
   percentageOrCgpa: runtime.Decimal | null
+  gradeScale: $Enums.GradeScale | null
   backlogs: number | null
   verificationStatus: $Enums.VerificationStatus | null
   createdAt: Date | null
@@ -60,6 +61,7 @@ export type StudentAcademicMaxAggregateOutputType = {
   boardOrUniversity: string | null
   passingYear: number | null
   percentageOrCgpa: runtime.Decimal | null
+  gradeScale: $Enums.GradeScale | null
   backlogs: number | null
   verificationStatus: $Enums.VerificationStatus | null
   createdAt: Date | null
@@ -74,6 +76,7 @@ export type StudentAcademicCountAggregateOutputType = {
   boardOrUniversity: number
   passingYear: number
   percentageOrCgpa: number
+  gradeScale: number
   backlogs: number
   verificationStatus: number
   createdAt: number
@@ -102,6 +105,7 @@ export type StudentAcademicMinAggregateInputType = {
   boardOrUniversity?: true
   passingYear?: true
   percentageOrCgpa?: true
+  gradeScale?: true
   backlogs?: true
   verificationStatus?: true
   createdAt?: true
@@ -116,6 +120,7 @@ export type StudentAcademicMaxAggregateInputType = {
   boardOrUniversity?: true
   passingYear?: true
   percentageOrCgpa?: true
+  gradeScale?: true
   backlogs?: true
   verificationStatus?: true
   createdAt?: true
@@ -130,6 +135,7 @@ export type StudentAcademicCountAggregateInputType = {
   boardOrUniversity?: true
   passingYear?: true
   percentageOrCgpa?: true
+  gradeScale?: true
   backlogs?: true
   verificationStatus?: true
   createdAt?: true
@@ -231,6 +237,7 @@ export type StudentAcademicGroupByOutputType = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal
+  gradeScale: $Enums.GradeScale | null
   backlogs: number
   verificationStatus: $Enums.VerificationStatus
   createdAt: Date
@@ -268,6 +275,7 @@ export type StudentAcademicWhereInput = {
   boardOrUniversity?: Prisma.StringFilter<"StudentAcademic"> | string
   passingYear?: Prisma.IntFilter<"StudentAcademic"> | number
   percentageOrCgpa?: Prisma.DecimalFilter<"StudentAcademic"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.EnumGradeScaleNullableFilter<"StudentAcademic"> | $Enums.GradeScale | null
   backlogs?: Prisma.IntFilter<"StudentAcademic"> | number
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"StudentAcademic"> | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFilter<"StudentAcademic"> | Date | string
@@ -283,6 +291,7 @@ export type StudentAcademicOrderByWithRelationInput = {
   boardOrUniversity?: Prisma.SortOrder
   passingYear?: Prisma.SortOrder
   percentageOrCgpa?: Prisma.SortOrder
+  gradeScale?: Prisma.SortOrderInput | Prisma.SortOrder
   backlogs?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -301,6 +310,7 @@ export type StudentAcademicWhereUniqueInput = Prisma.AtLeast<{
   boardOrUniversity?: Prisma.StringFilter<"StudentAcademic"> | string
   passingYear?: Prisma.IntFilter<"StudentAcademic"> | number
   percentageOrCgpa?: Prisma.DecimalFilter<"StudentAcademic"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.EnumGradeScaleNullableFilter<"StudentAcademic"> | $Enums.GradeScale | null
   backlogs?: Prisma.IntFilter<"StudentAcademic"> | number
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"StudentAcademic"> | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFilter<"StudentAcademic"> | Date | string
@@ -316,6 +326,7 @@ export type StudentAcademicOrderByWithAggregationInput = {
   boardOrUniversity?: Prisma.SortOrder
   passingYear?: Prisma.SortOrder
   percentageOrCgpa?: Prisma.SortOrder
+  gradeScale?: Prisma.SortOrderInput | Prisma.SortOrder
   backlogs?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -338,6 +349,7 @@ export type StudentAcademicScalarWhereWithAggregatesInput = {
   boardOrUniversity?: Prisma.StringWithAggregatesFilter<"StudentAcademic"> | string
   passingYear?: Prisma.IntWithAggregatesFilter<"StudentAcademic"> | number
   percentageOrCgpa?: Prisma.DecimalWithAggregatesFilter<"StudentAcademic"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.EnumGradeScaleNullableWithAggregatesFilter<"StudentAcademic"> | $Enums.GradeScale | null
   backlogs?: Prisma.IntWithAggregatesFilter<"StudentAcademic"> | number
   verificationStatus?: Prisma.EnumVerificationStatusWithAggregatesFilter<"StudentAcademic"> | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StudentAcademic"> | Date | string
@@ -351,6 +363,7 @@ export type StudentAcademicCreateInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -366,6 +379,7 @@ export type StudentAcademicUncheckedCreateInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -379,6 +393,7 @@ export type StudentAcademicUpdateInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,6 +409,7 @@ export type StudentAcademicUncheckedUpdateInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,6 +424,7 @@ export type StudentAcademicCreateManyInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -421,6 +438,7 @@ export type StudentAcademicUpdateManyMutationInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -435,6 +453,7 @@ export type StudentAcademicUncheckedUpdateManyInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -459,6 +478,7 @@ export type StudentAcademicCountOrderByAggregateInput = {
   boardOrUniversity?: Prisma.SortOrder
   passingYear?: Prisma.SortOrder
   percentageOrCgpa?: Prisma.SortOrder
+  gradeScale?: Prisma.SortOrder
   backlogs?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -479,6 +499,7 @@ export type StudentAcademicMaxOrderByAggregateInput = {
   boardOrUniversity?: Prisma.SortOrder
   passingYear?: Prisma.SortOrder
   percentageOrCgpa?: Prisma.SortOrder
+  gradeScale?: Prisma.SortOrder
   backlogs?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -493,6 +514,7 @@ export type StudentAcademicMinOrderByAggregateInput = {
   boardOrUniversity?: Prisma.SortOrder
   passingYear?: Prisma.SortOrder
   percentageOrCgpa?: Prisma.SortOrder
+  gradeScale?: Prisma.SortOrder
   backlogs?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -559,6 +581,10 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type NullableEnumGradeScaleFieldUpdateOperationsInput = {
+  set?: $Enums.GradeScale | null
+}
+
 export type EnumVerificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.VerificationStatus
 }
@@ -570,6 +596,7 @@ export type StudentAcademicCreateWithoutStudentInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -583,6 +610,7 @@ export type StudentAcademicUncheckedCreateWithoutStudentInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -626,6 +654,7 @@ export type StudentAcademicScalarWhereInput = {
   boardOrUniversity?: Prisma.StringFilter<"StudentAcademic"> | string
   passingYear?: Prisma.IntFilter<"StudentAcademic"> | number
   percentageOrCgpa?: Prisma.DecimalFilter<"StudentAcademic"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.EnumGradeScaleNullableFilter<"StudentAcademic"> | $Enums.GradeScale | null
   backlogs?: Prisma.IntFilter<"StudentAcademic"> | number
   verificationStatus?: Prisma.EnumVerificationStatusFilter<"StudentAcademic"> | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFilter<"StudentAcademic"> | Date | string
@@ -639,6 +668,7 @@ export type StudentAcademicCreateManyStudentInput = {
   boardOrUniversity: string
   passingYear: number
   percentageOrCgpa: runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: $Enums.GradeScale | null
   backlogs?: number
   verificationStatus?: $Enums.VerificationStatus
   createdAt?: Date | string
@@ -652,6 +682,7 @@ export type StudentAcademicUpdateWithoutStudentInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -665,6 +696,7 @@ export type StudentAcademicUncheckedUpdateWithoutStudentInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -678,6 +710,7 @@ export type StudentAcademicUncheckedUpdateManyWithoutStudentInput = {
   boardOrUniversity?: Prisma.StringFieldUpdateOperationsInput | string
   passingYear?: Prisma.IntFieldUpdateOperationsInput | number
   percentageOrCgpa?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  gradeScale?: Prisma.NullableEnumGradeScaleFieldUpdateOperationsInput | $Enums.GradeScale | null
   backlogs?: Prisma.IntFieldUpdateOperationsInput | number
   verificationStatus?: Prisma.EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -694,6 +727,7 @@ export type StudentAcademicSelect<ExtArgs extends runtime.Types.Extensions.Inter
   boardOrUniversity?: boolean
   passingYear?: boolean
   percentageOrCgpa?: boolean
+  gradeScale?: boolean
   backlogs?: boolean
   verificationStatus?: boolean
   createdAt?: boolean
@@ -709,6 +743,7 @@ export type StudentAcademicSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   boardOrUniversity?: boolean
   passingYear?: boolean
   percentageOrCgpa?: boolean
+  gradeScale?: boolean
   backlogs?: boolean
   verificationStatus?: boolean
   createdAt?: boolean
@@ -724,6 +759,7 @@ export type StudentAcademicSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   boardOrUniversity?: boolean
   passingYear?: boolean
   percentageOrCgpa?: boolean
+  gradeScale?: boolean
   backlogs?: boolean
   verificationStatus?: boolean
   createdAt?: boolean
@@ -739,13 +775,14 @@ export type StudentAcademicSelectScalar = {
   boardOrUniversity?: boolean
   passingYear?: boolean
   percentageOrCgpa?: boolean
+  gradeScale?: boolean
   backlogs?: boolean
   verificationStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentAcademicOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "qualification" | "institution" | "boardOrUniversity" | "passingYear" | "percentageOrCgpa" | "backlogs" | "verificationStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["studentAcademic"]>
+export type StudentAcademicOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "qualification" | "institution" | "boardOrUniversity" | "passingYear" | "percentageOrCgpa" | "gradeScale" | "backlogs" | "verificationStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["studentAcademic"]>
 export type StudentAcademicInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentProfileDefaultArgs<ExtArgs>
 }
@@ -769,6 +806,7 @@ export type $StudentAcademicPayload<ExtArgs extends runtime.Types.Extensions.Int
     boardOrUniversity: string
     passingYear: number
     percentageOrCgpa: runtime.Decimal
+    gradeScale: $Enums.GradeScale | null
     backlogs: number
     verificationStatus: $Enums.VerificationStatus
     createdAt: Date
@@ -1204,6 +1242,7 @@ export interface StudentAcademicFieldRefs {
   readonly boardOrUniversity: Prisma.FieldRef<"StudentAcademic", 'String'>
   readonly passingYear: Prisma.FieldRef<"StudentAcademic", 'Int'>
   readonly percentageOrCgpa: Prisma.FieldRef<"StudentAcademic", 'Decimal'>
+  readonly gradeScale: Prisma.FieldRef<"StudentAcademic", 'GradeScale'>
   readonly backlogs: Prisma.FieldRef<"StudentAcademic", 'Int'>
   readonly verificationStatus: Prisma.FieldRef<"StudentAcademic", 'VerificationStatus'>
   readonly createdAt: Prisma.FieldRef<"StudentAcademic", 'DateTime'>

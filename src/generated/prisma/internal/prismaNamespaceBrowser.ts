@@ -144,6 +144,7 @@ export const StudentAcademicScalarFieldEnum = {
   boardOrUniversity: 'boardOrUniversity',
   passingYear: 'passingYear',
   percentageOrCgpa: 'percentageOrCgpa',
+  gradeScale: 'gradeScale',
   backlogs: 'backlogs',
   verificationStatus: 'verificationStatus',
   createdAt: 'createdAt',
@@ -158,6 +159,7 @@ export const StudentResumeScalarFieldEnum = {
   studentId: 'studentId',
   fileId: 'fileId',
   title: 'title',
+  status: 'status',
   isDefault: 'isDefault',
   createdAt: 'createdAt'
 } as const
