@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   createAcademicSchema,
   updateAcademicSchema,
+  createStudentProfileSchema,
+  updateStudentProfileSchema,
 } from "../students.validation.js";
 
 describe("PB-01: academic validation schemas", () => {
@@ -65,5 +67,31 @@ describe("PB-01: academic validation schemas", () => {
     });
     assert.equal(pct.gradeScale, "PERCENT_100");
     assert.equal(pct.percentageOrCgpa, 55);
+  });
+});
+
+describe("PB-03: student profile & phone validation", () => {
+  const validBranchId = "11111111-1111-4111-8111-111111111111";
+
+  it("accepts valid phone numbers with formatting and 10-15 digits", () => {
+    const parsed = createStudentProfileSchema.parse({
+      enrollmentNumber: "20234001",
+      fullName: "Prabhat Dubey",
+      phone: "+91 98765-43210",
+      branchId: validBranchId,
+      batchYear: 2027,
+      currentSemester: 6,
+    });
+
+    assert.equal(parsed.phone, "+91 98765-43210");
+  });
+
+  it("rejects phones made of spaces/hyphens or fewer than 10 digits", () => {
+    for (const badPhone of ["---   --- ", "123456789", "+91 12345", "9876543210123456"]) {
+      assert.throws(
+        () => updateStudentProfileSchema.parse({ phone: badPhone }),
+        `Expected phone=${JSON.stringify(badPhone)} to fail`
+      );
+    }
   });
 });

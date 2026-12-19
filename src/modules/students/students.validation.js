@@ -17,13 +17,22 @@ function strictNumeric(schema) {
   }, schema);
 }
 
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^[0-9+\-\s]+$/, "Phone number may only contain digits, spaces, +, and -")
+  .refine(
+    (val) => {
+      const digits = val.replace(/\D/g, "");
+      return digits.length >= 10 && digits.length <= 15;
+    },
+    { message: "Phone number must contain between 10 and 15 digits" }
+  );
+
 export const createStudentProfileSchema = z.object({
   enrollmentNumber: z.string().trim().min(3).max(40),
   fullName: z.string().trim().min(2).max(120),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[0-9+\-\s]{10,15}$/, "Phone number must be 10 to 15 characters"),
+  phone: phoneSchema,
   branchId: z.string().uuid(),
   batchYear: strictNumeric(z.number().int().min(2020).max(2035)),
   currentSemester: strictNumeric(z.number().int().min(1).max(10)),
