@@ -66,7 +66,8 @@ export const ModelName = {
   InterviewFeedback: 'InterviewFeedback',
   Notification: 'Notification',
   File: 'File',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  StorageTask: 'StorageTask'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -328,6 +329,18 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const StorageTaskScalarFieldEnum = {
+  id: 'id',
+  storageKey: 'storageKey',
+  studentId: 'studentId',
+  metadata: 'metadata',
+  dueAt: 'dueAt',
+  attempts: 'attempts'
+} as const
+
+export type StorageTaskScalarFieldEnum = (typeof StorageTaskScalarFieldEnum)[keyof typeof StorageTaskScalarFieldEnum]
 
 
 export const SortOrder = {

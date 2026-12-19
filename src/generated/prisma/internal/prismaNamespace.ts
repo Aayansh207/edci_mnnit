@@ -412,7 +412,8 @@ export const ModelName = {
   InterviewFeedback: 'InterviewFeedback',
   Notification: 'Notification',
   File: 'File',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  StorageTask: 'StorageTask'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -428,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "systemCheck" | "user" | "branch" | "studentProfile" | "studentAcademic" | "studentResume" | "company" | "opening" | "openingEligibleBranch" | "application" | "applicationStatusHistory" | "interview" | "interviewFeedback" | "notification" | "file" | "auditLog"
+    modelProps: "systemCheck" | "user" | "branch" | "studentProfile" | "studentAcademic" | "studentResume" | "company" | "opening" | "openingEligibleBranch" | "application" | "applicationStatusHistory" | "interview" | "interviewFeedback" | "notification" | "file" | "auditLog" | "storageTask"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1616,6 +1617,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StorageTask: {
+      payload: Prisma.$StorageTaskPayload<ExtArgs>
+      fields: Prisma.StorageTaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StorageTaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StorageTaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        findFirst: {
+          args: Prisma.StorageTaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StorageTaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        findMany: {
+          args: Prisma.StorageTaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>[]
+        }
+        create: {
+          args: Prisma.StorageTaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        createMany: {
+          args: Prisma.StorageTaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StorageTaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>[]
+        }
+        delete: {
+          args: Prisma.StorageTaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        update: {
+          args: Prisma.StorageTaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.StorageTaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StorageTaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StorageTaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.StorageTaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageTaskPayload>
+        }
+        aggregate: {
+          args: Prisma.StorageTaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStorageTask>
+        }
+        groupBy: {
+          args: Prisma.StorageTaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StorageTaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StorageTaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StorageTaskCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1898,6 +1973,18 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const StorageTaskScalarFieldEnum = {
+  id: 'id',
+  storageKey: 'storageKey',
+  studentId: 'studentId',
+  metadata: 'metadata',
+  dueAt: 'dueAt',
+  attempts: 'attempts'
+} as const
+
+export type StorageTaskScalarFieldEnum = (typeof StorageTaskScalarFieldEnum)[keyof typeof StorageTaskScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2414,6 +2501,7 @@ export type GlobalOmitConfig = {
   notification?: Prisma.NotificationOmit
   file?: Prisma.FileOmit
   auditLog?: Prisma.AuditLogOmit
+  storageTask?: Prisma.StorageTaskOmit
 }
 
 /* Types for Logging */

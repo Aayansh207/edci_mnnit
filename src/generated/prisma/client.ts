@@ -121,3 +121,8 @@ export type File = Prisma.FileModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model StorageTask
+ *
+ */
+export type StorageTask = Prisma.StorageTaskModel
