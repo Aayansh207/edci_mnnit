@@ -34,7 +34,7 @@
    - `src/app/api/notifications/` and `src/services/email/templates/` currently contain `.gitkeep` placeholders.
    - `src/modules/notifications/notifications.service.js` currently persists in-app `Notification` rows safely (errors logged, never failing recruitment transactions). Shivam can hook email/push dispatch inside `sendNotification` without changing any recruitment callers.
 2. **Aayansh (Object Storage)**:
-   - `src/lib/storage.js` handles S3-compatible URLs and local dev `/api/v1/storage/mock-download` fallback; all resume/logo endpoints return short-lived signed URLs and never expose raw `storageKey`.
+   - `src/lib/storage.js` issues expiring file-ID links. The authenticated gateway serves authenticated Cloudinary assets.
 3. **External SRS / Handoff Documents**:
    - The standalone files `EDC_Enterprise_Website_SRS_Architecture_Roadmap.md`, `02_Pravesh_Core_Backend.md`, and `BACKEND_HANDOFF.md` were not present inside the repository tree; requirements were fulfilled directly against the detailed specification provided in the engineering brief, `prisma/schema.prisma`, `src/constants/roles.js`, `docs/admin-frontend.md`, and existing modules.
 4. **Configurable Policies**:

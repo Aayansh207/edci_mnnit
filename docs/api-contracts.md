@@ -81,8 +81,6 @@ All implemented paginated endpoints return `{ items, total, page, pageSize }` di
    - `src/features/admin/permissions.js` hides the `companies` section from `HR` in the UI.
 3. **Legacy `Startup` Signup (`NEEDS CONFIRMATION` — Prabhat):**
    - SRS v2.0 excludes `STARTUP` in V1, and `requireApiUser()` blocks `Startup` with `403`, but `SIGNUP_ROLES` in `src/constants/roles.js` and `src/components/auth/signup-with-role.jsx` still expose `Startup` self-signup.
-4. **Local Dev Storage Mock Routes (`BLOCKED` — Aayansh):**
-   - `src/lib/storage.js` returns `/api/v1/storage/mock-upload` and `/api/v1/storage/mock-download` when S3 env vars are unset, but those route handlers do not exist in `src/app/api/v1/`.
 
 ---
 
@@ -143,12 +141,22 @@ All implemented paginated endpoints return `{ items, total, page, pageSize }` di
 ### `POST /api/v1/student/resumes`
 - **Auth / Roles:** `STUDENT` (`ACTIVE`, profile required)
 - **Body:** `{ title, originalName (".pdf"), mimeType ("application/pdf"), sizeBytes (1..5242880), isDefault? }`
-- **Response (`201`):** `{ resume, upload: { url, expiresAt, method: "PUT", headers } }`
+- **Response (`201`):** `{ resume: { id, title, status: "PENDING" }, upload: { url, expiresAt, method: "PUT", headers } }`
+
+The reservation lasts 300 seconds. It is absent from lists and cannot be used in an application until completed. The default version does not change during reservation.
+
+### Private file transfer
+
+1. Send the raw PDF bytes to the returned relative URL with PUT and the supplied headers using the active student session. The gateway at `/api/v1/storage/file` verifies the method, signed token, expiry and owner. Expect 204. A second write before completion returns 409.
+2. POST `/api/v1/student/resumes/:id/complete` using the reservation ID. No body is needed. Expect 200 with `data.resume`. The server checks the stored bytes before creating the file and version. Repeating completion for a finished version returns that version.
+3. Refresh the list to obtain `downloadUrl`. GET it with the user's session. A student can download their own version. Staff access requires an attached application. Linked supported logo images are readable by active recruitment accounts. Never persist a signed URL. Expiry values are Unix seconds.
+
+Invalid payloads return 422, invalid or expired signatures return 403, and unavailable storage returns 503. A missing object or expired reservation can return 404. A 429 includes Retry-After in seconds. An interrupted upload can be retried before expiry if no object was stored. After an uncertain PUT, try completion first.
 
 ### `DELETE /api/v1/student/resumes/:id`
 - **Auth / Roles:** `STUDENT` (`ACTIVE`, profile required, owns resume)
 - **Params:** `id` (UUID)
-- **Response (`200`):** `{ deleted: true, id }`
+- **Response (`200`):** `{ deleted: true, id, cleanupPending }`
 - **Errors:** `400`, `403`, `404`, `409` (resume attached to an application)
 
 ### `GET /api/v1/student/openings/:id/eligibility`
