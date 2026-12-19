@@ -29,6 +29,7 @@ export type StudentResumeMinAggregateOutputType = {
   studentId: string | null
   fileId: string | null
   title: string | null
+  status: $Enums.ResumeStatus | null
   isDefault: boolean | null
   createdAt: Date | null
 }
@@ -38,6 +39,7 @@ export type StudentResumeMaxAggregateOutputType = {
   studentId: string | null
   fileId: string | null
   title: string | null
+  status: $Enums.ResumeStatus | null
   isDefault: boolean | null
   createdAt: Date | null
 }
@@ -47,6 +49,7 @@ export type StudentResumeCountAggregateOutputType = {
   studentId: number
   fileId: number
   title: number
+  status: number
   isDefault: number
   createdAt: number
   _all: number
@@ -58,6 +61,7 @@ export type StudentResumeMinAggregateInputType = {
   studentId?: true
   fileId?: true
   title?: true
+  status?: true
   isDefault?: true
   createdAt?: true
 }
@@ -67,6 +71,7 @@ export type StudentResumeMaxAggregateInputType = {
   studentId?: true
   fileId?: true
   title?: true
+  status?: true
   isDefault?: true
   createdAt?: true
 }
@@ -76,6 +81,7 @@ export type StudentResumeCountAggregateInputType = {
   studentId?: true
   fileId?: true
   title?: true
+  status?: true
   isDefault?: true
   createdAt?: true
   _all?: true
@@ -158,6 +164,7 @@ export type StudentResumeGroupByOutputType = {
   studentId: string
   fileId: string
   title: string
+  status: $Enums.ResumeStatus
   isDefault: boolean
   createdAt: Date
   _count: StudentResumeCountAggregateOutputType | null
@@ -188,6 +195,7 @@ export type StudentResumeWhereInput = {
   studentId?: Prisma.UuidFilter<"StudentResume"> | string
   fileId?: Prisma.UuidFilter<"StudentResume"> | string
   title?: Prisma.StringFilter<"StudentResume"> | string
+  status?: Prisma.EnumResumeStatusFilter<"StudentResume"> | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFilter<"StudentResume"> | boolean
   createdAt?: Prisma.DateTimeFilter<"StudentResume"> | Date | string
   student?: Prisma.XOR<Prisma.StudentProfileScalarRelationFilter, Prisma.StudentProfileWhereInput>
@@ -200,6 +208,7 @@ export type StudentResumeOrderByWithRelationInput = {
   studentId?: Prisma.SortOrder
   fileId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   student?: Prisma.StudentProfileOrderByWithRelationInput
@@ -215,6 +224,7 @@ export type StudentResumeWhereUniqueInput = Prisma.AtLeast<{
   studentId?: Prisma.UuidFilter<"StudentResume"> | string
   fileId?: Prisma.UuidFilter<"StudentResume"> | string
   title?: Prisma.StringFilter<"StudentResume"> | string
+  status?: Prisma.EnumResumeStatusFilter<"StudentResume"> | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFilter<"StudentResume"> | boolean
   createdAt?: Prisma.DateTimeFilter<"StudentResume"> | Date | string
   student?: Prisma.XOR<Prisma.StudentProfileScalarRelationFilter, Prisma.StudentProfileWhereInput>
@@ -227,6 +237,7 @@ export type StudentResumeOrderByWithAggregationInput = {
   studentId?: Prisma.SortOrder
   fileId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.StudentResumeCountOrderByAggregateInput
@@ -242,6 +253,7 @@ export type StudentResumeScalarWhereWithAggregatesInput = {
   studentId?: Prisma.UuidWithAggregatesFilter<"StudentResume"> | string
   fileId?: Prisma.UuidWithAggregatesFilter<"StudentResume"> | string
   title?: Prisma.StringWithAggregatesFilter<"StudentResume"> | string
+  status?: Prisma.EnumResumeStatusWithAggregatesFilter<"StudentResume"> | $Enums.ResumeStatus
   isDefault?: Prisma.BoolWithAggregatesFilter<"StudentResume"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StudentResume"> | Date | string
 }
@@ -249,6 +261,7 @@ export type StudentResumeScalarWhereWithAggregatesInput = {
 export type StudentResumeCreateInput = {
   id?: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   student: Prisma.StudentProfileCreateNestedOneWithoutResumesInput
@@ -261,6 +274,7 @@ export type StudentResumeUncheckedCreateInput = {
   studentId: string
   fileId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutResumeInput
@@ -269,6 +283,7 @@ export type StudentResumeUncheckedCreateInput = {
 export type StudentResumeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentProfileUpdateOneRequiredWithoutResumesNestedInput
@@ -281,6 +296,7 @@ export type StudentResumeUncheckedUpdateInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   fileId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutResumeNestedInput
@@ -291,6 +307,7 @@ export type StudentResumeCreateManyInput = {
   studentId: string
   fileId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -298,6 +315,7 @@ export type StudentResumeCreateManyInput = {
 export type StudentResumeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -307,6 +325,7 @@ export type StudentResumeUncheckedUpdateManyInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   fileId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -326,6 +345,7 @@ export type StudentResumeCountOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   fileId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -335,6 +355,7 @@ export type StudentResumeMaxOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   fileId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -344,6 +365,7 @@ export type StudentResumeMinOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   fileId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -393,6 +415,10 @@ export type StudentResumeUncheckedUpdateManyWithoutStudentNestedInput = {
   update?: Prisma.StudentResumeUpdateWithWhereUniqueWithoutStudentInput | Prisma.StudentResumeUpdateWithWhereUniqueWithoutStudentInput[]
   updateMany?: Prisma.StudentResumeUpdateManyWithWhereWithoutStudentInput | Prisma.StudentResumeUpdateManyWithWhereWithoutStudentInput[]
   deleteMany?: Prisma.StudentResumeScalarWhereInput | Prisma.StudentResumeScalarWhereInput[]
+}
+
+export type EnumResumeStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ResumeStatus
 }
 
 export type StudentResumeCreateNestedOneWithoutApplicationsInput = {
@@ -454,6 +480,7 @@ export type StudentResumeUncheckedUpdateManyWithoutFileNestedInput = {
 export type StudentResumeCreateWithoutStudentInput = {
   id?: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   file: Prisma.FileCreateNestedOneWithoutStudentResumesInput
@@ -464,6 +491,7 @@ export type StudentResumeUncheckedCreateWithoutStudentInput = {
   id?: string
   fileId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutResumeInput
@@ -503,6 +531,7 @@ export type StudentResumeScalarWhereInput = {
   studentId?: Prisma.UuidFilter<"StudentResume"> | string
   fileId?: Prisma.UuidFilter<"StudentResume"> | string
   title?: Prisma.StringFilter<"StudentResume"> | string
+  status?: Prisma.EnumResumeStatusFilter<"StudentResume"> | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFilter<"StudentResume"> | boolean
   createdAt?: Prisma.DateTimeFilter<"StudentResume"> | Date | string
 }
@@ -510,6 +539,7 @@ export type StudentResumeScalarWhereInput = {
 export type StudentResumeCreateWithoutApplicationsInput = {
   id?: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   student: Prisma.StudentProfileCreateNestedOneWithoutResumesInput
@@ -521,6 +551,7 @@ export type StudentResumeUncheckedCreateWithoutApplicationsInput = {
   studentId: string
   fileId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -544,6 +575,7 @@ export type StudentResumeUpdateToOneWithWhereWithoutApplicationsInput = {
 export type StudentResumeUpdateWithoutApplicationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentProfileUpdateOneRequiredWithoutResumesNestedInput
@@ -555,6 +587,7 @@ export type StudentResumeUncheckedUpdateWithoutApplicationsInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   fileId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -562,6 +595,7 @@ export type StudentResumeUncheckedUpdateWithoutApplicationsInput = {
 export type StudentResumeCreateWithoutFileInput = {
   id?: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   student: Prisma.StudentProfileCreateNestedOneWithoutResumesInput
@@ -572,6 +606,7 @@ export type StudentResumeUncheckedCreateWithoutFileInput = {
   id?: string
   studentId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutResumeInput
@@ -607,6 +642,7 @@ export type StudentResumeCreateManyStudentInput = {
   id?: string
   fileId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -614,6 +650,7 @@ export type StudentResumeCreateManyStudentInput = {
 export type StudentResumeUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   file?: Prisma.FileUpdateOneRequiredWithoutStudentResumesNestedInput
@@ -624,6 +661,7 @@ export type StudentResumeUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutResumeNestedInput
@@ -633,6 +671,7 @@ export type StudentResumeUncheckedUpdateManyWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   fileId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -641,6 +680,7 @@ export type StudentResumeCreateManyFileInput = {
   id?: string
   studentId: string
   title: string
+  status?: $Enums.ResumeStatus
   isDefault?: boolean
   createdAt?: Date | string
 }
@@ -648,6 +688,7 @@ export type StudentResumeCreateManyFileInput = {
 export type StudentResumeUpdateWithoutFileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentProfileUpdateOneRequiredWithoutResumesNestedInput
@@ -658,6 +699,7 @@ export type StudentResumeUncheckedUpdateWithoutFileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutResumeNestedInput
@@ -667,6 +709,7 @@ export type StudentResumeUncheckedUpdateManyWithoutFileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResumeStatusFieldUpdateOperationsInput | $Enums.ResumeStatus
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -707,6 +750,7 @@ export type StudentResumeSelect<ExtArgs extends runtime.Types.Extensions.Interna
   studentId?: boolean
   fileId?: boolean
   title?: boolean
+  status?: boolean
   isDefault?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentProfileDefaultArgs<ExtArgs>
@@ -720,6 +764,7 @@ export type StudentResumeSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   studentId?: boolean
   fileId?: boolean
   title?: boolean
+  status?: boolean
   isDefault?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentProfileDefaultArgs<ExtArgs>
@@ -731,6 +776,7 @@ export type StudentResumeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   studentId?: boolean
   fileId?: boolean
   title?: boolean
+  status?: boolean
   isDefault?: boolean
   createdAt?: boolean
   student?: boolean | Prisma.StudentProfileDefaultArgs<ExtArgs>
@@ -742,11 +788,12 @@ export type StudentResumeSelectScalar = {
   studentId?: boolean
   fileId?: boolean
   title?: boolean
+  status?: boolean
   isDefault?: boolean
   createdAt?: boolean
 }
 
-export type StudentResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "fileId" | "title" | "isDefault" | "createdAt", ExtArgs["result"]["studentResume"]>
+export type StudentResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "fileId" | "title" | "status" | "isDefault" | "createdAt", ExtArgs["result"]["studentResume"]>
 export type StudentResumeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentProfileDefaultArgs<ExtArgs>
   file?: boolean | Prisma.FileDefaultArgs<ExtArgs>
@@ -774,6 +821,7 @@ export type $StudentResumePayload<ExtArgs extends runtime.Types.Extensions.Inter
     studentId: string
     fileId: string
     title: string
+    status: $Enums.ResumeStatus
     isDefault: boolean
     createdAt: Date
   }, ExtArgs["result"]["studentResume"]>
@@ -1206,6 +1254,7 @@ export interface StudentResumeFieldRefs {
   readonly studentId: Prisma.FieldRef<"StudentResume", 'String'>
   readonly fileId: Prisma.FieldRef<"StudentResume", 'String'>
   readonly title: Prisma.FieldRef<"StudentResume", 'String'>
+  readonly status: Prisma.FieldRef<"StudentResume", 'ResumeStatus'>
   readonly isDefault: Prisma.FieldRef<"StudentResume", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"StudentResume", 'DateTime'>
 }

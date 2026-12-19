@@ -43,8 +43,8 @@ const openingBaseSchema = z.object({
   compensation: optionalTrimmedString(160),
   minCgpa: optionalDecimal(0, 10),
   maxBacklogs: optionalInt(0, 50),
-  eligibleBatchYears: z.array(z.coerce.number().int().min(2000).max(2040)).optional().default([]),
-  eligibleBranchIds: z.array(z.string().uuid()).optional().default([]),
+  eligibleBatchYears: z.array(z.coerce.number().int().min(2000).max(2040)),
+  eligibleBranchIds: z.array(z.string().uuid()),
   minSemester: optionalInt(1, 10),
   maxSemester: optionalInt(1, 10),
   deadline: deadlineSchema,
@@ -52,7 +52,10 @@ const openingBaseSchema = z.object({
   additionalInstructions: optionalTrimmedString(5000),
 });
 
-export const createOpeningSchema = openingBaseSchema.superRefine((data, ctx) => {
+export const createOpeningSchema = openingBaseSchema.extend({
+  eligibleBatchYears: openingBaseSchema.shape.eligibleBatchYears.default([]),
+  eligibleBranchIds: openingBaseSchema.shape.eligibleBranchIds.default([]),
+}).superRefine((data, ctx) => {
   if (
     data.minSemester != null &&
     data.maxSemester != null &&

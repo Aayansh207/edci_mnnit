@@ -66,7 +66,7 @@ function getNotificationForStatusChange(newStatus, openingTitle, companyName) {
 
 async function signResumeAttachment(resume) {
   if (!resume?.file?.storageKey) return null;
-  const signed = await createSignedDownloadUrl(resume.file.storageKey);
+  const signed = await createSignedDownloadUrl(resume.file.id);
   return {
     id: resume.id,
     title: resume.title,

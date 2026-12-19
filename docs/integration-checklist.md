@@ -10,7 +10,7 @@
 | # | Critical Workflow (`03_Shivam_Integration_Backend.md` §2.D) | Backend API Status | Frontend UI Status | Integration Test Status | Overall Status |
 |---|---|---|---|---|---|
 | **1** | Clerk user resolves to local `users` row & role | **Ready** (`src/modules/auth/auth.service.js`, `GET /api/auth/me`) | **Partial** (`Startup` signup still present in `signup-with-role.jsx`) | **Ready** (`scripts/verify-db-integration.mjs` mocks Clerk) | **Needs Confirmation** (remove/confirm `Startup` signup) |
-| **2** | Student profile, academics & resume creation | **Ready** (`students` & `resumes` modules + APIs) | **Blocked** (`student/{profile,academics,resumes}/page.jsx` are placeholders — **Samar**) | **Partial** (no E2E API test for profile/academics/resume CRUD; local storage mock routes missing — **Aayansh**) | **Blocked** |
+| **2** | Student profile, academics & resume creation | **Ready** (`students` & `resumes` modules + APIs) | **Blocked** (`student/{profile,academics,resumes}/page.jsx` are placeholders — **Samar**) | **Handler tests passed** (onboarding and private PDF transfer with mocked Clerk, browser validation pending) | **Blocked** |
 | **3** | Admin creates company & publishes opening | **Ready** (`companies` & `openings` modules + APIs) | **Ready** (`src/features/admin/{companies,openings}.jsx` via `admin-api-service.js`) | **Ready** (`scripts/verify-db-integration.mjs`) | **Ready (Backend/Admin)** |
 | **4** | Student checks eligibility & applies | **Ready** (`GET .../eligibility`, `POST .../apply`) | **Partial** (`student/openings/page.jsx` wired; `student/openings/[id]/page.jsx` placeholder — **Samar**) | **Ready** (`scripts/verify-db-integration.mjs`) | **Partial** |
 | **5** | Admin verifies, shortlists, rejects & bulk-acts | **Ready** (`applications` module + APIs) | **Ready** (`src/features/admin/applications.jsx`) | **Ready** (`scripts/verify-db-integration.mjs`) | **Ready** |
@@ -43,7 +43,7 @@
    `GET /api/v1/admin/companies*` permits `HR`, while `src/features/admin/permissions.js` hides `companies` from `HR`. Confirm intended RBAC rule for integration tests.
 4. **Legacy `Startup` Role in Signup (`NEEDS CONFIRMATION` — Prabhat):**
    Confirm removal of `Startup` from `src/constants/roles.js` (`SIGNUP_ROLES`) and `src/components/auth/signup-with-role.jsx` to match SRS v2.0.
-5. **Local Dev Storage Mock Routes (`BLOCKED` — Aayansh):**
-   `/api/v1/storage/mock-upload` and `/api/v1/storage/mock-download` referenced by `src/lib/storage.js` are unimplemented.
+5. **Hosted file acceptance (Aayansh)**
+   Offline transfer and Cloudinary SDK contract tests passed. Verify the live Cloudinary product environment and browser session using `ops/deployment.md`.
 6. **Student Portal Remaining Pages (`BLOCKED` — Samar):**
    `profile`, `academics`, `resumes`, `dashboard`, `openings/[id]`, `applications/[id]`, and `notifications` pages are still placeholders.

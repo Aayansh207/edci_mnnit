@@ -1,3 +1,4 @@
+import { retrySeconds } from "./lib/request-limits";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
@@ -20,13 +21,18 @@ const clerk = clerkMiddleware((auth, req) => {
           { status: 401 }
         );
       }
+      const wait = retrySeconds(auth().userId, req.nextUrl.pathname, req.method);
+      if (wait) return NextResponse.json(
+        { success: false, error: { code: "RATE_LIMITED", message: "Please retry later" } },
+        { status: 429, headers: { "Retry-After": String(wait), "Cache-Control": "no-store" } }
+      );
     } else {
       auth().protect();
     }
   }
 });
 
-export default function middleware(request, event) {
+export default async function middleware(request, event) {
   const path = request.nextUrl.pathname;
   if (
     process.env.NODE_ENV === "development" &&
@@ -36,7 +42,16 @@ export default function middleware(request, event) {
     headers.set("x-edci-preview", "1");
     return NextResponse.next({ request: { headers } });
   }
-  return clerk(request, event);
+  const response = await clerk(request, event);
+  // Next dev can proxy numeric loopback rewrites back into this middleware.
+  // Preserve Clerk's request headers and only collapse an exact self-rewrite.
+  if (response && process.env.NODE_ENV === "development" &&
+      ["127.0.0.1", "localhost"].includes(request.headers.get("host")?.split(":")[0]) &&
+      response.headers.get("x-middleware-rewrite") === request.url) {
+    response.headers.delete("x-middleware-rewrite");
+    response.headers.set("x-middleware-next", "1");
+  }
+  return response;
 }
 
 export const config = {

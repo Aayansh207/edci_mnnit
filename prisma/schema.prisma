@@ -514,3 +514,17 @@ model AuditLog {
   @@index([entityType, entityId])
   @@map("audit_logs")
 }
+
+// Pending upload reservations and durable object deletions. Only completed
+// uploads become File and StudentResume records.
+model StorageTask {
+  id         String   @id @default(uuid()) @db.Uuid
+  storageKey String   @unique
+  studentId  String?  @db.Uuid
+  metadata   Json?
+  dueAt      DateTime
+  attempts   Int      @default(0)
+
+  @@index([dueAt])
+  @@map("storage_tasks")
+}

@@ -29,7 +29,7 @@ const optionalUuid = z.preprocess(
   z.string().uuid().nullable().optional()
 );
 
-export const createCompanySchema = z.object({
+const companyFields = z.object({
   name: z.string().trim().min(2, "Company name must be at least 2 characters").max(150),
   description: optionalTrimmedString(4000),
   website: optionalUrl,
@@ -48,10 +48,11 @@ export const createCompanySchema = z.object({
       .optional()
   ),
   adminNotes: optionalTrimmedString(4000),
-  status: z.enum(COMPANY_STATUSES).optional().default("ACTIVE"),
+  status: z.enum(COMPANY_STATUSES),
 });
 
-export const updateCompanySchema = createCompanySchema.partial();
+export const createCompanySchema = companyFields.extend({ status: companyFields.shape.status.default("ACTIVE") });
+export const updateCompanySchema = companyFields.partial();
 
 export const updateCompanyStatusSchema = z.object({
   status: z.enum(COMPANY_STATUSES),

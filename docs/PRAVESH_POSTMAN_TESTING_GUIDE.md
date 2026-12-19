@@ -89,8 +89,9 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
   "isDefault": true
 }
 ```
-- **Expected (`201`)**: `{ "success": true, "data": { "resume": { "id": "<RESUME_UUID>", ... }, "upload": { "url": "/api/v1/storage/mock-upload?...", "method": "PUT" } } }`
-  > Save `<RESUME_UUID>` for `POST /api/v1/student/openings/:id/apply`. (Note: `/api/v1/storage/mock-upload` is pending Aayansh's storage route, so you do not need to upload bytes to test application submission.)
+- Set `sizeBytes` to the actual PDF byte count. Expect 201 and save `data.resume.id` and `data.upload`.
+- PUT the binary PDF to `{{baseUrl}}{{upload.url}}` using the same authenticated session and `Content-Type: application/pdf`. Expect 204. Do not use multipart encoding or append parameters.
+- POST `{{baseUrl}}/api/v1/student/resumes/{{resumeId}}/complete` before expiry. Expect 200. List the versions and download the file using its signed link. Only a completed ID can be used to apply.
 
 ---
 

@@ -1,7 +1,8 @@
 export {
   listStudentResumes,
   createStudentResume,
-  completeStudentResume,
+  completeResume,
+  receiveResume,
   setDefaultStudentResume,
   deleteStudentResume,
   verifyResumeOwnership,

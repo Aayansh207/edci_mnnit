@@ -21,10 +21,9 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { user, studentProfile } = await requireStudentContext();
+    const { studentProfile } = await requireStudentContext();
     const payload = await parseBody(request, createResumeSchema);
     const result = await createStudentResume({
-      userId: user.id,
       studentId: studentProfile.id,
       payload,
     });
