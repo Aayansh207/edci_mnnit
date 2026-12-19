@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
+      STORAGE_DRIVER: filesystem
       POSTGRES_USER: ci
       POSTGRES_DB: ci
       POSTGRES_PASSWORD: ephemeral
@@ -42,13 +43,22 @@ jobs:
       - run: npm test
       - name: Build production image and migrate fresh PostgreSQL
         run: docker compose up -d --build --wait --wait-timeout 150
+      - name: Exercise recruitment, integration and PDF flows in disposable databases
+        run: npm run test:integration
       - run: npm run smoke
+      - name: Check private volume from operations image
+        run: docker compose run --rm --build --no-deps operations check
       - name: Verify database outage response
         run: |
           docker compose stop db
           test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/health)" = 503
       - if: failure()
-        run: docker compose logs --tail 100
+        run: |
+          docker compose ps -a
+          docker compose logs --no-log-prefix --tail 100 web | grep -E '^\[(API_ERROR|STORAGE_CLEANUP_PENDING|HealthCheck)\]' || true
+      - name: Remove runner-only containers and volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans
 
   deploy:
     needs: verify
@@ -71,6 +81,7 @@ jobs:
         env:
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
         run: |
+          docker build --target operations -t edci-ops:$GITHUB_SHA .
           docker build --target migrate -t edci-migrate:$GITHUB_SHA .
           docker build --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY -t edci-web:$GITHUB_SHA .
       - name: Transfer and activate on Lightsail
@@ -86,11 +97,12 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           trap 'rm -f ~/.ssh/id_ed25519' EXIT
-          docker save edci-web:$GITHUB_SHA edci-migrate:$GITHUB_SHA | gzip | ssh -o StrictHostKeyChecking=yes "$TARGET" 'docker load'
+          docker save edci-ops:$GITHUB_SHA edci-web:$GITHUB_SHA edci-migrate:$GITHUB_SHA | gzip | ssh -o StrictHostKeyChecking=yes "$TARGET" 'docker load'
           ssh -o StrictHostKeyChecking=yes "$TARGET" bash -s -- "$GITHUB_SHA" < ops/activate.sh
       - name: Check public HTTPS routes
         env:
           APP_URL: ${{ vars.APP_URL }}
         run: |
           [[ "$APP_URL" == https://* ]]
+          trap 'echo "::error::Public verification failed. Check the previous image and schema compatibility before using ops/deployment.md recovery."' ERR
           node --input-type=module -e 'import {checkPortal} from "./scripts/checks.mjs"; await checkPortal(process.env.APP_URL)'
