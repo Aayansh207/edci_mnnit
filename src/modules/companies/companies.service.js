@@ -6,7 +6,7 @@ import { recordAuditLog } from "@/modules/audit";
 
 async function resolveLogoUrl(logoFile) {
   if (!logoFile?.storageKey) return null;
-  const signed = await createSignedDownloadUrl(logoFile.storageKey);
+  const signed = await createSignedDownloadUrl(logoFile.id);
   return {
     id: logoFile.id,
     originalName: logoFile.originalName,

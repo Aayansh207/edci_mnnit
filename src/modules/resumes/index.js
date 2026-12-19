@@ -1,6 +1,8 @@
 export {
   listStudentResumes,
   createStudentResume,
+  completeResume,
+  receiveResume,
   deleteStudentResume,
   verifyResumeOwnership,
 } from "./resumes.service";
