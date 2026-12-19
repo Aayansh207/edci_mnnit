@@ -258,3 +258,203 @@ export async function updateStudentAcademic(studentId, academicId, payload) {
     },
   });
 }
+
+/**
+ * Admin: paginated list of students with search and filters (PB-06).
+ */
+export async function listAdminStudents({
+  search,
+  branchId,
+  batchYear,
+  profileCompleted,
+  page = 1,
+  pageSize = 20,
+}) {
+  const where = {
+    ...(branchId ? { branchId } : {}),
+    ...(batchYear !== undefined ? { batchYear } : {}),
+    ...(profileCompleted !== undefined ? { profileCompleted } : {}),
+    ...(search
+      ? {
+          OR: [
+            { enrollmentNumber: { contains: search, mode: "insensitive" } },
+            { fullName: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const skip = (page - 1) * pageSize;
+
+  const [total, students] = await Promise.all([
+    prisma.studentProfile.count({ where }),
+    prisma.studentProfile.findMany({
+      where,
+      skip,
+      take: pageSize,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      select: {
+        id: true,
+        enrollmentNumber: true,
+        fullName: true,
+        batchYear: true,
+        currentSemester: true,
+        profileCompleted: true,
+        createdAt: true,
+        branch: { select: { id: true, name: true, code: true } },
+        user: { select: { email: true, accountStatus: true } },
+      },
+    }),
+  ]);
+
+  return {
+    students,
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize) || 1,
+    },
+  };
+}
+
+/**
+ * Admin: detailed view of a student profile by studentProfile UUID (PB-06).
+ * Excludes storage keys and unrelated internal data.
+ */
+export async function getAdminStudentById(studentProfileId) {
+  const student = await prisma.studentProfile.findUnique({
+    where: { id: studentProfileId },
+    select: {
+      id: true,
+      enrollmentNumber: true,
+      fullName: true,
+      phone: true,
+      branchId: true,
+      batchYear: true,
+      currentSemester: true,
+      profileCompleted: true,
+      createdAt: true,
+      updatedAt: true,
+      branch: { select: { id: true, name: true, code: true } },
+      user: { select: { id: true, email: true, role: true, accountStatus: true } },
+      academics: {
+        orderBy: [{ passingYear: "desc" }, { createdAt: "desc" }],
+        select: {
+          id: true,
+          qualification: true,
+          institution: true,
+          boardOrUniversity: true,
+          passingYear: true,
+          percentageOrCgpa: true,
+          gradeScale: true,
+          backlogs: true,
+          verificationStatus: true,
+          updatedAt: true,
+        },
+      },
+      resumes: {
+        where: { status: "READY" },
+        orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+        select: {
+          id: true,
+          title: true,
+          isDefault: true,
+          createdAt: true,
+          file: {
+            select: { id: true, originalName: true, mimeType: true, sizeBytes: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!student) {
+    throw new NotFoundError("Student profile not found");
+  }
+
+  return {
+    ...student,
+    resumes: student.resumes.map((r) => ({
+      ...r,
+      file: r.file ? { ...r.file, sizeBytes: Number(r.file.sizeBytes) } : null,
+    })),
+  };
+}
+
+/**
+ * Admin: approved profile corrections with mandatory reason and AuditLog entry
+ * written atomically in the same transaction (PB-06).
+ */
+export async function updateAdminStudentProfile({
+  actorId,
+  studentProfileId,
+  payload,
+}) {
+  const { reason, ...fields } = payload;
+
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.studentProfile.findUnique({
+      where: { id: studentProfileId },
+      include: { academics: { select: { id: true } } },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Student profile not found");
+    }
+
+    if (fields.branchId) {
+      const branch = await tx.branch.findFirst({
+        where: { id: fields.branchId, isActive: true },
+        select: { id: true },
+      });
+      if (!branch) {
+        throw new BadRequestError("Selected branch does not exist or is inactive");
+      }
+    }
+
+    const merged = { ...existing, ...fields };
+    const completion = calculateProfileCompletion(merged, existing.academics);
+
+    const oldValues = {};
+    const newValues = {};
+    for (const key of [
+      "enrollmentNumber",
+      "fullName",
+      "phone",
+      "branchId",
+      "batchYear",
+      "currentSemester",
+    ]) {
+      if (fields[key] !== undefined && fields[key] !== existing[key]) {
+        oldValues[key] = existing[key];
+        newValues[key] = fields[key];
+      }
+    }
+
+    const updated = await tx.studentProfile.update({
+      where: { id: studentProfileId },
+      data: {
+        ...fields,
+        profileCompleted: completion.completed,
+      },
+      include: {
+        branch: { select: { id: true, name: true, code: true } },
+      },
+    });
+
+    await tx.auditLog.create({
+      data: {
+        actorId,
+        action: "ADMIN_UPDATE_STUDENT_PROFILE",
+        entityType: "STUDENT_PROFILE",
+        entityId: studentProfileId,
+        oldValues,
+        newValues,
+        metadata: { reason },
+      },
+    });
+
+    return { student: updated, completion };
+  });
+}

@@ -5,6 +5,8 @@ import {
   updateAcademicSchema,
   createStudentProfileSchema,
   updateStudentProfileSchema,
+  adminListStudentsQuerySchema,
+  adminUpdateStudentSchema,
 } from "../students.validation.js";
 
 describe("PB-01: academic validation schemas", () => {
@@ -93,5 +95,32 @@ describe("PB-03: student profile & phone validation", () => {
         `Expected phone=${JSON.stringify(badPhone)} to fail`
       );
     }
+  });
+});
+
+describe("PB-06: admin student management validation", () => {
+  it("parses paginated admin student query filters", () => {
+    const parsed = adminListStudentsQuerySchema.parse({
+      search: "2023",
+      profileCompleted: "true",
+      page: "2",
+      pageSize: "25",
+    });
+
+    assert.equal(parsed.search, "2023");
+    assert.equal(parsed.profileCompleted, true);
+    assert.equal(parsed.page, 2);
+    assert.equal(parsed.pageSize, 25);
+  });
+
+  it("requires a reason and at least one profile field on admin PATCH", () => {
+    assert.throws(() => adminUpdateStudentSchema.parse({ fullName: "Updated Name" }));
+    assert.throws(() => adminUpdateStudentSchema.parse({ reason: "Correction" }));
+
+    const valid = adminUpdateStudentSchema.parse({
+      fullName: "Updated Name",
+      reason: "Verified spelling against institute records",
+    });
+    assert.equal(valid.fullName, "Updated Name");
   });
 });

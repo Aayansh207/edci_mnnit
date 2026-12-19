@@ -107,7 +107,7 @@ export async function createSignedDownloadUrl(
  */
 export async function verifyStoredObject(
   storageKey,
-  { expectedSizeBytes, expectedMimeType = "application/pdf" } = {}
+  { expectedSizeBytes = null, expectedMimeType = "application/pdf" } = {}
 ) {
   assertStorageConfigured();
 

@@ -108,3 +108,33 @@ export const updateAcademicSchema = z
       });
     }
   });
+
+export const adminListStudentsQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  branchId: z.string().uuid().optional(),
+  batchYear: strictNumeric(z.number().int().min(2020).max(2035)).optional(),
+  profileCompleted: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+  page: strictNumeric(z.number().int().min(1).max(1000)).default(1),
+  pageSize: strictNumeric(z.number().int().min(1).max(100)).default(20),
+});
+
+export const adminUpdateStudentSchema = z
+  .object({
+    enrollmentNumber: z.string().trim().min(3).max(40).optional(),
+    fullName: z.string().trim().min(2).max(120).optional(),
+    phone: phoneSchema.optional(),
+    branchId: z.string().uuid().optional(),
+    batchYear: strictNumeric(z.number().int().min(2020).max(2035)).optional(),
+    currentSemester: strictNumeric(z.number().int().min(1).max(10)).optional(),
+    reason: z.string().trim().min(3).max(500),
+  })
+  .refine(
+    (obj) => {
+      const { reason: _r, ...rest } = obj;
+      return Object.keys(rest).length > 0;
+    },
+    { message: "At least one student profile field must be provided for update" }
+  );
