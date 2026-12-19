@@ -23,13 +23,14 @@ export const QUALIFICATION_TYPES = [
   "OTHER",
 ];
 
-export const createAcademicSchema = z.object({
+const academicFields = z.object({
   qualification: z.enum(QUALIFICATION_TYPES),
   institution: z.string().trim().min(2).max(200),
   boardOrUniversity: z.string().trim().min(2).max(200),
   passingYear: z.coerce.number().int().min(2000).max(2035),
   percentageOrCgpa: z.coerce.number().min(0).max(100),
-  backlogs: z.coerce.number().int().min(0).max(50).default(0),
+  backlogs: z.coerce.number().int().min(0).max(50),
 });
 
-export const updateAcademicSchema = createAcademicSchema.partial();
+export const createAcademicSchema = academicFields.extend({ backlogs: academicFields.shape.backlogs.default(0) });
+export const updateAcademicSchema = academicFields.partial();
