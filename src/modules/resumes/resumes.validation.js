@@ -14,7 +14,7 @@ export const createResumeSchema = z.object({
       message: "Resume file must have a .pdf extension",
     }),
   mimeType: z.literal("application/pdf", {
-    error: "Only PDF resumes (application/pdf) are supported",
+    errorMap: () => ({ message: "Only PDF resumes (application/pdf) are supported" }),
   }),
   sizeBytes: z.coerce
     .number()
@@ -23,3 +23,10 @@ export const createResumeSchema = z.object({
     .max(MAX_RESUME_SIZE_BYTES, "Resume file size cannot exceed 5 MB"),
   isDefault: z.boolean().optional().default(false),
 });
+
+export const completeResumeSchema = z
+  .object({
+    isDefault: z.boolean().optional(),
+  })
+  .optional()
+  .default({});

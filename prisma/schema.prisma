@@ -51,6 +51,11 @@ enum GradeScale {
   PERCENT_100
 }
 
+enum ResumeStatus {
+  PENDING
+  READY
+}
+
 enum CompanyStatus {
   ACTIVE
   INACTIVE
@@ -243,14 +248,16 @@ model StudentResume {
   studentId String   @db.Uuid
   fileId    String   @db.Uuid
   title     String
-  isDefault Boolean  @default(false)
-  createdAt DateTime @default(now())
+  status    ResumeStatus @default(READY)
+  isDefault Boolean      @default(false)
+  createdAt DateTime     @default(now())
 
   student      StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
   file         File           @relation(fields: [fileId], references: [id], onDelete: Restrict)
   applications Application[]
 
   @@index([studentId])
+  @@index([studentId, status])
   @@index([studentId, isDefault])
   @@map("student_resumes")
 }

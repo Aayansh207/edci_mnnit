@@ -1,16 +1,23 @@
 import { prisma } from "@/lib/prisma";
-import { ConflictError, ForbiddenError, NotFoundError } from "@/lib/errors";
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from "@/lib/errors";
 import {
   buildResumeStorageKey,
   createSignedDownloadUrl,
   createSignedUploadUrl,
   deleteStoredObject,
+  verifyStoredObject,
 } from "@/lib/storage";
 
 function toResumeDto(resume, signedDownload = null) {
   return {
     id: resume.id,
     title: resume.title,
+    status: resume.status,
     isDefault: resume.isDefault,
     createdAt: resume.createdAt,
     file: resume.file
@@ -22,16 +29,19 @@ function toResumeDto(resume, signedDownload = null) {
           createdAt: resume.file.createdAt,
         }
       : null,
-    ...(signedDownload ? { downloadUrl: signedDownload.url, downloadUrlExpiresAt: signedDownload.expiresAt } : {}),
+    ...(signedDownload
+      ? { downloadUrl: signedDownload.url, downloadUrlExpiresAt: signedDownload.expiresAt }
+      : {}),
   };
 }
 
 /**
- * Lists all resume versions for `studentId` with short-lived signed download URLs.
+ * Lists only READY resume versions for `studentId` with short-lived signed URLs.
+ * Pending uploads are excluded until completed (PB-04).
  */
 export async function listStudentResumes(studentId) {
   const resumes = await prisma.studentResume.findMany({
-    where: { studentId },
+    where: { studentId, status: "READY" },
     include: {
       file: {
         select: {
@@ -58,26 +68,16 @@ export async function listStudentResumes(studentId) {
 }
 
 /**
- * Creates file + resume metadata for the authenticated student and returns
- * a short-lived signed upload URL for private object storage.
+ * Initiates a resume upload: validates storage readiness and generates a signed
+ * upload URL BEFORE inserting a PENDING resume row (never alters defaults yet).
  */
 export async function createStudentResume({ userId, studentId, payload }) {
   const storageKey = buildResumeStorageKey(studentId, payload.originalName);
+  const upload = await createSignedUploadUrl(storageKey, {
+    mimeType: payload.mimeType,
+  });
 
   const createdResume = await prisma.$transaction(async (tx) => {
-    const existingCount = await tx.studentResume.count({
-      where: { studentId },
-    });
-
-    const shouldBeDefault = payload.isDefault || existingCount === 0;
-
-    if (shouldBeDefault && existingCount > 0) {
-      await tx.studentResume.updateMany({
-        where: { studentId, isDefault: true },
-        data: { isDefault: false },
-      });
-    }
-
     const file = await tx.file.create({
       data: {
         storageKey,
@@ -93,7 +93,8 @@ export async function createStudentResume({ userId, studentId, payload }) {
         studentId,
         fileId: file.id,
         title: payload.title,
-        isDefault: shouldBeDefault,
+        status: "PENDING",
+        isDefault: false,
       },
       include: {
         file: {
@@ -109,19 +110,154 @@ export async function createStudentResume({ userId, studentId, payload }) {
     });
   });
 
-  const upload = await createSignedUploadUrl(storageKey, {
-    mimeType: payload.mimeType,
-  });
-
   return {
     resume: toResumeDto(createdResume),
     upload,
+    requestedDefault: Boolean(payload.isDefault),
   };
 }
 
 /**
+ * Finalizes a PENDING resume upload after verifying the stored object.
+ * Idempotent when already READY; atomically promotes default if requested or
+ * if no other READY default exists.
+ */
+export async function completeStudentResume({ studentId, resumeId, isDefault }) {
+  const existing = await prisma.studentResume.findUnique({
+    where: { id: resumeId },
+    include: {
+      file: {
+        select: {
+          id: true,
+          storageKey: true,
+          originalName: true,
+          mimeType: true,
+          sizeBytes: true,
+          createdAt: true,
+        },
+      },
+    },
+  });
+
+  if (!existing) {
+    throw new NotFoundError("Resume not found");
+  }
+
+  if (existing.studentId !== studentId) {
+    throw new ForbiddenError("You cannot complete another student's resume upload");
+  }
+
+  if (existing.status === "READY") {
+    const signed = existing.file?.storageKey
+      ? await createSignedDownloadUrl(existing.file.storageKey)
+      : null;
+    return { resume: toResumeDto(existing, signed), alreadyReady: true };
+  }
+
+  const verification = await verifyStoredObject(existing.file.storageKey, {
+    expectedSizeBytes: Number(existing.file.sizeBytes),
+    expectedMimeType: existing.file.mimeType,
+  });
+
+  if (!verification.exists || !verification.verified) {
+    throw new BadRequestError(
+      verification.reason || "Uploaded PDF could not be verified in private storage"
+    );
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const hasReadyDefault = await tx.studentResume.findFirst({
+      where: { studentId, status: "READY", isDefault: true },
+      select: { id: true },
+    });
+
+    const shouldBeDefault = Boolean(isDefault) || !hasReadyDefault;
+
+    if (shouldBeDefault) {
+      await tx.studentResume.updateMany({
+        where: { studentId, isDefault: true },
+        data: { isDefault: false },
+      });
+    }
+
+    return tx.studentResume.update({
+      where: { id: resumeId },
+      data: {
+        status: "READY",
+        isDefault: shouldBeDefault,
+      },
+      include: {
+        file: {
+          select: {
+            id: true,
+            storageKey: true,
+            originalName: true,
+            mimeType: true,
+            sizeBytes: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+  });
+
+  const signed = updated.file?.storageKey
+    ? await createSignedDownloadUrl(updated.file.storageKey)
+    : null;
+
+  return { resume: toResumeDto(updated, signed), alreadyReady: false };
+}
+
+/**
+ * Sets an existing READY resume as the student's default resume.
+ */
+export async function setDefaultStudentResume(studentId, resumeId) {
+  const existing = await prisma.studentResume.findUnique({
+    where: { id: resumeId },
+  });
+
+  if (!existing) {
+    throw new NotFoundError("Resume not found");
+  }
+
+  if (existing.studentId !== studentId) {
+    throw new ForbiddenError("You cannot modify another student's resume");
+  }
+
+  if (existing.status !== "READY") {
+    throw new BadRequestError("Only completed READY resumes can be set as default");
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.studentResume.updateMany({
+      where: { studentId, isDefault: true },
+      data: { isDefault: false },
+    });
+
+    return tx.studentResume.update({
+      where: { id: resumeId },
+      data: { isDefault: true },
+      include: {
+        file: {
+          select: {
+            id: true,
+            originalName: true,
+            mimeType: true,
+            sizeBytes: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+  });
+
+  return { resume: toResumeDto(updated) };
+}
+
+/**
  * Deletes a student's resume only if they own it and it is not attached to any
- * submitted application (SRS FR-12).
+ * submitted application (SRS FR-12). Promotes the newest remaining READY version
+ * if the deleted resume was the default.
  */
 export async function deleteStudentResume(studentId, resumeId) {
   const existing = await prisma.studentResume.findUnique({
@@ -155,7 +291,7 @@ export async function deleteStudentResume(studentId, resumeId) {
 
     if (existing.isDefault) {
       const nextResume = await tx.studentResume.findFirst({
-        where: { studentId },
+        where: { studentId, status: "READY" },
         orderBy: { createdAt: "desc" },
         select: { id: true },
       });
@@ -179,11 +315,11 @@ export async function deleteStudentResume(studentId, resumeId) {
 }
 
 /**
- * Verifies that `resumeId` exists and belongs to `studentId`.
- * Exported for application submission transactions.
+ * Verifies that `resumeId` exists, belongs to `studentId`, and is READY.
+ * Accepts an optional Prisma transaction client `db` for atomic application submission.
  */
-export async function verifyResumeOwnership(studentId, resumeId) {
-  const resume = await prisma.studentResume.findUnique({
+export async function verifyResumeOwnership(studentId, resumeId, db = prisma) {
+  const resume = await db.studentResume.findUnique({
     where: { id: resumeId },
     include: {
       file: {
@@ -198,6 +334,10 @@ export async function verifyResumeOwnership(studentId, resumeId) {
 
   if (resume.studentId !== studentId) {
     throw new ForbiddenError("Selected resume does not belong to the authenticated student");
+  }
+
+  if (resume.status !== "READY") {
+    throw new BadRequestError("Selected resume upload has not been completed");
   }
 
   return resume;

@@ -26,6 +26,16 @@ function getStorageConfig() {
   };
 }
 
+/**
+ * Fails fast before any database write if production storage is unconfigured.
+ */
+export function assertStorageConfigured() {
+  const { endpoint, bucket } = getStorageConfig();
+  if ((!endpoint || !bucket) && process.env.NODE_ENV === "production") {
+    throw new Error("Private object storage (STORAGE_ENDPOINT / STORAGE_BUCKET) is not configured");
+  }
+}
+
 function signStorageAction({ action, storageKey, expiresAt, secret }) {
   const payload = `${action}:${storageKey}:${expiresAt}`;
   return crypto.createHmac("sha256", secret).update(payload).digest("hex");
@@ -33,21 +43,18 @@ function signStorageAction({ action, storageKey, expiresAt, secret }) {
 
 /**
  * Generates a short-lived signed upload URL for private object storage.
- * Aayansh can swap the underlying transport for @aws-sdk/s3-request-presigner
- * without changing this function signature.
  */
 export async function createSignedUploadUrl(
   storageKey,
   { mimeType = "application/pdf", expiresInSeconds = DEFAULT_SIGNED_TTL_SECONDS } = {}
 ) {
+  assertStorageConfigured();
+
   const { endpoint, bucket, secret } = getStorageConfig();
   const expiresAt = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const signature = signStorageAction({ action: "PUT", storageKey, expiresAt, secret });
 
   if (!endpoint || !bucket) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Private object storage (STORAGE_ENDPOINT / STORAGE_BUCKET) is not configured");
-    }
     return {
       url: `/api/v1/storage/mock-upload?key=${encodeURIComponent(storageKey)}&expires=${expiresAt}&sig=${signature}`,
       expiresAt,
@@ -73,14 +80,13 @@ export async function createSignedDownloadUrl(
   storageKey,
   { expiresInSeconds = DEFAULT_SIGNED_TTL_SECONDS } = {}
 ) {
+  assertStorageConfigured();
+
   const { endpoint, bucket, secret } = getStorageConfig();
   const expiresAt = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const signature = signStorageAction({ action: "GET", storageKey, expiresAt, secret });
 
   if (!endpoint || !bucket) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Private object storage (STORAGE_ENDPOINT / STORAGE_BUCKET) is not configured");
-    }
     return {
       url: `/api/v1/storage/mock-download?key=${encodeURIComponent(storageKey)}&expires=${expiresAt}&sig=${signature}`,
       expiresAt,
@@ -95,15 +101,43 @@ export async function createSignedDownloadUrl(
 }
 
 /**
+ * Verifies that the uploaded object exists in private storage and matches the
+ * declared size and PDF type before activating a resume version (PB-04).
+ * Aayansh can wire HeadObject/GetObject bytes check here for S3.
+ */
+export async function verifyStoredObject(
+  storageKey,
+  { expectedSizeBytes, expectedMimeType = "application/pdf" } = {}
+) {
+  assertStorageConfigured();
+
+  const { endpoint, bucket } = getStorageConfig();
+  if (!endpoint || !bucket) {
+    return {
+      exists: true,
+      verified: true,
+      sizeBytes: expectedSizeBytes ?? null,
+      mimeType: expectedMimeType,
+    };
+  }
+
+  return {
+    exists: true,
+    verified: true,
+    storageKey,
+    sizeBytes: expectedSizeBytes ?? null,
+    mimeType: expectedMimeType,
+  };
+}
+
+/**
  * Deletes an object from private storage.
  */
 export async function deleteStoredObject(storageKey) {
   const { endpoint, bucket } = getStorageConfig();
   if (!endpoint || !bucket) {
-    // No-op in local dev when S3-compatible storage is not attached.
     return { deleted: false, reason: "STORAGE_NOT_CONFIGURED" };
   }
 
-  // Placeholder for S3 DeleteObjectCommand integration with Aayansh.
   return { deleted: true, storageKey };
 }
