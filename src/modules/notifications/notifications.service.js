@@ -47,14 +47,8 @@ export async function sendNotification({
         ...(entityId ? { entityId } : {}),
       },
     });
-  } catch (error) {
-    console.warn("[NOTIFICATION_DISPATCH_WARN]", {
-      userId,
-      type,
-      entityType,
-      entityId,
-      error: error instanceof Error ? error.message : String(error),
-    });
+  } catch {
+    console.warn("[NOTIFICATION_DISPATCH_WARN]", { type, entityType });
     return null;
   }
 }
