@@ -6,6 +6,9 @@ export {
   listStudentAcademics,
   createStudentAcademic,
   updateStudentAcademic,
+  listAdminStudents,
+  getAdminStudentById,
+  updateAdminStudentProfile,
 } from "./students.service";
 
 export {
@@ -13,5 +16,9 @@ export {
   updateStudentProfileSchema,
   createAcademicSchema,
   updateAcademicSchema,
+  adminListStudentsQuerySchema,
+  adminUpdateStudentSchema,
   QUALIFICATION_TYPES,
+  GRADE_SCALES,
+  validateScoreAgainstScale,
 } from "./students.validation";

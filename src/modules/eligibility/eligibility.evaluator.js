@@ -29,7 +29,9 @@ function normalizeBranchIds(eligibleBranches = []) {
 
 /**
  * Deterministic, rule-based eligibility evaluator (SRS v2.0 §5.8).
- * Returns { status, reasons, snapshot } with no AI/weighted ranking.
+ * Compares CGPA_10 values directly; sends PERCENT_100 or unclassified records
+ * to NEEDS_REVIEW when minCgpa is configured so raw percentages never bypass
+ * CGPA thresholds.
  */
 export function evaluateEligibility({ studentProfile, academics = [], opening }) {
   const ineligibleReasons = [];
@@ -82,6 +84,10 @@ export function evaluateEligibility({ studentProfile, academics = [], opening })
     if (opening.minCgpa != null) {
       if (primaryAcademic.percentageOrCgpa == null) {
         needsReviewReasons.push("CGPA/percentage information missing");
+      } else if (primaryAcademic.gradeScale !== "CGPA_10") {
+        needsReviewReasons.push(
+          "Academic grading scale is missing or uses PERCENT_100 without an approved conversion policy"
+        );
       } else if (Number(primaryAcademic.percentageOrCgpa) < Number(opening.minCgpa)) {
         ineligibleReasons.push("Minimum CPI/CGPA requirement not satisfied");
       }
@@ -96,6 +102,7 @@ export function evaluateEligibility({ studentProfile, academics = [], opening })
     }
   }
 
+  // Definitive disqualifiers always take precedence over NEEDS_REVIEW
   let status = ELIGIBILITY_STATUS.ELIGIBLE;
   if (ineligibleReasons.length > 0) {
     status = ELIGIBILITY_STATUS.INELIGIBLE;
@@ -104,6 +111,11 @@ export function evaluateEligibility({ studentProfile, academics = [], opening })
   }
 
   const reasons = [...ineligibleReasons, ...needsReviewReasons];
+
+  const rawScore =
+    primaryAcademic?.percentageOrCgpa != null
+      ? Number(primaryAcademic.percentageOrCgpa)
+      : null;
 
   const snapshot = {
     evaluatedAt: new Date().toISOString(),
@@ -116,13 +128,14 @@ export function evaluateEligibility({ studentProfile, academics = [], opening })
       eligibleBranchIds,
     },
     student: {
+      academicRecordId: primaryAcademic?.id ?? null,
       branchId: studentProfile?.branchId ?? null,
       batchYear: studentProfile?.batchYear ?? null,
       currentSemester: studentProfile?.currentSemester ?? null,
-      percentageOrCgpa:
-        primaryAcademic?.percentageOrCgpa != null
-          ? Number(primaryAcademic.percentageOrCgpa)
-          : null,
+      gradeScale: primaryAcademic?.gradeScale ?? null,
+      rawScore,
+      appliedConversionPolicy: null,
+      percentageOrCgpa: rawScore,
       backlogs: primaryAcademic?.backlogs ?? null,
       academicVerificationStatus: primaryAcademic?.verificationStatus ?? null,
     },
