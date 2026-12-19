@@ -7,7 +7,7 @@
 
 .env
 .env.local
-/docs/
+/personal-record/
 .DS_Store
 .env.*
 !.env.example

@@ -18,15 +18,22 @@ describe("Integration loader cross-platform URL resolution", () => {
     );
   });
 
-  it("verifies all integration scripts use fileURLToPath instead of URL.pathname", () => {
+  it("verifies shared route-fixtures and integration scripts use fileURLToPath instead of URL.pathname", () => {
     for (const rel of [
+      "scripts/route-fixtures.mjs",
       "scripts/verify-db-integration.mjs",
-      "scripts/verify-shivam-integration.mjs",
       "scripts/verify-sh01-regressions.mjs",
     ]) {
       const content = fs.readFileSync(path.join(process.cwd(), rel), "utf8");
       assert.match(content, /fileURLToPath\(context\.parentURL\)/, rel);
       assert.equal(content.includes("new URL(context.parentURL).pathname"), false, rel);
     }
+
+    const shivamInt = fs.readFileSync(
+      path.join(process.cwd(), "scripts/verify-shivam-integration.mjs"),
+      "utf8"
+    );
+    assert.match(shivamInt, /route-fixtures\.mjs/);
+    assert.equal(shivamInt.includes("new URL(context.parentURL).pathname"), false);
   });
 });

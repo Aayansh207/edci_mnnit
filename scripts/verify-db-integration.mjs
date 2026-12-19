@@ -207,6 +207,7 @@ async function run() {
             institution: "MNNIT Allahabad",
             boardOrUniversity: "MNNIT",
             passingYear: 2027,
+            gradeScale: "CGPA_10",
             percentageOrCgpa: 8.8,
             backlogs: 0,
             verificationStatus: "VERIFIED",
@@ -250,6 +251,7 @@ async function run() {
             institution: "MNNIT Allahabad",
             boardOrUniversity: "MNNIT",
             passingYear: 2027,
+            gradeScale: "CGPA_10",
             percentageOrCgpa: 6.2,
             backlogs: 1,
             verificationStatus: "VERIFIED",
@@ -347,6 +349,12 @@ async function run() {
     assert.equal(res.status, 201);
     const inactiveCompany = res.json.data.company;
     createdCompanyIds.push(inactiveCompany.id);
+    const edit = await companyIdRoute.PATCH(
+      makeJsonRequest("/api/v1/admin/companies/" + inactiveCompany.id, "PATCH", { description: "Updated details" }),
+      { params: { id: inactiveCompany.id } }
+    );
+    assert.equal(edit.status, 200);
+    assert.equal((await prisma.company.findUniqueOrThrow({ where: { id: inactiveCompany.id } })).status, "INACTIVE");
 
     // 3. Opening Creation & Lifecycle
     res = await readResponse(
@@ -426,6 +434,11 @@ async function run() {
       where: { entityId: opening.id, action: "OPENING_ELIGIBILITY_MODIFIED" },
     });
     assert.ok(eligAudit);
+    const savedOpening = await prisma.opening.findUniqueOrThrow({
+      where: { id: opening.id }, include: { eligibleBranches: true },
+    });
+    assert.deepEqual(savedOpening.eligibleBatchYears, [2027]);
+    assert.deepEqual(savedOpening.eligibleBranches.map(row => row.branchId), [branchCse.id]);
 
     // 4. Student Discovery & Sanitation
     setClerkUser(studentAClerk);
@@ -839,11 +852,10 @@ async function run() {
       await prisma.branch.deleteMany({ where: { id: createdBranchId } }).catch(() => {});
     }
     await prisma.$disconnect();
-    process.exit(0);
   }
 }
 
-run().catch((err) => {
+run().then(() => process.exit(0)).catch((err) => {
   console.error("Integration test failed:", err);
   process.exit(1);
 });

@@ -25,7 +25,7 @@ Checked without exposing any secret values:
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **SET** | Clerk frontend auth key |
 | `CLERK_SECRET_KEY` | **SET** | Clerk backend auth key |
 | `APP_URL` | **SET** | Local application origin |
-| `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_SIGNED_URL_SECRET` | **MISSING** (Optional in dev) | Private S3-compatible object storage (falls back to signed `/api/v1/storage/mock-upload` & `mock-download` URLs in development) |
+| `STORAGE_DRIVER` | Cloudinary by default, filesystem for offline tests | See `ops/local-setup.md` and `ops/deployment.md` |
 
 - **PostgreSQL container (`edci_mnnit-db-1`)**: Running and healthy on `127.0.0.1:5432`.
 - **Prisma migrations**: Up to date (`3 migrations found in prisma/migrations`, including `20261218103830_add_opening_additional_instructions`).
@@ -66,7 +66,7 @@ Before testing, note clearly what is live today versus what depends on teammates
 | **Student Recruitment Portal UI (`/student`)** | **Implemented** | Opportunity discovery, eligibility badges, apply modal, application timeline, withdrawal, and interview list. |
 | **Audit Logs & In-App Notifications** | **Implemented (DB persistence)** | `AuditLog` and `Notification` rows are written to PostgreSQL. |
 | **Student Profile / Academics / Resume UI Pages** | **Blocked / Pending (Prabhat UI)** | `src/app/(portal)/profile/.gitkeep` and `applications/.gitkeep` are placeholders; student profile, academic records, and resume metadata must be created via API (`PATCH /api/v1/student/profile`, `POST /api/v1/student/academics`, `POST /api/v1/student/resumes` — see Postman Guide) before applying. |
-| **Actual PDF File Upload / Download Bytes** | **Blocked / Pending (Aayansh Storage)** | `POST /api/v1/student/resumes` creates the `File` + `StudentResume` DB records and returns a signed URL, but `/api/v1/storage/mock-upload` and `mock-download` routes are not yet implemented and `STORAGE_ENDPOINT` / `STORAGE_BUCKET` are unset. Application submission works with the created `resumeId`, while clicking the download URL returns `404` until storage routes or S3 credentials are configured. |
+| **PDF transfer** | Local handler tests passed | Reserve a version, PUT PDF bytes, POST completion and use the returned signed download URL with the same session. Staging verification remains open. |
 | **Email / Notification Inbox UI** | **Blocked / Pending (Shivam)** | `src/app/api/notifications/` and `src/services/email/templates/` are `.gitkeep` placeholders. Notifications are persisted in the `notifications` PostgreSQL table and can be inspected via SQL. |
 
 ---

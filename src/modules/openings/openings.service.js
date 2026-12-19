@@ -510,8 +510,8 @@ export async function transitionOpeningStatus({ openingId, userId, targetStatus 
           entityId: updated.id,
         }))
       );
-    } catch (notifyError) {
-      console.warn("[OPENING_PUBLISH_NOTIFY_WARN]", notifyError);
+    } catch {
+      console.warn("[OPENING_PUBLISH_NOTIFY_WARN]");
     }
   }
 

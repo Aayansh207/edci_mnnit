@@ -139,7 +139,7 @@ All 15 tables exist in `prisma/schema.prisma` and are already migrated (`2026121
    - Not yet implemented in the repo (`.gitkeep` placeholders exist in `src/app/api/notifications/` and `src/services/email/templates/`).
    - Resolution: Create `src/modules/audit/` and `src/modules/notifications/` writing directly to Prisma `AuditLog` and `Notification` models with clean interfaces (`recordAuditLog`, `dispatchNotification`). Notification failures are caught and logged without failing the primary DB transaction.
 3. **Aayansh (Storage / DevOps)**:
-   - `src/lib/storage.js` provides `createSignedDownloadUrl(storageKey)` for both S3-compatible production and local dev `/api/v1/storage/mock-download`.
+   - `src/lib/storage.js` issues expiring file-ID links. The authenticated gateway serves authenticated Cloudinary assets.
 
 ---
 
