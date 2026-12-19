@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
+import { Action, Badge, DataTable, Dialog, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { useAdmin } from "./workspace";
 import { localDate } from "./dates";
+import { PaginatedSearchSelect } from "./paginated-select";
 import { RecordForm, ConfirmAction, Details, Missing, useSaveRecord } from "./records";
 import {
   createAdminOpening,
@@ -184,7 +185,19 @@ function PreviewOpenings({ params }) {
 
 function formatDateInput(iso) {
   if (!iso) return "";
-  return new Date(iso).toISOString().slice(0, 10);
+  // Format in institute timezone (Asia/Kolkata) so date-only IST deadlines round-trip accurately
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+function formatDeadlineDisplay(iso) {
+  if (!iso) return "—";
+  return `${new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })} (IST)`;
+}
+
+function arraysEqualSorted(a = [], b = []) {
+  const left = [...new Set(a)].sort();
+  const right = [...new Set(b)].sort();
+  return left.length === right.length && left.every((val, idx) => val === right[idx]);
 }
 
 function LiveOpeningDetail({ id }) {
@@ -192,28 +205,42 @@ function LiveOpeningDetail({ id }) {
   const router = useRouter();
   const isNew = id === "new";
   const [opening, setOpening] = useState(null);
-  const [companies, setCompanies] = useState([]);
   const [branches, setBranches] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
+  const [companyId, setCompanyId] = useState("");
+  const [companyLabel, setCompanyLabel] = useState("");
+  const [pendingClearConfirm, setPendingClearConfirm] = useState(null);
   const [editing, setEditing] = useState(isNew);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const fetchCompanyOptions = useCallback(
+    ({ page, pageSize, search }, signal) =>
+      fetchAdminCompaniesPage({ page, pageSize, filters: { search } }, signal),
+    []
+  );
 
   const load = useCallback(
     async (signal) => {
       setLoading(true);
       setError("");
       try {
-        const [openingRes, companiesRes, branchesRes] = await Promise.all([
+        const [openingRes, branchesRes] = await Promise.all([
           isNew ? Promise.resolve(null) : fetchAdminOpening(id, signal),
-          fetchAdminCompaniesPage({ page: 1, pageSize: 100, filters: {} }, signal),
           fetchBranches(signal),
         ]);
         setOpening(openingRes);
-        setCompanies(companiesRes.items || []);
         setBranches(branchesRes || []);
         if (openingRes) {
           setSelectedBranches((openingRes.eligibleBranches || []).map((b) => b.id));
+          setCompanyId(openingRes.companyId || "");
+          setCompanyLabel(
+            openingRes.company
+              ? openingRes.company.status === "ACTIVE"
+                ? openingRes.company.name
+                : `${openingRes.company.name} (Inactive)`
+              : ""
+          );
         }
       } catch (err) {
         if (err?.name === "AbortError") return;
@@ -231,213 +258,370 @@ function LiveOpeningDetail({ id }) {
     return () => controller.abort();
   }, [load]);
 
+  const executeSave = useCallback(
+    async (payload) => {
+      setSaving(true);
+      try {
+        if (opening) {
+          if (Object.keys(payload).length === 0) {
+            setEditing(false);
+            return "";
+          }
+          const updated = await updateAdminOpening(opening.id, payload);
+          setOpening(updated);
+          setSelectedBranches((updated.eligibleBranches || []).map((b) => b.id));
+          setCompanyId(updated.companyId || "");
+          setCompanyLabel(
+            updated.company
+              ? updated.company.status === "ACTIVE"
+                ? updated.company.name
+                : `${updated.company.name} (Inactive)`
+              : ""
+          );
+          setEditing(false);
+          notify("Opening updated.");
+        } else {
+          const created = await createAdminOpening(payload);
+          notify("Opening created as draft.");
+          router.replace(base + "/openings/" + created.id);
+        }
+      } catch (err) {
+        fail(err?.message || "Unable to save opening.");
+        return err?.message || "Unable to save opening.";
+      } finally {
+        setSaving(false);
+      }
+      return "";
+    },
+    [base, fail, notify, opening, router, setSaving]
+  );
+
   if (loading) return <LoadingRecords />;
   if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
   if (!isNew && !opening) return <Missing section="openings" />;
 
-  const companyOptions = companies
-    .filter((c) => c.status === "ACTIVE" || c.id === opening?.companyId)
-    .map((c) => ({
-      value: c.id,
-      label: c.status === "ACTIVE" ? c.name : `${c.name} (Inactive)`,
-    }));
-
   if (editing) {
     return (
-      <RecordForm
-        title={opening ? "Edit opening" : "New opening"}
-        cancel={opening ? () => setEditing(false) : null}
-        onSave={async (fields) => {
-          const batchYears = fields.eligibleBatchYears
-            ? fields.eligibleBatchYears
-                .split(",")
-                .map((item) => Number(item.trim()))
-                .filter((num) => Number.isInteger(num) && num >= 2000)
-            : [];
-          const payload = {
-            companyId: fields.companyId,
-            title: fields.title,
-            description: fields.description,
-            responsibilities: fields.responsibilities || null,
-            qualifications: fields.qualifications || null,
-            employmentType: fields.employmentType,
-            workMode: fields.workMode,
-            location: fields.location || null,
-            compensation: fields.compensation || null,
-            minCgpa: fields.minCgpa === "" ? null : Number(fields.minCgpa),
-            maxBacklogs: fields.maxBacklogs === "" ? null : Number(fields.maxBacklogs),
-            eligibleBatchYears: batchYears,
-            eligibleBranchIds: selectedBranches,
-            minSemester: fields.minSemester === "" ? null : Number(fields.minSemester),
-            maxSemester: fields.maxSemester === "" ? null : Number(fields.maxSemester),
-            deadline: fields.deadline,
-            vacancies: fields.vacancies === "" ? null : Number(fields.vacancies),
-            additionalInstructions: fields.additionalInstructions || null,
-          };
-
-          setSaving(true);
-          try {
-            if (opening) {
-              const updated = await updateAdminOpening(opening.id, payload);
-              setOpening(updated);
-              setSelectedBranches((updated.eligibleBranches || []).map((b) => b.id));
-              setEditing(false);
-              notify("Opening updated.");
-            } else {
-              const created = await createAdminOpening(payload);
-              notify("Opening created as draft.");
-              router.replace(base + "/openings/" + created.id);
-            }
-          } catch (err) {
-            fail(err?.message || "Unable to save opening.");
-            return err?.message || "Unable to save opening.";
-          } finally {
-            setSaving(false);
+      <>
+        <RecordForm
+          title={opening ? "Edit opening" : "New opening"}
+          cancel={
+            opening
+              ? () => {
+                  setEditing(false);
+                  setSelectedBranches((opening.eligibleBranches || []).map((b) => b.id));
+                  setCompanyId(opening.companyId || "");
+                  setCompanyLabel(
+                    opening.company
+                      ? opening.company.status === "ACTIVE"
+                        ? opening.company.name
+                        : `${opening.company.name} (Inactive)`
+                      : ""
+                  );
+                }
+              : null
           }
-          return "";
-        }}
-      >
-        <Field label="Title" name="title" defaultValue={opening?.title || ""} required />
-        <Field
-          label="Company"
-          name="companyId"
-          options={[{ value: "", label: "Choose a company" }, ...companyOptions]}
-          defaultValue={opening?.companyId || ""}
-          required
-        />
-        <Field
-          label="Description"
-          name="description"
-          multiline
-          rows={4}
-          defaultValue={opening?.description || ""}
-          required
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Employment type"
-            name="employmentType"
-            options={[
-              { value: "INTERN", label: "Internship" },
-              { value: "FULL_TIME", label: "Full-time" },
-              { value: "PART_TIME", label: "Part-time" },
-              { value: "CONTRACT", label: "Contract" },
-            ]}
-            defaultValue={opening?.employmentType || "INTERN"}
-          />
-          <Field
-            label="Work mode"
-            name="workMode"
-            options={[
-              { value: "ONSITE", label: "On-site" },
-              { value: "HYBRID", label: "Hybrid" },
-              { value: "REMOTE", label: "Remote" },
-            ]}
-            defaultValue={opening?.workMode || "ONSITE"}
-          />
-          <Field label="Location" name="location" defaultValue={opening?.location || ""} />
-          <Field label="Compensation" name="compensation" defaultValue={opening?.compensation || ""} />
-          <Field
-            label="Deadline"
-            name="deadline"
-            type="date"
+          onSave={async (fields) => {
+            if (!companyId) {
+              return "Choose a company.";
+            }
+
+            // Strict batch-year parsing so invalid tokens are never silently dropped
+            let batchYears = [];
+            if (fields.eligibleBatchYears && fields.eligibleBatchYears.trim() !== "") {
+              const tokens = fields.eligibleBatchYears.split(",").map((item) => item.trim()).filter(Boolean);
+              const parsed = [];
+              for (const token of tokens) {
+                if (!/^\d{4}$/.test(token)) {
+                  return `Invalid batch year "${token}". Enter 4-digit years separated by commas.`;
+                }
+                const year = Number(token);
+                if (year < 2000 || year > 2040) {
+                  return `Batch year ${year} must be between 2000 and 2040.`;
+                }
+                parsed.push(year);
+              }
+              batchYears = [...new Set(parsed)].sort((a, b) => a - b);
+            }
+
+            const minSem = fields.minSemester === "" ? null : Number(fields.minSemester);
+            const maxSem = fields.maxSemester === "" ? null : Number(fields.maxSemester);
+            if (minSem !== null && maxSem !== null && minSem > maxSem) {
+              return "Maximum semester must be greater than or equal to minimum semester.";
+            }
+
+            const normalizedBranches = [...new Set(selectedBranches)].sort();
+            const fullPayload = {
+              companyId,
+              title: fields.title,
+              description: fields.description,
+              responsibilities: fields.responsibilities || null,
+              qualifications: fields.qualifications || null,
+              employmentType: fields.employmentType,
+              workMode: fields.workMode,
+              location: fields.location || null,
+              compensation: fields.compensation || null,
+              minCgpa: fields.minCgpa === "" ? null : Number(fields.minCgpa),
+              maxBacklogs: fields.maxBacklogs === "" ? null : Number(fields.maxBacklogs),
+              eligibleBatchYears: batchYears,
+              eligibleBranchIds: normalizedBranches,
+              minSemester: minSem,
+              maxSemester: maxSem,
+              deadline: fields.deadline,
+              vacancies: fields.vacancies === "" ? null : Number(fields.vacancies),
+              additionalInstructions: fields.additionalInstructions || null,
+            };
+
+            if (!opening) {
+              return executeSave(fullPayload);
+            }
+
+            // Build minimal diff payload so untouched fields (including criteria arrays) are omitted
+            const diff = {};
+            const scalarKeys = [
+              "companyId",
+              "title",
+              "description",
+              "responsibilities",
+              "qualifications",
+              "employmentType",
+              "workMode",
+              "location",
+              "compensation",
+              "minCgpa",
+              "maxBacklogs",
+              "minSemester",
+              "maxSemester",
+              "vacancies",
+              "additionalInstructions",
+            ];
+            for (const key of scalarKeys) {
+              const current = opening[key] ?? null;
+              if (fullPayload[key] !== current) {
+                diff[key] = fullPayload[key];
+              }
+            }
+            if (fullPayload.deadline !== formatDateInput(opening.deadline)) {
+              diff.deadline = fullPayload.deadline;
+            }
+            const existingYears = opening.eligibleBatchYears || [];
+            if (!arraysEqualSorted(fullPayload.eligibleBatchYears, existingYears)) {
+              diff.eligibleBatchYears = fullPayload.eligibleBatchYears;
+            }
+            const existingBranchIds = (opening.eligibleBranches || []).map((b) => b.id);
+            if (!arraysEqualSorted(fullPayload.eligibleBranchIds, existingBranchIds)) {
+              diff.eligibleBranchIds = fullPayload.eligibleBranchIds;
+            }
+
+            const clearingBranches =
+              existingBranchIds.length > 0 &&
+              diff.eligibleBranchIds !== undefined &&
+              diff.eligibleBranchIds.length === 0;
+            const clearingYears =
+              existingYears.length > 0 &&
+              diff.eligibleBatchYears !== undefined &&
+              diff.eligibleBatchYears.length === 0;
+
+            if (clearingBranches || clearingYears) {
+              setPendingClearConfirm({
+                payload: diff,
+                impacts: [
+                  clearingBranches ? "All active branches will become eligible." : null,
+                  clearingYears ? "All graduation batch years will become eligible." : null,
+                ].filter(Boolean),
+              });
+              return "";
+            }
+
+            return executeSave(diff);
+          }}
+        >
+          <Field label="Title" name="title" defaultValue={opening?.title || ""} required />
+          <PaginatedSearchSelect
+            label="Company"
+            name="companyId"
             required
-            min={localDate(new Date())}
-            defaultValue={formatDateInput(opening?.deadline)}
-          />
-          <Field
-            label="Vacancies"
-            name="vacancies"
-            type="number"
-            min={1}
-            defaultValue={opening?.vacancies ?? ""}
-          />
-          <Field
-            label="Minimum CGPA"
-            name="minCgpa"
-            type="number"
-            step="0.01"
-            min={0}
-            max={10}
-            defaultValue={opening?.minCgpa ?? ""}
-          />
-          <Field
-            label="Maximum backlogs"
-            name="maxBacklogs"
-            type="number"
-            min={0}
-            defaultValue={opening?.maxBacklogs ?? ""}
-          />
-          <Field
-            label="Minimum semester"
-            name="minSemester"
-            type="number"
-            min={1}
-            max={10}
-            defaultValue={opening?.minSemester ?? ""}
-          />
-          <Field
-            label="Maximum semester"
-            name="maxSemester"
-            type="number"
-            min={1}
-            max={10}
-            defaultValue={opening?.maxSemester ?? ""}
-          />
-        </div>
-        <Field
-          label="Eligible batch years (comma-separated, e.g. 2026, 2027)"
-          name="eligibleBatchYears"
-          defaultValue={(opening?.eligibleBatchYears || []).join(", ")}
-        />
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-slate-700">
-            Eligible branches (leave all unchecked to allow all branches)
-          </legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {branches.map((branch) => {
-              const checked = selectedBranches.includes(branch.id);
-              return (
-                <label key={branch.id} className="flex items-center gap-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(event) => {
-                      setSelectedBranches((prev) =>
-                        event.target.checked
-                          ? [...prev, branch.id]
-                          : prev.filter((item) => item !== branch.id)
-                      );
-                    }}
-                  />
-                  {branch.code} — {branch.name}
-                </label>
+            value={companyId}
+            selectedLabel={companyLabel}
+            fetchPage={fetchCompanyOptions}
+            getOptionLabel={(c) => (c.status === "ACTIVE" ? c.name : `${c.name} (Inactive)`)}
+            getOptionMeta={(c) => [c.industry, c.location].filter(Boolean).join(" · ")}
+            placeholder="Search companies by name or industry"
+            emptyText="No companies match your search."
+            onChange={(nextId, item) => {
+              setCompanyId(nextId);
+              setCompanyLabel(
+                item
+                  ? item.status === "ACTIVE"
+                    ? item.name
+                    : `${item.name} (Inactive)`
+                  : ""
               );
-            })}
+            }}
+          />
+          <Field
+            label="Description"
+            name="description"
+            multiline
+            rows={4}
+            defaultValue={opening?.description || ""}
+            required
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Employment type"
+              name="employmentType"
+              options={[
+                { value: "INTERN", label: "Internship" },
+                { value: "FULL_TIME", label: "Full-time" },
+                { value: "PART_TIME", label: "Part-time" },
+                { value: "CONTRACT", label: "Contract" },
+              ]}
+              defaultValue={opening?.employmentType || "INTERN"}
+            />
+            <Field
+              label="Work mode"
+              name="workMode"
+              options={[
+                { value: "ONSITE", label: "On-site" },
+                { value: "HYBRID", label: "Hybrid" },
+                { value: "REMOTE", label: "Remote" },
+              ]}
+              defaultValue={opening?.workMode || "ONSITE"}
+            />
+            <Field label="Location" name="location" defaultValue={opening?.location || ""} />
+            <Field label="Compensation" name="compensation" defaultValue={opening?.compensation || ""} />
+            <Field
+              label="Deadline (end of day IST)"
+              name="deadline"
+              type="date"
+              required
+              min={localDate(new Date())}
+              defaultValue={formatDateInput(opening?.deadline)}
+            />
+            <Field
+              label="Vacancies"
+              name="vacancies"
+              type="number"
+              min={1}
+              defaultValue={opening?.vacancies ?? ""}
+            />
+            <Field
+              label="Minimum CGPA"
+              name="minCgpa"
+              type="number"
+              step="0.01"
+              min={0}
+              max={10}
+              defaultValue={opening?.minCgpa ?? ""}
+            />
+            <Field
+              label="Maximum backlogs"
+              name="maxBacklogs"
+              type="number"
+              min={0}
+              defaultValue={opening?.maxBacklogs ?? ""}
+            />
+            <Field
+              label="Minimum semester"
+              name="minSemester"
+              type="number"
+              min={1}
+              max={10}
+              defaultValue={opening?.minSemester ?? ""}
+            />
+            <Field
+              label="Maximum semester"
+              name="maxSemester"
+              type="number"
+              min={1}
+              max={10}
+              defaultValue={opening?.maxSemester ?? ""}
+            />
           </div>
-        </fieldset>
-        <Field
-          label="Responsibilities"
-          name="responsibilities"
-          multiline
-          rows={3}
-          defaultValue={opening?.responsibilities || ""}
-        />
-        <Field
-          label="Qualifications"
-          name="qualifications"
-          multiline
-          rows={3}
-          defaultValue={opening?.qualifications || ""}
-        />
-        <Field
-          label="Additional instructions"
-          name="additionalInstructions"
-          multiline
-          rows={2}
-          defaultValue={opening?.additionalInstructions || ""}
-        />
-      </RecordForm>
+          <Field
+            label="Eligible batch years (comma-separated, e.g. 2026, 2027)"
+            name="eligibleBatchYears"
+            defaultValue={(opening?.eligibleBatchYears || []).join(", ")}
+          />
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-slate-700">
+              Eligible branches (leave all unchecked to allow all branches)
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {branches.map((branch) => {
+                const checked = selectedBranches.includes(branch.id);
+                return (
+                  <label key={branch.id} className="flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(event) => {
+                        setSelectedBranches((prev) =>
+                          event.target.checked
+                            ? [...prev, branch.id]
+                            : prev.filter((item) => item !== branch.id)
+                        );
+                      }}
+                    />
+                    {branch.code} — {branch.name}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          <Field
+            label="Responsibilities"
+            name="responsibilities"
+            multiline
+            rows={3}
+            defaultValue={opening?.responsibilities || ""}
+          />
+          <Field
+            label="Qualifications"
+            name="qualifications"
+            multiline
+            rows={3}
+            defaultValue={opening?.qualifications || ""}
+          />
+          <Field
+            label="Additional instructions"
+            name="additionalInstructions"
+            multiline
+            rows={2}
+            defaultValue={opening?.additionalInstructions || ""}
+          />
+        </RecordForm>
+        {pendingClearConfirm && (
+          <Dialog
+            title="Confirm eligibility widening"
+            close={() => setPendingClearConfirm(null)}
+          >
+            <p className="mb-3 text-sm text-slate-700">
+              Clearing these restrictions will widen who qualifies for this opening:
+            </p>
+            <ul className="mb-5 list-disc space-y-1 pl-5 text-sm font-medium text-amber-900">
+              {pendingClearConfirm.impacts.map((impact) => (
+                <li key={impact}>{impact}</li>
+              ))}
+            </ul>
+            <div className="flex justify-end gap-3">
+              <Action secondary onClick={() => setPendingClearConfirm(null)}>
+                Cancel
+              </Action>
+              <Action
+                onClick={async () => {
+                  const payload = pendingClearConfirm.payload;
+                  setPendingClearConfirm(null);
+                  await executeSave(payload);
+                }}
+              >
+                Confirm update
+              </Action>
+            </div>
+          </Dialog>
+        )}
+      </>
     );
   }
 
@@ -460,7 +644,7 @@ function LiveOpeningDetail({ id }) {
         Location: opening.location || "Not specified",
         Compensation: opening.compensation || "Not specified",
         Vacancies: opening.vacancies ?? "Not specified",
-        Deadline: new Date(opening.deadline).toLocaleDateString("en-IN"),
+        Deadline: formatDeadlineDisplay(opening.deadline),
         "Minimum CGPA": opening.minCgpa ?? "None",
         "Maximum backlogs": opening.maxBacklogs ?? "No cap",
         "Semester range":
@@ -607,7 +791,7 @@ function LiveOpenings({ params }) {
                   </td>
                   <td>{o.company?.name || "—"}</td>
                   <td>{o.employmentType.replaceAll("_", " ")}</td>
-                  <td>{new Date(o.deadline).toLocaleDateString("en-IN")}</td>
+                  <td>{formatDeadlineDisplay(o.deadline)}</td>
                   <td>{o.applicationsCount ?? 0}</td>
                   <td>
                     <Badge

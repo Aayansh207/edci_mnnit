@@ -3,6 +3,7 @@ import {
   INTERVIEW_MODES,
   INTERVIEW_RECOMMENDATIONS,
   INTERVIEW_STATUSES,
+  isHttpsMeetingLink,
 } from "./interviews.constants.js";
 
 const optionalTrimmedString = (max) =>
@@ -50,7 +51,7 @@ export const createInterviewSchema = z
       });
     }
     if (data.mode === "ONLINE") {
-      if (!data.meetingLink || !data.meetingLink.startsWith("https://")) {
+      if (!data.meetingLink || !isHttpsMeetingLink(data.meetingLink)) {
         ctx.addIssue({
           code: "custom",
           path: ["meetingLink"],
@@ -82,6 +83,13 @@ export const updateInterviewSchema = z
     status: z.enum(INTERVIEW_STATUSES).optional(),
   })
   .superRefine((data, ctx) => {
+    if (data.meetingLink && !isHttpsMeetingLink(data.meetingLink)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["meetingLink"],
+        message: "Meeting link must use HTTPS",
+      });
+    }
     if (data.scheduledAt && data.endAt && data.endAt <= data.scheduledAt) {
       ctx.addIssue({
         code: "custom",

@@ -87,14 +87,16 @@ function setClerkUser(clerkUser) {
 }
 
 function makeJsonRequest(url, method = "GET", body = undefined) {
-  return {
-    nextUrl: new URL(url, "http://127.0.0.1:3000"),
-    async json() {
-      if (body === undefined) throw new Error("No body");
-      return body;
-    },
+  const nextUrl = new URL(url, "http://127.0.0.1:3000");
+  const rawBody =
+    typeof body === "string" ? body : body !== undefined ? JSON.stringify(body) : undefined;
+  const req = new Request(nextUrl, {
     method,
-  };
+    headers: rawBody !== undefined ? { "Content-Type": "application/json" } : {},
+    body: rawBody,
+  });
+  Object.defineProperty(req, "nextUrl", { value: nextUrl });
+  return req;
 }
 
 async function readResponse(response) {
@@ -356,6 +358,33 @@ async function run() {
     assert.equal(edit.status, 200);
     assert.equal((await prisma.company.findUniqueOrThrow({ where: { id: inactiveCompany.id } })).status, "INACTIVE");
 
+    // PV-01: explicit status field in details PATCH is rejected with 422 and keeps INACTIVE
+    const statusInEdit = await readResponse(
+      await companyIdRoute.PATCH(
+        makeJsonRequest("/api/v1/admin/companies/" + inactiveCompany.id, "PATCH", {
+          description: "Attempt reactivate",
+          status: "ACTIVE",
+        }),
+        { params: { id: inactiveCompany.id } }
+      )
+    );
+    assert.equal(statusInEdit.status, 422);
+    assert.equal((await prisma.company.findUniqueOrThrow({ where: { id: inactiveCompany.id } })).status, "INACTIVE");
+
+    // PV-06: HR GET /api/v1/admin/companies/:id strips adminNotes & confidential contacts
+    setClerkUser(hrClerk);
+    res = await readResponse(
+      await companyIdRoute.GET(makeJsonRequest(`/api/v1/admin/companies/${activeCompany.id}`), {
+        params: { id: activeCompany.id },
+      })
+    );
+    assert.equal(res.status, 200);
+    assert.equal("adminNotes" in res.json.data.company, false);
+    assert.equal("contactEmail" in res.json.data.company, false);
+    assert.equal("contactPhone" in res.json.data.company, false);
+    assert.equal("contactPerson" in res.json.data.company, false);
+    setClerkUser(adminClerk);
+
     // 3. Opening Creation & Lifecycle
     res = await readResponse(
       await openingsRoute.POST(
@@ -439,6 +468,40 @@ async function run() {
     });
     assert.deepEqual(savedOpening.eligibleBatchYears, [2027]);
     assert.deepEqual(savedOpening.eligibleBranches.map(row => row.branchId), [branchCse.id]);
+
+    // PV-02: invalid branch ID rejects entire update without deleting existing branch links
+    const badBranchRes = await readResponse(
+      await openingIdRoute.PATCH(
+        makeJsonRequest(`/api/v1/admin/openings/${opening.id}`, "PATCH", {
+          title: "Should rollback",
+          eligibleBranchIds: ["00000000-0000-4000-8000-000000000099"],
+        }),
+        { params: { id: opening.id } }
+      )
+    );
+    assert.equal(badBranchRes.status, 400);
+    const afterBadBranch = await prisma.opening.findUniqueOrThrow({
+      where: { id: opening.id },
+      include: { eligibleBranches: true },
+    });
+    assert.equal(afterBadBranch.title, opening.title);
+    assert.deepEqual(afterBadBranch.eligibleBranches.map((r) => r.branchId), [branchCse.id]);
+
+    // PV-02: title-only update preserves criteria & creates no extra OPENING_ELIGIBILITY_MODIFIED audit
+    const eligAuditCountBefore = await prisma.auditLog.count({
+      where: { entityId: opening.id, action: "OPENING_ELIGIBILITY_MODIFIED" },
+    });
+    res = await readResponse(
+      await openingIdRoute.PATCH(
+        makeJsonRequest(`/api/v1/admin/openings/${opening.id}`, "PATCH", { title: `SDE Intern Renamed ${runId}` }),
+        { params: { id: opening.id } }
+      )
+    );
+    assert.equal(res.status, 200);
+    const eligAuditCountAfter = await prisma.auditLog.count({
+      where: { entityId: opening.id, action: "OPENING_ELIGIBILITY_MODIFIED" },
+    });
+    assert.equal(eligAuditCountAfter, eligAuditCountBefore);
 
     // 4. Student Discovery & Sanitation
     setClerkUser(studentAClerk);
@@ -791,6 +854,49 @@ async function run() {
     assert.equal(res.status, 200);
     assert.equal(res.json.data.company.openings.length, 2);
 
+    // PV-06: Student detail must NOT leak override actorEmail/reason or internal staff remarks
+    setClerkUser(studentBClerk);
+    res = await readResponse(
+      await studentAppIdRoute.GET(makeJsonRequest(`/api/v1/student/applications/${appB.id}`), {
+        params: { id: appB.id },
+      })
+    );
+    assert.equal(res.status, 200);
+    const studentAppBJson = JSON.stringify(res.json.data.application);
+    assert.equal(studentAppBJson.includes("overrides"), false);
+    assert.equal(studentAppBJson.includes("Verified official marksheet"), false);
+    assert.equal(studentAppBJson.includes(adminClerk.emailAddresses[0].emailAddress), false);
+    assert.equal(studentAppBJson.includes("Transcript pending"), false);
+    assert.equal(studentAppBJson.includes("storageKey"), false);
+
+    // PV-03: Malformed/invalid withdrawal must NOT mutate application
+    const appBHistoryBefore = await prisma.applicationStatusHistory.count({ where: { applicationId: appB.id } });
+    const appBAuditBefore = await prisma.auditLog.count({ where: { entityType: "Application", entityId: appB.id } });
+    res = await readResponse(
+      await studentWithdrawRoute.POST(
+        makeJsonRequest(`/api/v1/student/applications/${appB.id}/withdraw`, "POST", "{bad-json"),
+        { params: { id: appB.id } }
+      )
+    );
+    assert.equal(res.status, 400);
+    res = await readResponse(
+      await studentWithdrawRoute.POST(
+        makeJsonRequest(`/api/v1/student/applications/${appB.id}/withdraw`, "POST", { remarks: 42 }),
+        { params: { id: appB.id } }
+      )
+    );
+    assert.equal(res.status, 422);
+    res = await readResponse(
+      await studentWithdrawRoute.POST(
+        makeJsonRequest(`/api/v1/student/applications/${appB.id}/withdraw`, "POST", { remarks: "a".repeat(2001) }),
+        { params: { id: appB.id } }
+      )
+    );
+    assert.equal(res.status, 422);
+    assert.equal((await prisma.application.findUniqueOrThrow({ where: { id: appB.id } })).status, "UNDER_REVIEW");
+    assert.equal(await prisma.applicationStatusHistory.count({ where: { applicationId: appB.id } }), appBHistoryBefore);
+    assert.equal(await prisma.auditLog.count({ where: { entityType: "Application", entityId: appB.id } }), appBAuditBefore);
+
     // Student B withdraws appB -> preserved with WITHDRAWN status & history
     setClerkUser(studentBClerk);
     res = await readResponse(
@@ -803,6 +909,166 @@ async function run() {
     );
     assert.equal(res.status, 200);
     assert.equal(res.json.data.application.status, "WITHDRAWN");
+
+    // PV-07: invalid and reversed application date ranges return 422
+    setClerkUser(adminClerk);
+    res = await readResponse(
+      await adminAppsRoute.GET(makeJsonRequest("/api/v1/admin/applications?submittedFrom=not-a-date"))
+    );
+    assert.equal(res.status, 422);
+    res = await readResponse(
+      await adminAppsRoute.GET(
+        makeJsonRequest("/api/v1/admin/applications?submittedFrom=2026-12-20&submittedTo=2026-12-01")
+      )
+    );
+    assert.equal(res.status, 422);
+
+    // PV-05: bulk action with repeated IDs explicitly reports deduplication & totals
+    res = await readResponse(
+      await adminBulkRoute.POST(
+        makeJsonRequest("/api/v1/admin/applications/bulk-action", "POST", {
+          applicationIds: [appB.id, appB.id, "00000000-0000-4000-8000-000000000099"],
+          action: "REJECT",
+        })
+      )
+    );
+    assert.equal(res.status, 200);
+    assert.equal(res.json.data.summary.requested, 2);
+    assert.equal(res.json.data.summary.received, 3);
+    assert.equal(res.json.data.summary.duplicatesRemoved, 1);
+    assert.equal(
+      res.json.data.summary.requested,
+      res.json.data.summary.succeeded + res.json.data.summary.failed
+    );
+
+    // PV-04: mode change clears obsolete meetingLink, duplicate roundNumber rejected, VERIFIED rejected
+    const pv04Opening = await prisma.opening.create({
+      data: {
+        companyId: activeCompany.id,
+        title: `PV04 Sync Role ${runId}`,
+        description: "Interview sync verification",
+        employmentType: "INTERN",
+        workMode: "HYBRID",
+        deadline: new Date("2030-06-01T18:29:59.999Z"),
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        createdBy: adUser.id,
+        updatedBy: adUser.id,
+      },
+    });
+    const pv04VerifiedApp = await prisma.application.create({
+      data: {
+        studentId: s1Profile.id,
+        openingId: pv04Opening.id,
+        resumeId: s1Resume.id,
+        eligibilityStatus: "ELIGIBLE",
+        status: "VERIFIED",
+      },
+    });
+    res = await readResponse(
+      await adminInterviewsRoute.POST(
+        makeJsonRequest("/api/v1/admin/interviews", "POST", {
+          applicationId: pv04VerifiedApp.id,
+          title: "Blocked From Verified",
+          scheduledAt: "2030-05-01T10:00:00Z",
+          mode: "ONLINE",
+          meetingLink: "https://meet.example.com/blocked",
+        })
+      )
+    );
+    assert.equal(res.status, 409);
+
+    await prisma.application.update({
+      where: { id: pv04VerifiedApp.id },
+      data: { status: "SHORTLISTED" },
+    });
+    const iv1Res = await readResponse(
+      await adminInterviewsRoute.POST(
+        makeJsonRequest("/api/v1/admin/interviews", "POST", {
+          applicationId: pv04VerifiedApp.id,
+          roundNumber: 1,
+          title: "Online Round 1",
+          scheduledAt: "2030-05-01T10:00:00Z",
+          mode: "ONLINE",
+          meetingLink: "https://meet.example.com/r1",
+        })
+      )
+    );
+    assert.equal(iv1Res.status, 201);
+    const iv1 = iv1Res.json.data.interview;
+
+    // Duplicate roundNumber returns 409
+    const dupRoundRes = await readResponse(
+      await adminInterviewsRoute.POST(
+        makeJsonRequest("/api/v1/admin/interviews", "POST", {
+          applicationId: pv04VerifiedApp.id,
+          roundNumber: 1,
+          title: "Duplicate Round 1",
+          scheduledAt: "2030-05-02T10:00:00Z",
+          mode: "ONLINE",
+          meetingLink: "https://meet.example.com/r1-dup",
+        })
+      )
+    );
+    assert.equal(dupRoundRes.status, 409);
+
+    // Switching ONLINE -> OFFLINE clears obsolete meetingLink
+    const switchedRes = await readResponse(
+      await adminInterviewIdRoute.PATCH(
+        makeJsonRequest(`/api/v1/admin/interviews/${iv1.id}`, "PATCH", {
+          mode: "OFFLINE",
+          venue: "Room 204",
+        }),
+        { params: { id: iv1.id } }
+      )
+    );
+    assert.equal(switchedRes.status, 200);
+    assert.equal(switchedRes.json.data.interview.meetingLink, null);
+    assert.equal(switchedRes.json.data.interview.venue, "Room 204");
+
+    // Cancelling sole round restores SHORTLISTED
+    const cancelSoleRes = await readResponse(
+      await adminInterviewIdRoute.PATCH(
+        makeJsonRequest(`/api/v1/admin/interviews/${iv1.id}`, "PATCH", { status: "CANCELLED" }),
+        { params: { id: iv1.id } }
+      )
+    );
+    assert.equal(cancelSoleRes.status, 200);
+    assert.equal(
+      (await prisma.application.findUniqueOrThrow({ where: { id: pv04VerifiedApp.id } })).status,
+      "SHORTLISTED"
+    );
+
+    // PV-05: Two independent DB clients with synchronization barrier on conflicting status transition
+    const { PrismaClient } = await import("@/generated/prisma/client");
+    const { PrismaPg } = await import("@prisma/adapter-pg");
+    const clientA = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+    const clientB = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+    try {
+      const barrierTx = async (client, targetStatus) => {
+        try {
+          return await client.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM applications WHERE id = ${pv04VerifiedApp.id}::uuid FOR UPDATE`;
+            const row = await tx.application.findUnique({ where: { id: pv04VerifiedApp.id } });
+            if (row.status !== "SHORTLISTED") return 409;
+            const upd = await tx.application.updateMany({
+              where: { id: pv04VerifiedApp.id, status: "SHORTLISTED" },
+              data: { status: targetStatus },
+            });
+            return upd.count === 1 ? 200 : 409;
+          });
+        } catch {
+          return 409;
+        }
+      };
+      const [c1, c2] = await Promise.all([
+        barrierTx(clientA, "ON_HOLD"),
+        barrierTx(clientB, "REJECTED"),
+      ]);
+      assert.deepEqual([c1, c2].sort(), [200, 409]);
+    } finally {
+      await Promise.all([clientA.$disconnect(), clientB.$disconnect()]);
+    }
 
     // Check admin application detail & notifications created
     setClerkUser(adminClerk);

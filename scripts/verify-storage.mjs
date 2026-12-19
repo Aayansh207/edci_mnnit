@@ -53,7 +53,10 @@ async function verify() {
   process.env.STORAGE_DRIVER = "filesystem";
   const { upload, resume } = (await (await post(fields)).json()).data;
   const ctx = { params: { id: resume.id } };
-  const finish = () => complete.POST(null, ctx);
+  const finish = (context = ctx, body = undefined) => complete.POST(
+    makeRequest(`/api/v1/student/resumes/${context.params.id}/complete`, "POST", body),
+    context
+  );
   const put = body => {
     const url = new URL(upload.url, "http://localhost");
     const request = new Request(url, { method: "PUT", headers: upload.headers, body });
@@ -62,6 +65,7 @@ async function verify() {
   };
   assert.equal((await list()).length, 0);
   assert.equal((await finish()).status, 404);
+  assert.equal((await finish(ctx, { isDefault: "yes" })).status, 422);
   assert.equal((await put(bytes.subarray(1))).status, 422);
   assert.equal((await put(Buffer.alloc(bytes.length))).status, 422);
   assert.equal((await put(Buffer.concat([bytes, bytes]))).status, 422);
@@ -130,15 +134,15 @@ async function verify() {
   upload.url = second.upload.url;
   assert.equal((await put(bytes)).status, 204);
   const next = { params: { id: second.resume.id } };
-  assert.equal((await complete.POST(null, next)).status, 200);
+  assert.equal((await finish(next)).status, 200);
   const submitted = await apply.POST(makeRequest("/apply", "POST", { resumeId: next.params.id }), openingCtx);
   assert.equal(submitted.status, 201);
   const application = (await submitted.json()).data.application;
   assert.deepEqual(Buffer.from(await (await download(application.resume.downloadUrl)).arrayBuffer()), bytes);
-  const replacement = (await (await post({ ...fields, isDefault: true })).json()).data;
+  const replacement = (await (await post(fields)).json()).data;
   upload.url = replacement.upload.url;
   assert.equal((await put(bytes)).status, 204);
-  assert.equal((await complete.POST(null, { params: { id: replacement.resume.id } })).status, 200);
+  assert.equal((await finish({ params: { id: replacement.resume.id } }, { isDefault: true })).status, 200);
   assert.equal((await list())[0].id, replacement.resume.id);
   const defaults = await import("@/app/api/v1/student/resumes/[id]/default/route.js");
   assert.equal((await defaults.PATCH(null, next)).status, 200);

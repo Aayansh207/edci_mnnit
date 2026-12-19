@@ -5,5 +5,6 @@ export {
 
 export {
   checkStudentOpeningEligibility,
+  getAcceptingOpeningsWhere,
   isOpeningAcceptingApplications,
 } from "./eligibility.service";

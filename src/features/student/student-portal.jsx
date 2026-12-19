@@ -22,6 +22,7 @@ function OpportunitiesTab({ notify, fail }) {
   const [search, setSearch] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [workMode, setWorkMode] = useState("");
+  const [eligibilityFilter, setEligibilityFilter] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,7 +42,12 @@ function OpportunitiesTab({ notify, fail }) {
           {
             page: pageNumber,
             pageSize: 8,
-            filters: { search: search.trim(), employmentType, workMode },
+            filters: {
+              search: search.trim(),
+              employmentType,
+              workMode,
+              eligibilityStatus: eligibilityFilter,
+            },
           },
           signal
         );
@@ -53,7 +59,7 @@ function OpportunitiesTab({ notify, fail }) {
         setLoading(false);
       }
     },
-    [pageNumber, search, employmentType, workMode]
+    [pageNumber, search, employmentType, workMode, eligibilityFilter]
   );
 
   useEffect(() => {
@@ -93,7 +99,7 @@ function OpportunitiesTab({ notify, fail }) {
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
-      <div className="grid gap-4 border-b border-slate-100 p-5 sm:grid-cols-3">
+      <div className="grid gap-4 border-b border-slate-100 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <Field
           label="Search opportunities"
           placeholder="Role, company or location"
@@ -132,6 +138,20 @@ function OpportunitiesTab({ notify, fail }) {
             setWorkMode(e.target.value);
           }}
         />
+        <Field
+          label="Eligibility"
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "ELIGIBLE", label: "Eligible" },
+            { value: "NEEDS_REVIEW", label: "Needs review" },
+            { value: "INELIGIBLE", label: "Ineligible" },
+          ]}
+          value={eligibilityFilter}
+          onChange={(e) => {
+            setPageNumber(1);
+            setEligibilityFilter(e.target.value);
+          }}
+        />
       </div>
 
       {error && (
@@ -165,7 +185,10 @@ function OpportunitiesTab({ notify, fail }) {
                   <p className="text-xs text-slate-500">{row.location || row.company?.location || ""}</p>
                 </td>
                 <td>{row.workMode}</td>
-                <td>{new Date(row.deadline).toLocaleDateString("en-IN")}</td>
+                <td>
+                  {new Date(row.deadline).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}{" "}
+                  <span className="text-xs text-slate-400">IST</span>
+                </td>
                 <td>
                   <EligibilityBadge status={row.eligibility?.status} />
                 </td>
@@ -246,6 +269,8 @@ function ApplicationsTab({ notify, fail }) {
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirmWithdrawOpen, setConfirmWithdrawOpen] = useState(false);
+  const [withdrawRemarks, setWithdrawRemarks] = useState("");
   const [withdrawing, setWithdrawing] = useState(false);
 
   const load = useCallback(
@@ -287,8 +312,11 @@ function ApplicationsTab({ notify, fail }) {
   async function withdraw(id) {
     setWithdrawing(true);
     try {
-      const res = await sendJson(`v1/student/applications/${id}/withdraw`, "POST", {});
+      const body = withdrawRemarks.trim() ? { remarks: withdrawRemarks.trim() } : {};
+      const res = await sendJson(`v1/student/applications/${id}/withdraw`, "POST", body);
       setSelected(res.data?.application || null);
+      setConfirmWithdrawOpen(false);
+      setWithdrawRemarks("");
       notify("Application withdrawn.");
       await load();
     } catch (err) {
@@ -371,12 +399,55 @@ function ApplicationsTab({ notify, fail }) {
                 <Action
                   secondary
                   disabled={withdrawing}
-                  onClick={() => withdraw(selected.id)}
+                  onClick={() => setConfirmWithdrawOpen(true)}
                 >
-                  {withdrawing ? "Withdrawing…" : "Withdraw application"}
+                  Withdraw application
                 </Action>
               </div>
             )}
+          </div>
+        </Dialog>
+      )}
+
+      {selected && confirmWithdrawOpen && (
+        <Dialog
+          title="Confirm application withdrawal"
+          close={() => {
+            if (!withdrawing) {
+              setConfirmWithdrawOpen(false);
+              setWithdrawRemarks("");
+            }
+          }}
+        >
+          <div className="space-y-4 text-sm text-slate-700">
+            <p>
+              Are you sure you want to withdraw your application for{" "}
+              <strong>{selected.opening?.title || "this opening"}</strong>? Active scheduled
+              interviews will be cancelled and this action cannot be undone.
+            </p>
+            <Field
+              label="Withdrawal remarks (optional, max 2000 characters)"
+              multiline
+              rows={3}
+              maxLength={2000}
+              value={withdrawRemarks}
+              onChange={(e) => setWithdrawRemarks(e.target.value)}
+            />
+            <div className="flex justify-end gap-3">
+              <Action
+                secondary
+                disabled={withdrawing}
+                onClick={() => {
+                  setConfirmWithdrawOpen(false);
+                  setWithdrawRemarks("");
+                }}
+              >
+                Cancel
+              </Action>
+              <Action disabled={withdrawing} onClick={() => withdraw(selected.id)}>
+                {withdrawing ? "Withdrawing…" : "Confirm withdraw"}
+              </Action>
+            </div>
           </div>
         </Dialog>
       )}

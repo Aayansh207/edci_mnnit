@@ -6,6 +6,7 @@ import { Action, Badge, DataTable, Field, Dialog } from "@/components/shared/rec
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { useAdmin } from "./workspace";
 import { Missing } from "./records";
+import { PaginatedSearchSelect } from "./paginated-select";
 import { ApplicationProfile, Eligibility } from "./application-profile";
 import {
   bulkAdminApplicationAction,
@@ -292,7 +293,7 @@ function LiveReviewBar({ records, clear, onComplete }) {
             ))}
           </ul>
           <Field
-            label="Remarks (optional)"
+            label="Internal remarks (staff-only, optional)"
             multiline
             rows={2}
             value={remarks}
@@ -369,30 +370,33 @@ function LiveApplicationDetail({ id }) {
 function LiveApplications({ params }) {
   const { base } = useAdmin();
   const [filters, setFilters] = useState({});
+  const [filterLabels, setFilterLabels] = useState({ company: "", opening: "" });
   const [pageNumber, setPageNumber] = useState(1);
   const [pageData, setPageData] = useState(null);
   const [selection, setSelection] = useState([]);
-  const [options, setOptions] = useState({ companies: [], openings: [], branches: [] });
+  const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const id = params?.id;
 
+  const fetchCompanyFilterOptions = useCallback(
+    ({ page, pageSize, search }, signal) =>
+      fetchAdminCompaniesPage({ page, pageSize, filters: { search } }, signal),
+    []
+  );
+
+  const fetchOpeningFilterOptions = useCallback(
+    ({ page, pageSize, search }, signal) =>
+      fetchAdminOpeningsPage({ page, pageSize, filters: { search } }, signal),
+    []
+  );
+
   useEffect(() => {
     if (id) return;
     const controller = new AbortController();
-    Promise.all([
-      fetchAdminCompaniesPage({ page: 1, pageSize: 100, filters: {} }, controller.signal),
-      fetchAdminOpeningsPage({ page: 1, pageSize: 100, filters: {} }, controller.signal),
-      fetchBranches(controller.signal),
-    ])
-      .then(([comp, open, branches]) => {
-        setOptions({
-          companies: comp.items || [],
-          openings: open.items || [],
-          branches: branches || [],
-        });
-      })
+    fetchBranches(controller.signal)
+      .then((list) => setBranches(list || []))
       .catch(() => {});
     return () => controller.abort();
   }, [id]);
@@ -456,6 +460,7 @@ function LiveApplications({ params }) {
           onClick={() => {
             setSelection([]);
             setPageNumber(1);
+            setFilterLabels({ company: "", opening: "" });
             setFilters({});
           }}
         >
@@ -471,29 +476,39 @@ function LiveApplications({ params }) {
             value={filters.search || ""}
             onChange={(e) => setFilter("search", e.target.value)}
           />
-          <Field
+          <PaginatedSearchSelect
             label="Company"
-            options={[
-              { value: "", label: "All" },
-              ...options.companies.map((c) => ({ value: c.id, label: c.name })),
-            ]}
+            allLabel="All companies"
             value={filters.companyId || ""}
-            onChange={(e) => setFilter("companyId", e.target.value)}
+            selectedLabel={filterLabels.company}
+            fetchPage={fetchCompanyFilterOptions}
+            getOptionLabel={(c) => c.name}
+            getOptionMeta={(c) => [c.industry, c.status].filter(Boolean).join(" · ")}
+            placeholder="Search companies"
+            onChange={(nextId, item) => {
+              setFilterLabels((prev) => ({ ...prev, company: item?.name || "" }));
+              setFilter("companyId", nextId);
+            }}
           />
-          <Field
+          <PaginatedSearchSelect
             label="Opening"
-            options={[
-              { value: "", label: "All" },
-              ...options.openings.map((o) => ({ value: o.id, label: o.title })),
-            ]}
+            allLabel="All openings"
             value={filters.openingId || ""}
-            onChange={(e) => setFilter("openingId", e.target.value)}
+            selectedLabel={filterLabels.opening}
+            fetchPage={fetchOpeningFilterOptions}
+            getOptionLabel={(o) => o.title}
+            getOptionMeta={(o) => [o.company?.name, o.status].filter(Boolean).join(" · ")}
+            placeholder="Search openings"
+            onChange={(nextId, item) => {
+              setFilterLabels((prev) => ({ ...prev, opening: item?.title || "" }));
+              setFilter("openingId", nextId);
+            }}
           />
           <Field
             label="Branch"
             options={[
               { value: "", label: "All" },
-              ...options.branches.map((b) => ({ value: b.id, label: b.code })),
+              ...branches.map((b) => ({ value: b.id, label: b.code })),
             ]}
             value={filters.branchId || ""}
             onChange={(e) => setFilter("branchId", e.target.value)}
@@ -531,9 +546,21 @@ function LiveApplications({ params }) {
           />
           <Field
             type="date"
-            label="Submitted on"
+            label="Submitted on (IST)"
             value={filters.submittedDate || ""}
             onChange={(e) => setFilter("submittedDate", e.target.value)}
+          />
+          <Field
+            type="date"
+            label="Submitted from (IST)"
+            value={filters.submittedFrom || ""}
+            onChange={(e) => setFilter("submittedFrom", e.target.value)}
+          />
+          <Field
+            type="date"
+            label="Submitted to (IST)"
+            value={filters.submittedTo || ""}
+            onChange={(e) => setFilter("submittedTo", e.target.value)}
           />
         </div>
         <div className={selection.length ? "px-5 pb-5" : ""}>

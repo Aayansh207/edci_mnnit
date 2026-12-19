@@ -139,6 +139,8 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 }
 ```
 - **Expected (`200`)**: `{ "success": true, "data": { "company": { ... } } }`
+- **Strict Details Contract (`PV-01`)**: Do **not** send `status` in `PATCH /api/v1/admin/companies/:id` — sending `status` (or any unknown key) returns **`422 VALIDATION_ERROR`** and preserves the existing company status. Optional string fields cleared with `""` normalize to `null`; omitted properties remain unchanged.
+- **HR Read Scope (`PV-06`)**: `GET /api/v1/admin/companies` and `GET /api/v1/admin/companies/:id` omit `adminNotes`, `contactPerson`, `contactEmail`, `contactPhone`, `createdBy`, and `updatedBy` when called with an `HR` cookie.
 
 ### 3.5 Activate / Deactivate Company
 - **Method & URL**: `PATCH {{baseUrl}}/api/v1/admin/companies/{{companyId}}/status`
@@ -205,6 +207,7 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 }
 ```
 - **Expected (`200`)**: `{ "success": true, "data": { "opening": { "minCgpa": 7.25, ... } } }`
+- **Omitted Fields & Validation (`PV-02` / `PV-07`)**: Omitting `eligibleBatchYears` or `eligibleBranchIds` preserves existing values without logging `OPENING_ELIGIBILITY_MODIFIED`. Explicit `[]` clears only that restriction. Sending `status` or unknown keys returns `422`. Invalid calendar dates (e.g., `"2026-02-30"`) return `422`; date-only `YYYY-MM-DD` deadlines are parsed as end-of-day IST (`23:59:59.999+05:30` = `18:29:59.999Z`).
 
 ### 4.5 Publish Opening
 - **Method & URL**: `POST {{baseUrl}}/api/v1/admin/openings/{{openingId}}/publish`
@@ -233,10 +236,10 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 ## 5. Student Opportunity Discovery Endpoints
 
 ### 5.1 Browse Published Openings
-- **Method & URL**: `GET {{baseUrl}}/api/v1/student/openings?page=1&pageSize=10&search=Engineer&employmentType=INTERN&workMode=HYBRID&sortBy=deadline`
+- **Method & URL**: `GET {{baseUrl}}/api/v1/student/openings?page=1&pageSize=10&search=Engineer&employmentType=INTERN&workMode=HYBRID&eligibilityStatus=ELIGIBLE&sortBy=deadline`
 - **Roles**: `STUDENT` (with profile)
 - **Expected (`200`)**: `{ "success": true, "data": { "items": [{ "id": "...", "company": { "name": "...", "status": "ACTIVE" }, "eligibility": { "status": "ELIGIBLE", "reasons": [] }, "application": null }], "total": 1, "page": 1, "pageSize": 10 } }`
-  > Verify `company` has NO `adminNotes`, `contactPerson`, `contactEmail`, or `contactPhone`.
+  > `eligibilityStatus` (`ELIGIBLE` | `INELIGIBLE` | `NEEDS_REVIEW`) is evaluated **before** counting and paginating. Verify `company` has NO `adminNotes`, `contactPerson`, `contactEmail`, or `contactPhone`.
 
 ### 5.2 Get Published Opening Details
 - **Method & URL**: `GET {{baseUrl}}/api/v1/student/openings/{{openingId}}`
@@ -277,18 +280,23 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 ### 6.3 Get My Application Details
 - **Method & URL**: `GET {{baseUrl}}/api/v1/student/applications/{{applicationId}}`
 - **Roles**: `STUDENT` (owner only; another student -> `403`)
-- **Expected (`200`)**: `{ "success": true, "data": { "application": { "id": "...", "resume": { "downloadUrl": "..." }, "statusHistory": [...], "interviews": [...] } } }`
+- **Expected (`200`)**: `{ "success": true, "data": { "application": { "id": "...", "resume": { "downloadUrl": "..." }, "eligibilitySnapshot": { ... }, "statusHistory": [...], "interviews": [...] } } }`
+  > **Privacy Check (`PV-06`)**: Verify response contains **no** `overrides`, `actorId`, `actorEmail`, override `reason`, internal staff `remarks`, `changedBy`, `feedbacks`, `adminNotes`, or `storageKey`.
 
 ### 6.4 Withdraw Application
 - **Method & URL**: `POST {{baseUrl}}/api/v1/student/applications/{{applicationId}}/withdraw`
 - **Roles**: `STUDENT` (owner only)
-- **Body**:
+- **Body** (optional; empty body or `{}` allowed; `remarks` trimmed, whitespace-only -> `null`, max 2,000 chars):
 ```json
 {
   "remarks": "Accepted another offer"
 }
 ```
 - **Expected (`200`)**: `{ "success": true, "data": { "application": { "status": "WITHDRAWN", "canWithdraw": false } } }`
+- **Error Cases (`PV-03`)**:
+  - Malformed JSON (e.g. `{bad-json`) -> `400 BAD_REQUEST` (no DB mutation)
+  - Schema error (e.g. `{"remarks": 42}` or 2,001 chars) -> `422 VALIDATION_ERROR` (no DB mutation)
+  - Wrong owner -> `403 FORBIDDEN`; missing -> `404 NOT_FOUND`; terminal/already withdrawn -> `409 CONFLICT`
 
 ---
 
@@ -300,8 +308,9 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 - **Expected (`200`)**: `{ "success": true, "data": { "counts": { ... }, "applicationVolume": [...], "upcomingInterviews": [...], "recentApplications": [...] } }`
 
 ### 7.2 List Admin Applications (Filtered & Paginated)
-- **Method & URL**: `GET {{baseUrl}}/api/v1/admin/applications?page=1&pageSize=10&companyId={{companyId}}&status=SUBMITTED&eligibilityStatus=ELIGIBLE`
+- **Method & URL**: `GET {{baseUrl}}/api/v1/admin/applications?page=1&pageSize=10&companyId={{companyId}}&status=SUBMITTED&eligibilityStatus=ELIGIBLE&submittedFrom=2026-12-01&submittedTo=2026-12-31&schedulable=false`
 - **Roles**: `HR`, `ADMIN`, `SUPER_ADMIN`
+- **Query Notes (`PV-07`)**: `schedulable=true` returns only `SHORTLISTED`, `INTERVIEW_SCHEDULED`, and `INTERVIEW_COMPLETED` rows before counting/paging. `submittedDate` (`YYYY-MM-DD`, IST) takes precedence over `submittedFrom`/`submittedTo` when sent; invalid calendar dates or `submittedFrom > submittedTo` return **`422`**.
 - **Expected (`200`)**: `{ "success": true, "data": { "items": [...], "total": 1, "page": 1, "pageSize": 10 } }`
 
 ### 7.3 Get Admin Application Detail
@@ -346,7 +355,8 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 }
 ```
 - **Valid `action` values**: `VERIFY`, `FLAG_FOR_REVIEW`, `SHORTLIST`, `HOLD`, `REJECT`, `MOVE_TO_INTERVIEW`, `COMPLETE_INTERVIEW`, `SELECT`, `OFFER`, `HIRE`, `NOT_SELECTED`
-- **Expected (`200`)**: `{ "success": true, "data": { "action": "VERIFY", "summary": { "requested": 2, "succeeded": 1, "failed": 1 }, "results": [...] } }`
+- **Expected (`200`)**: `{ "success": true, "data": { "action": "VERIFY", "summary": { "requested": 2, "received": 2, "duplicatesRemoved": 0, "succeeded": 1, "failed": 1 }, "results": [...] } }`
+  > Repeated IDs in `applicationIds` are explicitly deduplicated (`requested === succeeded + failed`). `MOVE_TO_INTERVIEW` requires an active round; `COMPLETE_INTERVIEW` requires zero active rounds and at least one completed round.
 
 ### 7.7 Eligibility Override
 - **Method & URL**: `POST {{baseUrl}}/api/v1/admin/applications/{{applicationId}}/eligibility-override`
@@ -397,6 +407,7 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 }
 ```
 - **Expected (`201`)**: `{ "success": true, "data": { "interview": { "id": "<INTERVIEW_UUID>", "status": "SCHEDULED" } } }`
+- **Lifecycle Rules (`PV-04`)**: Parent application must be `SHORTLISTED`, `INTERVIEW_SCHEDULED`, or `INTERVIEW_COMPLETED` (`VERIFIED` returns `409`). Duplicate `roundNumber` per application returns `409`. Online interviews require strict `https:` link (`venue` cleared); offline interviews require `venue` (`meetingLink` cleared).
 
 ### 8.3 Get Interview Details (Admin)
 - **Method & URL**: `GET {{baseUrl}}/api/v1/admin/interviews/{{interviewId}}`
@@ -426,6 +437,7 @@ Because the API routes authenticate via Clerk (`@clerk/nextjs/server` `currentUs
 }
 ```
 - **Expected (`200`)**: `{ "success": true, "data": { "interview": { "status": "RESCHEDULED" | "COMPLETED" | "CANCELLED" } } }`
+- **Reconciliation & Guards (`PV-04`)**: Combining schedule/mode changes (`scheduledAt`, `endAt`, `mode`, `venue`, `meetingLink`) with terminal `status` (`COMPLETED` / `CANCELLED`) returns `422`. Switching `mode` clears the obsolete `venue` or `meetingLink`. Cancelling the last active round transitions to `INTERVIEW_COMPLETED` if completed rounds exist, or restores the recorded prior pre-interview status from `application_status_history` (`409` if no prior history exists). Never reopens withdrawn or terminal applications.
 
 ### 8.5 Record Internal Interview Feedback
 - **Method & URL**: `POST {{baseUrl}}/api/v1/admin/interviews/{{interviewId}}/feedback`

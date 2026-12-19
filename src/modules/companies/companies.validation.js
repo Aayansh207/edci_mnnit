@@ -29,7 +29,7 @@ const optionalUuid = z.preprocess(
   z.string().uuid().nullable().optional()
 );
 
-const companyFields = z.object({
+const companyEditableFields = z.object({
   name: z.string().trim().min(2, "Company name must be at least 2 characters").max(150),
   description: optionalTrimmedString(4000),
   website: optionalUrl,
@@ -48,11 +48,15 @@ const companyFields = z.object({
       .optional()
   ),
   adminNotes: optionalTrimmedString(4000),
-  status: z.enum(COMPANY_STATUSES),
 });
 
-export const createCompanySchema = companyFields.extend({ status: companyFields.shape.status.default("ACTIVE") });
-export const updateCompanySchema = companyFields.partial();
+export const createCompanySchema = companyEditableFields.extend({
+  status: z.enum(COMPANY_STATUSES).default("ACTIVE"),
+});
+
+// Status changes are exclusively managed via PATCH /api/v1/admin/companies/:id/status.
+// `.strict()` ensures `status` and unexpected keys are explicitly rejected with 422.
+export const updateCompanySchema = companyEditableFields.partial().strict();
 
 export const updateCompanyStatusSchema = z.object({
   status: z.enum(COMPANY_STATUSES),

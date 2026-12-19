@@ -1,3 +1,4 @@
+import { ROLES } from "@/constants/roles";
 import { prisma } from "@/lib/prisma";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { buildPage } from "@/lib/pagination";
@@ -16,11 +17,18 @@ async function resolveLogoUrl(logoFile) {
   };
 }
 
+function canReadConfidentialCompanyFields(role) {
+  return role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN;
+}
+
 /**
  * Projects a company record for authorized admin/HR views.
+ * Managers (ADMIN/SUPER_ADMIN) receive full internal contacts and adminNotes;
+ * HR receives a non-confidential summary/selector projection (no adminNotes or direct contacts).
  */
-export async function toAdminCompanyDto(company) {
+export async function toAdminCompanyDto(company, role = ROLES.HR) {
   const logo = await resolveLogoUrl(company.logoFile);
+  const fullAccess = canReadConfidentialCompanyFields(role);
   return {
     id: company.id,
     name: company.name,
@@ -30,13 +38,17 @@ export async function toAdminCompanyDto(company) {
     location: company.location,
     logoFileId: company.logoFileId,
     logo,
-    contactPerson: company.contactPerson,
-    contactEmail: company.contactEmail,
-    contactPhone: company.contactPhone,
-    adminNotes: company.adminNotes,
+    ...(fullAccess
+      ? {
+          contactPerson: company.contactPerson,
+          contactEmail: company.contactEmail,
+          contactPhone: company.contactPhone,
+          adminNotes: company.adminNotes,
+          createdBy: company.createdBy,
+          updatedBy: company.updatedBy,
+        }
+      : {}),
     status: company.status,
-    createdBy: company.createdBy,
-    updatedBy: company.updatedBy,
     createdAt: company.createdAt,
     updatedAt: company.updatedAt,
     ...(company._count ? { openingsCount: company._count.openings ?? 0 } : {}),
@@ -91,8 +103,10 @@ function buildCompanyAuditSnapshot(company) {
   };
 }
 
-async function assertUniqueCompanyName(name, excludeId = null) {
-  const existing = await prisma.company.findFirst({
+const ALLOWED_LOGO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+async function assertUniqueCompanyName(name, excludeId = null, db = prisma) {
+  const existing = await db.company.findFirst({
     where: {
       name: { equals: name, mode: "insensitive" },
       ...(excludeId ? { id: { not: excludeId } } : {}),
@@ -105,22 +119,30 @@ async function assertUniqueCompanyName(name, excludeId = null) {
   }
 }
 
-async function assertLogoFileExists(logoFileId) {
+async function assertLogoFileExists(logoFileId, db = prisma) {
   if (!logoFileId) return;
-  const file = await prisma.file.findUnique({
+  const file = await db.file.findUnique({
     where: { id: logoFileId },
-    select: { id: true },
+    select: {
+      id: true,
+      mimeType: true,
+      _count: { select: { studentResumes: true } },
+    },
   });
   if (!file) {
     throw new BadRequestError("Referenced logo file does not exist");
+  }
+  if (file._count.studentResumes > 0 || !ALLOWED_LOGO_MIME_TYPES.includes(file.mimeType)) {
+    throw new BadRequestError("Logo file must be a JPEG, PNG, or WebP image and cannot reference a student resume");
   }
 }
 
 /**
  * Lists companies with server-side pagination, search, and filters.
  */
-export async function listAdminCompanies(query) {
+export async function listAdminCompanies(query, role = ROLES.HR) {
   const { page = 1, pageSize = 10, search, status, industry } = query;
+  const fullAccess = canReadConfidentialCompanyFields(role);
 
   const where = {
     ...(status ? { status } : {}),
@@ -131,7 +153,7 @@ export async function listAdminCompanies(query) {
             { name: { contains: search, mode: "insensitive" } },
             { industry: { contains: search, mode: "insensitive" } },
             { location: { contains: search, mode: "insensitive" } },
-            { contactPerson: { contains: search, mode: "insensitive" } },
+            ...(fullAccess ? [{ contactPerson: { contains: search, mode: "insensitive" } }] : []),
           ],
         }
       : {}),
@@ -147,20 +169,20 @@ export async function listAdminCompanies(query) {
         },
         _count: { select: { openings: true } },
       },
-      orderBy: [{ createdAt: "desc" }, { name: "asc" }],
+      orderBy: [{ createdAt: "desc" }, { name: "asc" }, { id: "asc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
   ]);
 
-  const items = await Promise.all(companies.map(toAdminCompanyDto));
+  const items = await Promise.all(companies.map((company) => toAdminCompanyDto(company, role)));
   return buildPage({ items, total, page, pageSize });
 }
 
 /**
- * Fetches full admin details for a single company, including associated openings.
+ * Fetches admin details for a single company, including associated openings.
  */
-export async function getAdminCompanyById(companyId) {
+export async function getAdminCompanyById(companyId, role = ROLES.HR) {
   const company = await prisma.company.findUnique({
     where: { id: companyId },
     include: {
@@ -169,7 +191,7 @@ export async function getAdminCompanyById(companyId) {
       },
       _count: { select: { openings: true } },
       openings: {
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: {
           id: true,
           title: true,
@@ -187,7 +209,7 @@ export async function getAdminCompanyById(companyId) {
     throw new NotFoundError("Company not found");
   }
 
-  return toAdminCompanyDto(company);
+  return toAdminCompanyDto(company, role);
 }
 
 /**
@@ -234,30 +256,34 @@ export async function createCompany({ userId, payload }) {
     return company;
   });
 
-  return toAdminCompanyDto(createdCompany);
+  return toAdminCompanyDto(createdCompany, ROLES.ADMIN);
 }
 
 /**
- * Updates mutable company metadata and records before/after values in the audit log.
+ * Updates mutable company metadata without changing `status` and records
+ * before/after values in the audit log inside a single transaction.
+ * Status transitions are exclusively handled by `updateCompanyStatus`.
  */
 export async function updateCompany({ companyId, userId, payload }) {
-  const existing = await prisma.company.findUnique({
-    where: { id: companyId },
-  });
-
-  if (!existing) {
-    throw new NotFoundError("Company not found");
-  }
-
-  if (payload.name && payload.name.toLowerCase() !== existing.name.toLowerCase()) {
-    await assertUniqueCompanyName(payload.name, companyId);
-  }
-
-  if (payload.logoFileId !== undefined) {
-    await assertLogoFileExists(payload.logoFileId);
-  }
-
   const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM companies WHERE id = ${companyId}::uuid FOR UPDATE`;
+
+    const existing = await tx.company.findUnique({
+      where: { id: companyId },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Company not found");
+    }
+
+    if (payload.name && payload.name.toLowerCase() !== existing.name.toLowerCase()) {
+      await assertUniqueCompanyName(payload.name, companyId, tx);
+    }
+
+    if (payload.logoFileId !== undefined) {
+      await assertLogoFileExists(payload.logoFileId, tx);
+    }
+
     const company = await tx.company.update({
       where: { id: companyId },
       data: {
@@ -271,7 +297,6 @@ export async function updateCompany({ companyId, userId, payload }) {
         ...(payload.contactEmail !== undefined ? { contactEmail: payload.contactEmail } : {}),
         ...(payload.contactPhone !== undefined ? { contactPhone: payload.contactPhone } : {}),
         ...(payload.adminNotes !== undefined ? { adminNotes: payload.adminNotes } : {}),
-        ...(payload.status !== undefined ? { status: payload.status } : {}),
         updatedBy: userId,
       },
       include: {
@@ -280,7 +305,7 @@ export async function updateCompany({ companyId, userId, payload }) {
         },
         _count: { select: { openings: true } },
         openings: {
-          orderBy: { createdAt: "desc" },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           select: {
             id: true,
             title: true,
@@ -307,26 +332,46 @@ export async function updateCompany({ companyId, userId, payload }) {
     return company;
   });
 
-  return toAdminCompanyDto(updated);
+  return toAdminCompanyDto(updated, ROLES.ADMIN);
 }
 
 /**
  * Activates or deactivates a company without deleting historical openings or applications.
  */
 export async function updateCompanyStatus({ companyId, userId, status }) {
-  const existing = await prisma.company.findUnique({
-    where: { id: companyId },
-  });
-
-  if (!existing) {
-    throw new NotFoundError("Company not found");
-  }
-
-  if (existing.status === status) {
-    return getAdminCompanyById(companyId);
-  }
-
   const updated = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM companies WHERE id = ${companyId}::uuid FOR UPDATE`;
+
+    const existing = await tx.company.findUnique({
+      where: { id: companyId },
+      include: {
+        logoFile: {
+          select: { id: true, storageKey: true, originalName: true, mimeType: true },
+        },
+        _count: { select: { openings: true } },
+        openings: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: {
+            id: true,
+            title: true,
+            employmentType: true,
+            workMode: true,
+            status: true,
+            deadline: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Company not found");
+    }
+
+    if (existing.status === status) {
+      return existing;
+    }
+
     const company = await tx.company.update({
       where: { id: companyId },
       data: {
@@ -339,7 +384,7 @@ export async function updateCompanyStatus({ companyId, userId, status }) {
         },
         _count: { select: { openings: true } },
         openings: {
-          orderBy: { createdAt: "desc" },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           select: {
             id: true,
             title: true,
@@ -366,5 +411,5 @@ export async function updateCompanyStatus({ companyId, userId, status }) {
     return company;
   });
 
-  return toAdminCompanyDto(updated);
+  return toAdminCompanyDto(updated, ROLES.ADMIN);
 }

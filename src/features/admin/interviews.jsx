@@ -7,6 +7,7 @@ import { useAdmin } from "./workspace";
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { Details, ConfirmAction, RecordForm, Missing, useSaveRecord } from "./records";
+import { PaginatedSearchSelect } from "./paginated-select";
 import {
   createAdminInterview,
   fetchAdminApplicationsPage,
@@ -15,7 +16,10 @@ import {
   submitAdminInterviewFeedback,
   updateAdminInterview,
 } from "./admin-api-service";
-import { INTERVIEW_RECOMMENDATIONS } from "@/modules/interviews/interviews.constants";
+import {
+  INTERVIEW_RECOMMENDATIONS,
+  isHttpsMeetingLink,
+} from "@/modules/interviews/interviews.constants";
 
 function PreviewInterview({ interview }) {
   const { data, base, permissions } = useAdmin();
@@ -216,36 +220,37 @@ function LiveInterviewDetail({ id }) {
   const router = useRouter();
   const isNew = id === "new";
   const [interview, setInterview] = useState(null);
-  const [candidates, setCandidates] = useState([]);
+  const [selectedApplicationId, setSelectedApplicationId] = useState("");
+  const [selectedApplicationLabel, setSelectedApplicationLabel] = useState("");
   const [editing, setEditing] = useState(isNew);
   const [mode, setMode] = useState("OFFLINE");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isNew);
   const [error, setError] = useState("");
 
   const canReadFeedback = permissions.feedback;
 
+  const fetchSchedulableCandidates = useCallback(
+    ({ page, pageSize, search }, signal) =>
+      fetchAdminApplicationsPage(
+        { page, pageSize, filters: { schedulable: "true", search } },
+        signal
+      ),
+    []
+  );
+
   const load = useCallback(
     async (signal) => {
+      if (isNew) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       setError("");
       try {
-        if (isNew) {
-          const appsPage = await fetchAdminApplicationsPage(
-            { page: 1, pageSize: 100, filters: {} },
-            signal
-          );
-          const eligibleForInterview = (appsPage.items || []).filter((app) =>
-            ["VERIFIED", "SHORTLISTED", "INTERVIEW_SCHEDULED", "INTERVIEW_COMPLETED"].includes(
-              app.status
-            )
-          );
-          setCandidates(eligibleForInterview);
-        } else {
-          const item = await fetchAdminInterview(id, signal);
-          setInterview(item);
-          setMode(item.mode);
-        }
+        const item = await fetchAdminInterview(id, signal);
+        setInterview(item);
+        setMode(item.mode);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setError(err?.message || "Could not load interview.");
@@ -279,20 +284,30 @@ function LiveInterviewDetail({ id }) {
             : null
         }
         onSave={async (fields) => {
+          if (!interview && !selectedApplicationId) {
+            return "Select a shortlisted applicant.";
+          }
           const scheduledDate = new Date(fields.scheduledAt);
           if (!Number.isFinite(scheduledDate.getTime()) || scheduledDate <= new Date()) {
             return "Choose a future date and time.";
           }
-          if (mode === "ONLINE" && !/^https:\/\//i.test(fields.locationValue || "")) {
+          const endDate = fields.endAt ? new Date(fields.endAt) : null;
+          if (endDate && (!Number.isFinite(endDate.getTime()) || endDate <= scheduledDate)) {
+            return "End time must be after scheduled start time.";
+          }
+          if (mode === "ONLINE" && !isHttpsMeetingLink(fields.locationValue || "")) {
             return "Enter a valid HTTPS meeting link.";
+          }
+          if (mode === "OFFLINE" && !(fields.locationValue || "").trim()) {
+            return "Enter an interview venue.";
           }
 
           const payload = {
-            ...(interview ? {} : { applicationId: fields.applicationId }),
+            ...(interview ? {} : { applicationId: selectedApplicationId }),
             ...(fields.roundNumber ? { roundNumber: Number(fields.roundNumber) } : {}),
             title: fields.title,
             scheduledAt: scheduledDate.toISOString(),
-            endAt: fields.endAt ? new Date(fields.endAt).toISOString() : null,
+            endAt: endDate ? endDate.toISOString() : null,
             mode,
             venue: mode === "OFFLINE" ? fields.locationValue : null,
             meetingLink: mode === "ONLINE" ? fields.locationValue : null,
@@ -325,17 +340,27 @@ function LiveInterviewDetail({ id }) {
             {interview.application?.student?.fullName} · {interview.application?.opening?.title}
           </p>
         ) : (
-          <Field
-            label="Applicant"
+          <PaginatedSearchSelect
+            label="Applicant (shortlisted or in interview)"
             name="applicationId"
             required
-            options={[
-              { value: "", label: "Select an applicant" },
-              ...candidates.map((app) => ({
-                value: app.id,
-                label: `${app.student?.fullName} · ${app.opening?.title}`,
-              })),
-            ]}
+            value={selectedApplicationId}
+            selectedLabel={selectedApplicationLabel}
+            fetchPage={fetchSchedulableCandidates}
+            getOptionLabel={(app) => `${app.student?.fullName || "Applicant"} · ${app.opening?.title || ""}`}
+            getOptionMeta={(app) =>
+              [app.opening?.company?.name, app.student?.enrollmentNumber, app.status.replaceAll("_", " ")]
+                .filter(Boolean)
+                .join(" · ")
+            }
+            placeholder="Search by student name, enrollment or opening"
+            emptyText="No shortlisted candidates match your search."
+            onChange={(nextId, item) => {
+              setSelectedApplicationId(nextId);
+              setSelectedApplicationLabel(
+                item ? `${item.student?.fullName || "Applicant"} · ${item.opening?.title || ""}` : ""
+              );
+            }}
           />
         )}
         <div className="grid gap-4 sm:grid-cols-2">

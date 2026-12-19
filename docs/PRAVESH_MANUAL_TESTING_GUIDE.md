@@ -267,8 +267,13 @@ docker exec -it edci_mnnit-db-1 psql -U edci_user -d edci_mnnit -c "UPDATE users
 
 #### Test B5: Application Withdrawal
 1. **Action**: As **Student B**, open **My Applications** -> click **Details** on Opening 2 -> click **Withdraw application**.
-2. **Expected**: Status updates to `WITHDRAWN`, **Withdraw application** button disappears, and `WITHDRAWN` appears in the timeline. (You may re-verify Student B or create another opening if you want Student B in the bulk test below; or test withdrawal *after* Test C3!)
-3. **Bug Indicator**: Record disappears completely instead of transitioning to `WITHDRAWN`.
+2. **Expected**: A confirmation dialog opens with an optional withdrawal remarks box (max 2,000 characters). Confirming transitions status to `WITHDRAWN`, removes the **Withdraw application** button, and records `WITHDRAWN` in the timeline. Active scheduled interviews are cancelled while completed rounds remain preserved.
+3. **Bug Indicator**: Record disappears completely, withdraws without confirmation, or malformed/invalid API payloads mutate application state.
+
+#### Test B6: Eligibility Filtering & IST Deadline Labels
+1. **Action**: On **Opportunities** tab, filter by **Eligibility** (`Eligible`, `Needs review`, `Ineligible`).
+2. **Expected**: Server evaluates eligibility before counting and paginating, so totals and page boundaries reflect only matching openings. Deadlines display with `IST` (`Asia/Kolkata`, end of day `23:59:59.999+05:30`).
+3. **Bug Indicator**: Page counts don't match filtered results or ineligible openings appear under `Eligible`.
 
 ---
 
@@ -338,4 +343,13 @@ docker exec -it edci_mnnit-db-1 psql -U edci_user -d edci_mnnit -c "UPDATE users
 | **S4. HR Permissions** | `HR` | Sign in as `HR` -> open `/admin/dashboard` | Companies link hidden in sidebar; cannot create openings, archive openings, submit final `Select`/`Hire`, override eligibility, or view/submit interview feedback | `HR` sees Companies nav or feedback section |
 | **S5. ADMIN vs SUPER_ADMIN** | `ADMIN` | Open a `DRAFT` or `CLOSED` opening as `ADMIN` | **Archive** action is hidden; `POST .../archive` returns `403` | `ADMIN` can archive |
 | **S6. Confidential Data Leak Check** | `STUDENT` | Inspect Network response for `GET /api/v1/student/openings` and `GET /api/v1/student/interviews` in browser DevTools | Zero `adminNotes`, `contactPerson`, `contactEmail`, `contactPhone`, `storageKey`, or `feedbacks` keys present | Any of those fields appear in JSON |
-| **S7. Disabled Account** | `DISABLED` user | In DB set `UPDATE users SET "accountStatus" = 'DISABLED' WHERE email = '...';`, try `/student` or API | Redirected to `/unauthorized` / HTTP `403` (revert back to `'ACTIVE'` after test!) | Disabled user can still apply |
+#### Test S8: PV-01..PV-07 Security & Data Integrity Regression Checks
+| Check | Endpoint / Flow | Expected Result |
+| :--- | :--- | :--- |
+| **PV-01 Company status guard** | `PATCH /api/v1/admin/companies/:id` with `{ "description": "x", "status": "ACTIVE" }` on an `INACTIVE` company | HTTP `422 VALIDATION_ERROR`; company stays `INACTIVE` |
+| **PV-02 Opening criteria preservation** | `PATCH /api/v1/admin/openings/:id` with `{ "title": "New Title" }` (or invalid branch ID) | Branch links and `eligibleBatchYears` preserved; invalid branch rejects entire update with `400` and zero relation deletion |
+| **PV-03 Malformed/invalid withdrawal** | `POST /api/v1/student/applications/:id/withdraw` with `{bad-json`, `{ "remarks": 42 }`, or 2,001-char remarks | `400` for malformed JSON, `422` for validation errors; zero DB mutation |
+| **PV-04 Interview sync** | Schedule from `VERIFIED`, cancel sole round, switch `ONLINE` -> `OFFLINE`, duplicate `roundNumber` | `VERIFIED` returns `409` (must shortlist first); sole cancel restores `SHORTLISTED`; mode switch clears `meetingLink`; duplicate round returns `409` |
+| **PV-05 Concurrent transitions & bulk dedupe** | Overlapping `PATCH .../status` edits; `bulk-action` with duplicate IDs | One `200`, one `409`, 1 history & 1 audit row; bulk reports `requested`, `received`, `duplicatesRemoved`, `succeeded`, `failed` |
+| **PV-06 Student privacy & HR scope** | Student calls `GET /api/v1/student/applications/:id` after override + staff remark; HR calls `GET /api/v1/admin/companies/:id` | Student JSON omits `overrides`, `actorEmail`, override `reason`, internal staff `remarks`, `feedbacks`, `storageKey`; HR JSON omits `adminNotes` and direct company contact fields |
+| **PV-07 Date validation & 101+ selectors** | `GET /api/v1/admin/applications?submittedFrom=2026-12-20&submittedTo=2026-12-01`; open Company/Applicant selector with >100 rows | Reversed/invalid dates return `422`; paginated search selects record 101+ (interviews filter with `schedulable=true`) |

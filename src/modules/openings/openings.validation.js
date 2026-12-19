@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseInstituteDateInput } from "../../lib/validation.js";
 import { EMPLOYMENT_TYPES, OPENING_STATUSES, WORK_MODES } from "./openings.constants.js";
 
 const optionalTrimmedString = (max) =>
@@ -20,16 +21,10 @@ const optionalDecimal = (min, max) =>
   );
 
 const deadlineSchema = z.preprocess((val) => {
-  if (val instanceof Date) return val;
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-      return new Date(`${trimmed}T23:59:59.999Z`);
-    }
-    return new Date(trimmed);
-  }
-  return val;
-}, z.date({ error: "Deadline must be a valid date or ISO-8601 datetime" }));
+  if (val === undefined) return undefined;
+  const parsed = parseInstituteDateInput(val, { endOfDay: true });
+  return parsed === null || parsed === undefined ? new Date(NaN) : parsed;
+}, z.date({ error: "Deadline must be a valid date (YYYY-MM-DD, end of day IST) or ISO-8601 datetime" }));
 
 const openingBaseSchema = z.object({
   companyId: z.string().uuid("Company ID must be a valid UUID"),
@@ -71,6 +66,7 @@ export const createOpeningSchema = openingBaseSchema.extend({
 
 export const updateOpeningSchema = openingBaseSchema
   .partial()
+  .strict()
   .superRefine((data, ctx) => {
     if (
       data.minSemester != null &&
@@ -102,5 +98,6 @@ export const listStudentOpeningsQuerySchema = z.object({
   companyId: z.string().uuid().optional(),
   employmentType: z.enum(EMPLOYMENT_TYPES).optional(),
   workMode: z.enum(WORK_MODES).optional(),
+  eligibilityStatus: z.enum(["ELIGIBLE", "INELIGIBLE", "NEEDS_REVIEW"]).optional(),
   sortBy: z.enum(["deadline", "newest"]).optional().default("deadline"),
 });
