@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+/**
+ * Rejects empty strings, whitespace, null, and booleans before numeric validation
+ * so blank values never silently coerce to 0.
+ */
+function strictNumeric(schema) {
+  return z.preprocess((val) => {
+    if (val === undefined) return undefined;
+    if (val === null || typeof val === "boolean") return NaN;
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed === "") return NaN;
+      return Number(trimmed);
+    }
+    return val;
+  }, schema);
+}
+
 export const createStudentProfileSchema = z.object({
   enrollmentNumber: z.string().trim().min(3).max(40),
   fullName: z.string().trim().min(2).max(120),
@@ -8,11 +25,15 @@ export const createStudentProfileSchema = z.object({
     .trim()
     .regex(/^[0-9+\-\s]{10,15}$/, "Phone number must be 10 to 15 characters"),
   branchId: z.string().uuid(),
-  batchYear: z.coerce.number().int().min(2020).max(2035),
-  currentSemester: z.coerce.number().int().min(1).max(10),
+  batchYear: strictNumeric(z.number().int().min(2020).max(2035)),
+  currentSemester: strictNumeric(z.number().int().min(1).max(10)),
 });
 
-export const updateStudentProfileSchema = createStudentProfileSchema.partial();
+export const updateStudentProfileSchema = createStudentProfileSchema
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "At least one profile field must be provided",
+  });
 
 export const QUALIFICATION_TYPES = [
   "CLASS_10",
@@ -23,13 +44,23 @@ export const QUALIFICATION_TYPES = [
   "OTHER",
 ];
 
-export const createAcademicSchema = z.object({
+const academicBaseFields = {
   qualification: z.enum(QUALIFICATION_TYPES),
   institution: z.string().trim().min(2).max(200),
   boardOrUniversity: z.string().trim().min(2).max(200),
-  passingYear: z.coerce.number().int().min(2000).max(2035),
-  percentageOrCgpa: z.coerce.number().min(0).max(100),
-  backlogs: z.coerce.number().int().min(0).max(50).default(0),
+  passingYear: strictNumeric(z.number().int().min(2000).max(2035)),
+  percentageOrCgpa: strictNumeric(z.number().finite().min(0).max(100)),
+  backlogs: strictNumeric(z.number().int().min(0).max(50)),
+};
+
+export const createAcademicSchema = z.object({
+  ...academicBaseFields,
+  backlogs: academicBaseFields.backlogs.default(0),
 });
 
-export const updateAcademicSchema = createAcademicSchema.partial();
+export const updateAcademicSchema = z
+  .object(academicBaseFields)
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "At least one academic field must be provided",
+  });

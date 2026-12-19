@@ -181,9 +181,20 @@ export async function createStudentAcademic(studentId, payload) {
   });
 }
 
+const SUPPORTED_ACADEMIC_FIELDS = [
+  "qualification",
+  "institution",
+  "boardOrUniversity",
+  "passingYear",
+  "percentageOrCgpa",
+  "backlogs",
+];
+
 /**
  * Updates an academic record owned by `studentId`.
- * Resets `verificationStatus` to PENDING when academic details are modified.
+ * Only writes supported fields that were explicitly provided, preserves untouched
+ * fields (including backlogs), and resets `verificationStatus` to PENDING only
+ * when a value actually changed.
  */
 export async function updateStudentAcademic(studentId, academicId, payload) {
   const existing = await prisma.studentAcademic.findUnique({
@@ -198,10 +209,28 @@ export async function updateStudentAcademic(studentId, academicId, payload) {
     throw new ForbiddenError("You cannot modify another student's academic record");
   }
 
+  const updateData = {};
+  let hasMaterialChange = false;
+
+  for (const field of SUPPORTED_ACADEMIC_FIELDS) {
+    if (payload[field] !== undefined) {
+      const prevVal =
+        field === "percentageOrCgpa" ? Number(existing[field]) : existing[field];
+      if (payload[field] !== prevVal) {
+        hasMaterialChange = true;
+      }
+      updateData[field] = payload[field];
+    }
+  }
+
+  if (!hasMaterialChange) {
+    return existing;
+  }
+
   return prisma.studentAcademic.update({
     where: { id: academicId },
     data: {
-      ...payload,
+      ...updateData,
       verificationStatus: "PENDING",
     },
   });
