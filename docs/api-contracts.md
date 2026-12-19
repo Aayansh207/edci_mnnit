@@ -46,11 +46,12 @@ All `/api/auth/me` and `/api/v1/**` endpoints return JSON in this format (note: 
 |---|---|---|
 | `400` | `BAD_REQUEST` | Invalid UUID route param (`parseUuidParam`) or malformed JSON body (`parseBody`) |
 | `401` | `UNAUTHORIZED` | Missing/invalid Clerk session or missing primary email |
-| `403` | `FORBIDDEN` | `DISABLED` account, legacy `Startup` role, insufficient role, ownership mismatch (IDOR), or ineligibility gate |
+| `403` | `FORBIDDEN` / `ELIGIBILITY_NOT_MET` | `DISABLED` account, legacy `Startup` role, insufficient role, ownership mismatch (IDOR), or ineligibility gate (`ELIGIBILITY_NOT_MET` on apply) |
 | `404` | `NOT_FOUND` | Missing resource, incomplete student profile (`requireStudentContext`), or invisible opening (`DRAFT`/`PAUSED`/`CLOSED` to student) |
 | `409` | `CONFLICT` | Unique constraint (`P2002`), invalid state transition, inactive company publish, expired opening, or deleting a resume attached to an application |
 | `422` | `VALIDATION_ERROR` | Zod validation failure (`error.details` contains `{ path, message }[]`) |
 | `500` | `INTERNAL_ERROR` | Unhandled server error |
+| `200` / `503` | *(standalone)* | `GET /api/health` uses `{ status: "healthy" \| "unhealthy", ... }` without the standard `{ success, data }` envelope |
 
 ### 1.3 Pagination Convention
 
@@ -72,10 +73,9 @@ All implemented paginated endpoints return `{ items, total, page, pageSize }` di
 
 ### 1.4 Known Contract Mismatches (`BLOCKED / NEEDS CONFIRMATION`)
 
-1. **Client Validation Error Field Mapping (`NEEDS CONFIRMATION` — Prabhat / Pravesh / Samar):**
-   - `src/lib/api-response.js` emits Zod validation errors at `error.details`.
-   - `src/lib/api-client.js` (`requestJson`) reads `data?.errors ?? data?.error?.fields`, ignoring `error.details`.
-   - **Impact:** Field-level `422` errors are dropped by the shared client until aligned.
+1. **Client Validation Error Field Mapping (`Resolved in src/lib/api-client.js`):**
+   - `src/lib/api-client.js` (`requestJson` / `normalizeFieldErrors`) now converts `error.details` issues (including nested/array paths, duplicate paths, empty paths → `_form`, and plain string reasons → `_form`) into `ApiError.fields` while preserving `error.code`, `error.status`, `error.details`, and legacy `errors` / `error.fields` maps.
+   - Coordinate with **Samar** and **Yash** to verify field-level error rendering in student and staff forms.
 2. **HR Access to Companies (`NEEDS CONFIRMATION` — Prabhat / Pravesh):**
    - `GET /api/v1/admin/companies` and `GET /api/v1/admin/companies/:id` allow `ADMIN_ROLES` (`HR`, `ADMIN`, `SUPER_ADMIN`).
    - `src/features/admin/permissions.js` hides the `companies` section from `HR` in the UI.
@@ -285,7 +285,7 @@ Invalid payloads return 422, invalid or expired signatures return 403, and unava
 | `opening.published` | `openings.service.js` (`transitionOpeningStatus`) — **Pravesh** | `{ openingId, companyId, companyName, title, actorId, targetStudentUserIds }` | **Notification:** `OPENING_PUBLISHED` to matching active students (`take: 500` on `DRAFT → PUBLISHED`).<br>**Audit:** `OPENING_PUBLISHED` (`Opening`). | Audit is transactional; notification failure is logged (`[OPENING_PUBLISH_NOTIFY_WARN]` / `[NOTIFICATION_DISPATCH_WARN]`) and never rolls back publish. |
 | `application.submitted` | `applications.service.js` (`applyToOpening`) — **Pravesh** | `{ applicationId, openingId, openingTitle, companyName, studentUserId, resumeId, eligibilityStatus }` | **Notification:** `APPLICATION_SUBMITTED` to applicant.<br>**Audit:** `APPLICATION_SUBMITTED` (`Application`). | Audit is transactional; notification runs post-commit and never fails application submission. |
 | `application.status_changed` | `applications.service.js` (`applySingleTransition`) — **Pravesh** | `{ applicationId, studentUserId, openingTitle, companyName, actorId, previousStatus, newStatus, remarks? }` | **Notification:** `APPLICATION_VERIFIED`, `APPLICATION_SHORTLISTED`, `APPLICATION_REJECTED`, `DECISION_UPDATED`, or `SYSTEM` to applicant.<br>**Audit:** `APPLICATION_{STATUS}` (`Application`). | Audit is transactional; notification runs post-commit and never fails single or bulk review actions. |
-| `interview.scheduled` | `interviews.service.js` (`scheduleInterview`) — **Pravesh** | `{ interviewId, applicationId, studentUserId, actorId, roundNumber, title, scheduledAt, mode }` | **Notification:** `INTERVIEW_SCHEDULED` to applicant.<br>**Audit:** `INTERVIEW_SCHEDULED` (`Interview`). | Audit is transactional; notification runs post-commit and never fails interview scheduling. |
+| `interview.scheduled` | `interviews.service.js` (`createInterview`) — **Pravesh** | `{ interviewId, applicationId, studentUserId, actorId, roundNumber, title, scheduledAt, mode }` | **Notification:** `INTERVIEW_SCHEDULED` to applicant.<br>**Audit:** `INTERVIEW_SCHEDULED` (`Interview`). | Audit is transactional; notification post-commit and never fails interview scheduling. |
 | `interview.updated` | `interviews.service.js` (`updateInterview`) — **Pravesh** | `{ interviewId, applicationId, studentUserId, actorId, previousStatus, newStatus, title, scheduledAt }` | **Notification:** `INTERVIEW_RESCHEDULED`, `INTERVIEW_CANCELLED`, or `SYSTEM` to applicant.<br>**Audit:** `INTERVIEW_{STATUS}` (`Interview`). | Audit is transactional; notification runs post-commit and never fails interview updates. |
 
 ---

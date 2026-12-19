@@ -4,6 +4,9 @@ import { setClerkUser, makeRequest, readResponse } from "./route-fixtures.mjs";
 
 async function run() {
   const { prisma } = await import("../src/lib/prisma.js");
+  const { recordAuditLog } = await import("../src/modules/audit/index.js");
+  const { sendNotification } = await import("../src/modules/notifications/index.js");
+  const authMeRoute = await import("../src/app/api/auth/me/route.js");
   const notifListRoute = await import("../src/app/api/v1/student/notifications/route.js");
   const notifReadRoute = await import("../src/app/api/v1/student/notifications/[id]/read/route.js");
   const notifReadAllRoute = await import("../src/app/api/v1/student/notifications/read-all/route.js");
@@ -91,6 +94,9 @@ async function run() {
     });
 
     // 1. Admin creates company & publishes opening -> triggers audit + OPENING_PUBLISHED notification
+    const futureDeadline = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    const futureInterviewAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
     setClerkUser(adminClerk);
     const compRes = await readResponse(
       await companiesRoute.POST(makeRequest("/api/v1/admin/companies", "POST", { name: `IntCorp ${runId}` }))
@@ -111,7 +117,7 @@ async function run() {
           maxBacklogs: 0,
           eligibleBatchYears: [2027],
           eligibleBranchIds: [branch.id],
-          deadline: "2030-01-01",
+          deadline: futureDeadline,
         })
       )
     );
@@ -150,7 +156,7 @@ async function run() {
         makeRequest("/api/v1/admin/interviews", "POST", {
           applicationId,
           title: "Technical Round 1",
-          scheduledAt: "2030-01-05T10:00:00.000Z",
+          scheduledAt: futureInterviewAt,
           mode: "ONLINE",
           meetingLink: "https://meet.example.com/int",
         })
@@ -191,9 +197,23 @@ async function run() {
     assert.equal(readOne.status, 200);
     assert.equal(readOne.json.data.notification.isRead, true);
 
+    // Repeating mark-as-read is idempotent
+    const readAgain = await readResponse(
+      await notifReadRoute.PATCH(makeRequest(`/api/v1/student/notifications/${targetNotifId}/read`, "PATCH"), {
+        params: { id: targetNotifId },
+      })
+    );
+    assert.equal(readAgain.status, 200);
+    assert.equal(readAgain.json.data.notification.isRead, true);
+
     const readAll = await readResponse(await notifReadAllRoute.POST());
     assert.equal(readAll.status, 200);
     assert.ok(readAll.json.data.updatedCount >= 3);
+
+    // Repeating read-all yields updatedCount: 0
+    const readAllZero = await readResponse(await notifReadAllRoute.POST());
+    assert.equal(readAllZero.status, 200);
+    assert.equal(readAllZero.json.data.updatedCount, 0);
 
     const afterReadAll = await readResponse(
       await notifListRoute.GET(makeRequest("/api/v1/student/notifications?isRead=false"))
@@ -222,43 +242,238 @@ async function run() {
     assert.equal(auditAdmin.json.data.total, 2); // OPENING_CREATED + OPENING_PUBLISHED
 
     setClerkUser(superAdminClerk);
+    const todayUtc = new Date().toISOString().slice(0, 10);
     const auditSuper = await readResponse(
-      await auditListRoute.GET(makeRequest(`/api/v1/admin/audit-logs?action=INTERVIEW_SCHEDULED&actorId=${adminUser.id}`))
+      await auditListRoute.GET(
+        makeRequest(
+          `/api/v1/admin/audit-logs?action=INTERVIEW_SCHEDULED&actorId=${adminUser.id}&from=${todayUtc}&to=${todayUtc}`
+        )
+      )
     );
     assert.equal(auditSuper.status, 200);
     assert.equal(auditSuper.json.data.total, 1);
 
+    // Reversed date range rejected with 422
+    const badRange = await readResponse(
+      await auditListRoute.GET(
+        makeRequest("/api/v1/admin/audit-logs?from=2026-12-20&to=2026-12-10")
+      )
+    );
+    assert.equal(badRange.status, 422);
+
+    // 5. SH-04: Transaction/audit rollback & post-commit notification isolation
+    const notifsBeforeFail = await prisma.notification.count({ where: { userId: s1User.id } });
+    setClerkUser(studentAClerk);
+    const dupApplyRes = await readResponse(
+      await applyRoute.POST(
+        makeRequest(`/api/v1/student/openings/${openingId}/apply`, "POST", { resumeId: s1Resume.id }),
+        { params: { id: openingId } }
+      )
+    );
+    assert.equal(dupApplyRes.status, 409);
+    const notifsAfterFail = await prisma.notification.count({ where: { userId: s1User.id } });
+    assert.equal(notifsAfterFail, notifsBeforeFail);
+
+    // Audit insert failure rolls back the business transaction
+    const rollbackTitle = `RollbackCo ${runId}`;
+    await assert.rejects(
+      prisma.$transaction(async (tx) => {
+        await tx.company.create({
+          data: {
+            name: rollbackTitle,
+            status: "ACTIVE",
+            createdBy: adminUser.id,
+            updatedBy: adminUser.id,
+          },
+        });
+        await recordAuditLog({
+          tx,
+          actorId: adminUser.id,
+          action: "COMPANY_CREATED",
+          entityType: "Company",
+          entityId: "not-a-valid-uuid",
+        });
+      })
+    );
+    const rolledBackCompany = await prisma.company.findFirst({ where: { name: rollbackTitle } });
+    assert.equal(rolledBackCompany, null);
+
+    // Post-commit notification failure does not throw or roll back prior mutation
+    const failedPostCommitNotif = await sendNotification({
+      userId: "00000000-0000-0000-0000-000000000000",
+      title: "Orphan Target",
+      message: "Should fail safely without throwing",
+      type: "SYSTEM",
+    });
+    assert.equal(failedPostCommitNotif, null);
+
+    // 6. SH-05: Parallel student read-all isolation, empty last page, and audit metadata redaction
+    await Promise.all([
+      prisma.notification.create({
+        data: { userId: s1User.id, title: "S1 Unread", message: "Msg 1", type: "SYSTEM" },
+      }),
+      prisma.notification.create({
+        data: { userId: s2User.id, title: "S2 Unread", message: "Msg 2", type: "SYSTEM" },
+      }),
+    ]);
+
+    setClerkUser(studentAClerk);
+    const emptyLastPage = await readResponse(
+      await notifListRoute.GET(makeRequest("/api/v1/student/notifications?page=99&pageSize=10"))
+    );
+    assert.equal(emptyLastPage.status, 200);
+    assert.deepEqual(emptyLastPage.json.data.items, []);
+    assert.equal(emptyLastPage.json.data.unreadCount, 1);
+
+    await readResponse(await notifReadAllRoute.POST());
+    setClerkUser(studentBClerk);
+    const s2Notifs = await readResponse(await notifListRoute.GET(makeRequest("/api/v1/student/notifications")));
+    assert.equal(s2Notifs.status, 200);
+    assert.equal(s2Notifs.json.data.unreadCount, 1);
+
+    const allAudits = await prisma.auditLog.findMany({ where: { actorId: { in: createdUserIds } } });
+    for (const entry of allAudits) {
+      const serialized = JSON.stringify({
+        oldValues: entry.oldValues,
+        newValues: entry.newValues,
+        metadata: entry.metadata,
+      });
+      assert.equal(/storageKey|downloadUrl|sig=|sk_test_/i.test(serialized), false);
+    }
+
+    // 7. SH-06: First-user Clerk resolution, disabled-account 403, and concurrent duplicate apply
+    const freshClerk = makeClerk("fresh", `shivam.fresh.${runId}@mnnit.ac.in`);
+    setClerkUser(freshClerk);
+    const meRes = await readResponse(await authMeRoute.GET());
+    assert.equal(meRes.status, 200);
+    assert.equal(meRes.json.data.user.role, "STUDENT");
+    assert.equal(meRes.json.data.user.accountStatus, "ACTIVE");
+    createdUserIds.push(meRes.json.data.user.id);
+
+    await prisma.user.update({
+      where: { id: meRes.json.data.user.id },
+      data: { accountStatus: "DISABLED" },
+    });
+    const disabledMe = await readResponse(await authMeRoute.GET());
+    assert.equal(disabledMe.status, 403);
+    const disabledNotif = await readResponse(await notifListRoute.GET(makeRequest("/api/v1/student/notifications")));
+    assert.equal(disabledNotif.status, 403);
+    const disabledReadAll = await readResponse(await notifReadAllRoute.POST());
+    assert.equal(disabledReadAll.status, 403);
+
+    // Disabled ADMIN is also rejected with 403 on admin routes
+    await prisma.user.update({
+      where: { id: adminUser.id },
+      data: { accountStatus: "DISABLED" },
+    });
+    setClerkUser(adminClerk);
+    const disabledAdminAudit = await readResponse(
+      await auditListRoute.GET(makeRequest("/api/v1/admin/audit-logs"))
+    );
+    assert.equal(disabledAdminAudit.status, 403);
+    await prisma.user.update({
+      where: { id: adminUser.id },
+      data: { accountStatus: "ACTIVE" },
+    });
+
+    // Concurrent duplicate apply on a fresh opening -> one 201, one 409, 1 row in DB
+    setClerkUser(adminClerk);
+    const open2Res = await readResponse(
+      await openingsRoute.POST(
+        makeRequest("/api/v1/admin/openings", "POST", {
+          companyId,
+          title: "Concurrent Apply Role",
+          description: "Tests DB unique constraint under concurrent apply.",
+          employmentType: "INTERN",
+          workMode: "REMOTE",
+          eligibleBatchYears: [2027],
+          eligibleBranchIds: [branch.id],
+          deadline: futureDeadline,
+        })
+      )
+    );
+    assert.equal(open2Res.status, 201);
+    const opening2Id = open2Res.json.data.opening.id;
+    await readResponse(
+      await openingPublishRoute.POST(makeRequest(`/api/v1/admin/openings/${opening2Id}/publish`, "POST"), {
+        params: { id: opening2Id },
+      })
+    );
+
+    setClerkUser(studentAClerk);
+    const [c1, c2] = await Promise.all([
+      readResponse(
+        await applyRoute.POST(
+          makeRequest(`/api/v1/student/openings/${opening2Id}/apply`, "POST", { resumeId: s1Resume.id }),
+          { params: { id: opening2Id } }
+        )
+      ),
+      readResponse(
+        await applyRoute.POST(
+          makeRequest(`/api/v1/student/openings/${opening2Id}/apply`, "POST", { resumeId: s1Resume.id }),
+          { params: { id: opening2Id } }
+        )
+      ),
+    ]);
+    const concStatuses = [c1.status, c2.status];
+    assert.ok(concStatuses.includes(201));
+    assert.ok(concStatuses.includes(409));
+    assert.equal(await prisma.application.count({ where: { openingId: opening2Id } }), 1);
+
     console.log("SHIVAM LIVE POSTGRESQL INTEGRATION CHECKS PASSED");
   } finally {
-    if (createdUserIds.length > 0) {
-      await prisma.auditLog.deleteMany({ where: { actorId: { in: createdUserIds } } }).catch(() => {});
-      await prisma.notification.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
-    }
-    if (createdCompanyIds.length > 0) {
-      const openings = await prisma.opening.findMany({
-        where: { companyId: { in: createdCompanyIds } },
-        select: { id: true },
-      });
-      const openingIds = openings.map((o) => o.id);
-      if (openingIds.length > 0) {
-        await prisma.application.deleteMany({ where: { openingId: { in: openingIds } } }).catch(() => {});
-        await prisma.opening.deleteMany({ where: { id: { in: openingIds } } }).catch(() => {});
+    const cleanupErrors = [];
+    const safeClean = async (label, fn) => {
+      try {
+        await fn();
+      } catch (err) {
+        cleanupErrors.push({ label, error: err instanceof Error ? err.message : String(err) });
       }
-      await prisma.company.deleteMany({ where: { id: { in: createdCompanyIds } } }).catch(() => {});
+    };
+    await safeClean("audit/notif", async () => {
+      if (createdUserIds.length > 0) {
+        await prisma.auditLog.deleteMany({ where: { actorId: { in: createdUserIds } } });
+        await prisma.notification.deleteMany({ where: { userId: { in: createdUserIds } } });
+      }
+    });
+    await safeClean("companies/openings/apps", async () => {
+      if (createdCompanyIds.length > 0) {
+        const openings = await prisma.opening.findMany({
+          where: { companyId: { in: createdCompanyIds } },
+          select: { id: true },
+        });
+        const openingIds = openings.map((o) => o.id);
+        if (openingIds.length > 0) {
+          await prisma.application.deleteMany({ where: { openingId: { in: openingIds } } });
+          await prisma.opening.deleteMany({ where: { id: { in: openingIds } } });
+        }
+        await prisma.company.deleteMany({ where: { id: { in: createdCompanyIds } } });
+      }
+    });
+    await safeClean("profiles/files/users", async () => {
+      if (createdUserIds.length > 0) {
+        await prisma.studentProfile.deleteMany({ where: { userId: { in: createdUserIds } } });
+      }
+      if (createdFileIds.length > 0) {
+        await prisma.file.deleteMany({ where: { id: { in: createdFileIds } } });
+      }
+      if (createdUserIds.length > 0) {
+        await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } });
+      }
+    });
+    await safeClean("branch", async () => {
+      if (createdBranchId) {
+        await prisma.branch.deleteMany({ where: { id: createdBranchId } });
+      }
+    });
+    await safeClean("disconnect", async () => {
+      await prisma.$disconnect();
+    });
+    if (cleanupErrors.length > 0) {
+      console.error("Cleanup errors:", cleanupErrors);
+      process.exitCode = 1;
     }
-    if (createdUserIds.length > 0) {
-      await prisma.studentProfile.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
-    }
-    if (createdFileIds.length > 0) {
-      await prisma.file.deleteMany({ where: { id: { in: createdFileIds } } }).catch(() => {});
-    }
-    if (createdUserIds.length > 0) {
-      await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } }).catch(() => {});
-    }
-    if (createdBranchId) {
-      await prisma.branch.deleteMany({ where: { id: createdBranchId } }).catch(() => {});
-    }
-    await prisma.$disconnect();
+    process.exit(process.exitCode ?? 0);
   }
 }
 

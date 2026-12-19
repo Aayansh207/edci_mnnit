@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { registerHooks } from "node:module";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const rootDir = process.cwd();
 let activeClerkUser = null;
@@ -49,7 +49,7 @@ registerHooks({
       (specifier.startsWith("./") || specifier.startsWith("../")) &&
       context.parentURL?.startsWith(pathToFileURL(path.join(rootDir, "src")).href)
     ) {
-      const parentDir = path.dirname(new URL(context.parentURL).pathname);
+      const parentDir = path.dirname(fileURLToPath(context.parentURL));
       const raw = path.join(parentDir, specifier);
       if (!fs.existsSync(raw) || fs.statSync(raw).isDirectory()) {
         for (const candidate of [

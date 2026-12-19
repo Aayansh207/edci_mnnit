@@ -97,7 +97,7 @@ export const EVENT_CONTRACTS = {
     owner: "Pravesh (producer) / Shivam (notifications & audit)",
   },
   [EVENT_NAMES.INTERVIEW_SCHEDULED]: {
-    producer: "src/modules/interviews/interviews.service.js (scheduleInterview)",
+    producer: "src/modules/interviews/interviews.service.js (createInterview)",
     notificationType: "INTERVIEW_SCHEDULED",
     auditAction: "INTERVIEW_SCHEDULED",
     failureBehavior: "Audit is transactional; notification failure is logged and swallowed.",
