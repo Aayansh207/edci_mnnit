@@ -1,18 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/theme-toggle";
 import { PUBLIC_NAV_LINKS } from "@/lib/public-nav";
 
 export default function PublicNavbar() {
+  const pathname = usePathname();
   const { isLoaded, isSignedIn } = useUser();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const isActive = (href) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-black/90">
@@ -41,15 +65,24 @@ export default function PublicNavbar() {
 
           {/* Desktop Navigation Links */}
           <div className="hidden items-center space-x-8 rounded-lg p-3 md:flex">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {PUBLIC_NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`text-sm font-medium transition-colors ${
+                    active
+                      ? "text-zinc-950 dark:text-white"
+                      : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           {/* Theme Toggle, Auth & Mobile Menu Toggle */}
@@ -117,16 +150,25 @@ export default function PublicNavbar() {
           className="border-t border-zinc-200 bg-white px-4 pb-5 pt-3 dark:border-zinc-800 dark:bg-black md:hidden"
         >
           <div className="space-y-1">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={closeMobileMenu}
-                className="block rounded-md px-3 py-2.5 text-base font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {PUBLIC_NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMobileMenu}
+                  aria-current={active ? "page" : undefined}
+                  className={`block rounded-md px-3 py-2.5 text-base font-medium transition-colors ${
+                    active
+                      ? "bg-zinc-100 text-zinc-950 dark:bg-zinc-900 dark:text-white"
+                      : "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
