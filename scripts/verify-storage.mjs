@@ -1,3 +1,4 @@
+import catalog from "../prisma/branches.mnnit.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,15 +24,41 @@ const download = url => files.GET(makeRequest(url));
 const cleanup = () => execFileSync(process.execPath, ["scripts/storage-ops.mjs", "cleanup"], { stdio: "inherit" });
 
 async function verify() {
-  const [branch] = await prisma.branch.findMany();
-  assert.equal(await prisma.branch.count(), 1);
+  const branches = await import("@/app/api/v1/branches/route.js");
   const owner = student("file-test");
   setClerkUser(owner);
+  const available = (await (await branches.GET()).json()).data.branches;
+  // Migration supplies the MNNIT catalogue. The import test adds TEST twice.
+  assert.deepEqual(available.map(row => row.code).sort(), [...catalog.map(row => row.code), "TEST"].sort());
+  const branch = available.find(row => row.code === "CSE");
+  // A new account can load every dashboard widget before its first profile save.
+  const studentOpenings = await import("@/app/api/v1/student/openings/route.js");
+  const applications = await import("@/app/api/v1/student/applications/route.js");
+  const interviews = await import("@/app/api/v1/student/interviews/route.js");
+  assert.equal((await (await profile.GET()).json()).data.profile, null);
+  for (const route of [studentOpenings, applications, interviews]) {
+    const result = await route.GET(makeRequest("/?page=2&pageSize=3"));
+    assert.equal(result.status, 200);
+    assert.deepEqual((await result.json()).data, {
+      items: [], total: 0, page: 2, pageSize: 3, profileRequired: true,
+    });
+    assert.equal((await route.GET(makeRequest("/?pageSize=0"))).status, 422);
+  }
+  assert.deepEqual((await (await academic.GET()).json()).data, { academics: [], profileRequired: true });
+  assert.deepEqual((await (await resumes.GET()).json()).data, { resumes: [], profileRequired: true });
+  const blocked = await post({});
+  assert.equal(blocked.status, 404);
+  assert.equal((await blocked.json()).error.details.profileRequired, true);
+  assert.equal(await prisma.studentProfile.count(), 0);
+
   const response = await profile.PATCH(makeRequest("/profile", "PATCH", {
     enrollmentNumber: "TEST123", fullName: "Fixture Student", phone: "1234567890",
     branchId: branch.id, batchYear: 2027, currentSemester: 6,
   }));
   assert.equal(response.status, 200);
+  assert.deepEqual((await (await resumes.GET()).json()).data, { resumes: [] });
+  assert.deepEqual((await (await academic.GET()).json()).data, { academics: [] });
+  assert.equal((await (await studentOpenings.GET(makeRequest("/"))).json()).data.profileRequired, undefined);
   assert.equal((await academic.POST(makeRequest("/academics", "POST", {
     qualification: "UG", institution: "Example", boardOrUniversity: "Example",
     passingYear: 2027, percentageOrCgpa: 8.5, backlogs: 3,
