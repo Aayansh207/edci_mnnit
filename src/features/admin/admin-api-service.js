@@ -1,4 +1,35 @@
-import { requestJson, requestPage, sendJson } from "@/lib/api-client";
+import { ApiError, requestJson, requestPage, sendJson } from "../../lib/api-client.js";
+import { listParams } from "../../lib/pagination.js";
+
+export async function fetchAdminStudentsPage(query, signal) {
+  const { data } = await requestJson("v1/admin/students?" + listParams(query), { signal });
+  // Student administration nests pagination alongside the students array.
+  const { students, pagination } = data ?? {};
+  if (
+    !Array.isArray(students) ||
+    !Number.isInteger(pagination?.total) ||
+    pagination.total < students.length ||
+    !Number.isInteger(pagination.page) ||
+    pagination.page < 1 ||
+    !Number.isInteger(pagination.pageSize) ||
+    pagination.pageSize < 1
+  )
+    throw new ApiError("Unexpected student list response.", 502);
+  const { page, pageSize, total } = pagination;
+  return { items: students, page, pageSize, total };
+}
+
+export async function fetchAdminStudent(profileId, signal) {
+  const { data } = await requestJson("v1/admin/students/" + encodeURIComponent(profileId), { signal });
+  if (!data?.student?.id) throw new ApiError("Unexpected student profile response.", 502);
+  return data.student;
+}
+
+export async function correctAdminStudent(profileId, changes, signal) {
+  const path = "v1/admin/students/" + encodeURIComponent(profileId);
+  const { data } = await sendJson(path, "PATCH", changes, signal);
+  return data.student;
+}
 
 export async function fetchAdminDashboard(signal) {
   const res = await requestJson("v1/admin/dashboard", { signal });

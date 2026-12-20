@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState, useRef } f
 import { UserButton, useAuth } from "@clerk/nextjs";
 import {
   LayoutDashboard,
+  GraduationCap,
   Menu,
   X,
   ChevronRight,
@@ -34,6 +35,7 @@ const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
 const sections = [
   ["dashboard", "Dashboard", LayoutDashboard],
+  ["students", "Students", GraduationCap],
   ["companies", "Companies", Building2],
   ["openings", "Openings", BriefcaseBusiness],
   ["applications", "Applications", Files],

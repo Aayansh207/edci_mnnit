@@ -4,12 +4,14 @@ import Interviews from "@/features/admin/interviews";
 import Applications from "@/features/admin/applications";
 import Openings from "@/features/admin/openings";
 import Companies from "@/features/admin/companies";
+import Students from "@/features/admin/students";
 
 export default function Preview({ params }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const [section = "dashboard", id, extra] = params.path || [];
   const screens = {
     dashboard: Overview,
+    students: Students,
     companies: Companies,
     openings: Openings,
     applications: Applications,

@@ -2,6 +2,7 @@ import { sampleData, withSampleProfiles } from "./sample-data.js";
 import { availableActions, reviewBatch } from "./sample-review.js";
 import { localDate } from "./dates.js";
 import { ApiError } from "../../lib/api-client.js";
+import { correctSampleStudent } from "./sample-students.js";
 
 const sampleActions = {
   Draft: { Publish: "Published", Archive: "Archived" },
@@ -58,6 +59,7 @@ function changeRecord(records, { section, id, fields }) {
 
 function applyChange(records, command) {
   if (command.type === "reset") return { next: sampleData() };
+  if (command.type === "correctStudent") return correctSampleStudent(records, command);
   if (command.type === "review") {
     const { updated, results } = reviewBatch(
       records.applications,

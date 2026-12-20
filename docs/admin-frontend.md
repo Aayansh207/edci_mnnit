@@ -4,12 +4,12 @@
 
 Run `npm ci` from the repository root. For the frontend preview alone, run
 `npm run preview:admin` and open
-[the preview](http://127.0.0.1:3030/admin-preview). Calling Next directly
-skips the Prisma predev step. This route is development-only and uses a
+[the preview](http://127.0.0.1:3030/admin-preview). The script generates
+the Prisma client. This route is development-only and uses a
 fictional staff account. It works without Clerk keys or a database.
 
-Both the preview and protected screens currently use sample records. Changes
-live in session storage for the current tab and account. Use **Reset sample
+Only the preview uses sample records. Preview changes live in session
+storage for the current tab and account. Use **Reset sample
 data** in the sidebar to restore the fixtures. Use fictional information only.
 Press Escape to close dialogs or the mobile menu.
 
@@ -26,11 +26,18 @@ Open Aarav Mehta for a sample résumé preview and downloadable text copy.
 Arjun Das demonstrates pending eligibility and Sara Khan has no résumé.
 All sample profiles are fictional.
 
+Open **Students** and filter by batch or profile completion. Open a student
+and return to the same results. As ADMIN, change the semester, enter a reason,
+check the before and after values, and save. Refresh to verify the correction.
+Switch to HR to check read-only access. Student corrections use the profile ID
+and only send changed fields and a reason. Résumé details are metadata only.
+
 ## Routes and shared components
 
 | Route | Purpose |
 | --- | --- |
 | `/admin/dashboard` | Overview, application volume, upcoming interviews and recent applications |
+| `/admin/students` | Search student profiles, inspect academics and résumés, and correct profile fields |
 | `/admin/companies` | Search, filter, create, edit and change company status |
 | `/admin/openings` | Create drafts, edit, publish, pause, resume, close and archive |
 | `/admin/applications` | Filter, review, act in bulk and inspect status history |
@@ -64,8 +71,8 @@ The provisional navigation and actions are as follows.
 
 | Role | Sample access |
 | --- | --- |
-| HR | Read openings, review applications and manage interviews |
-| ADMIN | HR actions plus companies, opening edits and publication, final selection and internal feedback |
+| HR | Read student profiles and openings, review applications and manage interviews |
+| ADMIN | HR actions plus student corrections, companies, opening edits and publication, final selection and internal feedback |
 | SUPER_ADMIN | ADMIN actions plus archiving |
 
 Switching roles clears open forms. The protected layout takes its role from
@@ -74,8 +81,8 @@ Clerk. The backend must check every request and omit restricted fields. Confirm 
 Use `requestJson` from `src/lib/api-client.js` for same-origin API requests.
 It prefixes paths with `/api/`, includes session cookies and exposes HTTP
 failures through `ApiError.status` and `ApiError.fields`. For example,
-`requestJson("auth/me")` reads the current user. Recruitment endpoints
-and their payloads are pending.
+`requestJson("auth/me")` reads the current user. The student list adapter in
+`admin-api-service.js` maps `data.students` and `data.pagination` into one page.
 
 The local adapter in `sample-service.js` loads sample records, prepares
 display fields and applies record changes or batch reviews. Keep storage in

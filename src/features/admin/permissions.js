@@ -4,10 +4,11 @@ import { ROLES } from "../../constants/roles.js";
 export function permissionsFor(role) {
   const manager = role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN;
   const staff = manager || role === ROLES.HR;
-  const sections = staff ? ["dashboard", "openings", "applications", "interviews"] : [];
+  const sections = staff ? ["dashboard", "students", "openings", "applications", "interviews"] : [];
   if (manager) sections.push("companies");
   return {
     sections,
+    correctStudents: manager,
     create: manager ? ["companies", "openings", "interviews"] : staff ? ["interviews"] : [],
     manageOpenings: manager,
     archive: role === ROLES.SUPER_ADMIN,
