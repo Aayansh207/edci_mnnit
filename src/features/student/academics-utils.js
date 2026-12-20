@@ -1,6 +1,9 @@
 export const QUALIFICATION_OPTIONS = [
   { value: "UG", label: "Undergraduate (UG)" },
   { value: "PG", label: "Postgraduate (PG)" },
+  { value: "DIPLOMA", label: "Diploma" },
+  { value: "CLASS_12", label: "Class 12" },
+  { value: "CLASS_10", label: "Class 10" },
   { value: "OTHER", label: "Other" },
 ];
 
