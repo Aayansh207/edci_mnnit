@@ -272,7 +272,7 @@ export default function StudentProfileView({ initialEmail = "" }) {
         <p className="mt-1 text-sm text-slate-500">
           {isCreate
             ? "Complete your first-time student profile to unlock recruitment openings."
-            : "Update your personal details used for eligibility and applications."}
+            : ""}
         </p>
       </div>
 
