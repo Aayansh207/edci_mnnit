@@ -1,5 +1,6 @@
 import { getAllowedOpeningActions } from "../../modules/openings/openings.constants.js";
 import { localPage } from "../../lib/pagination.js";
+import { openingColumns } from "./table-columns.js";
 import { istDay } from "./dates.js";
 
 export const employmentTypes = [
@@ -107,5 +108,5 @@ export function sampleOpeningsPage(data, query) {
             text?.toLowerCase().includes(search.toLowerCase()),
           )),
     );
-  return localPage(rows, query);
+  return localPage(rows, query, openingColumns);
 }

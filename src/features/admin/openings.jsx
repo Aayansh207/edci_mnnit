@@ -20,6 +20,8 @@ import {
 } from "./admin-api-service";
 
 import { useAdminRequest } from "./use-admin-request";
+import { openingColumns } from "./table-columns";
+import { useTablePage } from "./use-table-page";
 import { companyPage } from "./company-data";
 import {
   openingDiff,
@@ -461,12 +463,12 @@ function OpeningRecord({ opening, branches, reload }) {
 export default function Openings({ params }) {
   const { base, permissions, preview, data } = useAdmin();
   const [filters, setFilters] = useState({});
-  const [pageNumber, setPageNumber] = useState(1);
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const fetchCompanyOptions = useCompanies();
   const id = params?.id;
   const query = useMemo(
-    () => ({ page: pageNumber, pageSize: 8, filters: { ...filters, search: filters.search?.trim() } }),
-    [filters, pageNumber],
+    () => ({ page: pageNumber, pageSize: 8, sort, filters: { ...filters, search: filters.search?.trim() } }),
+    [filters, pageNumber, sort],
   );
   const load = useCallback((signal) => fetchAdminOpeningsPage(query, signal), [query]);
   const { data: result, loading, error, retry } = useAdminRequest(preview || id ? null : load);
@@ -545,7 +547,9 @@ export default function Openings({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={["Title", "Company", "Type", "Work mode", "Deadline", "Applications", "Status"]}
+              headers={openingColumns}
+              sort={sort}
+              onSortChange={changeSort}
               page={pageData}
               onPageChange={setPageNumber}
               renderRow={(o) => (

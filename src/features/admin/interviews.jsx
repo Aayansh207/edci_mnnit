@@ -23,6 +23,8 @@ import {
 } from "@/modules/interviews/interviews.constants";
 
 import { useAdminRequest } from "./use-admin-request";
+import { interviewColumns } from "./table-columns";
+import { useTablePage } from "./use-table-page";
 import { formatIST, istInput } from "./dates";
 import { createInterviewFeedbackSchema } from "@/modules/interviews/interviews.validation";
 import { buildInterviewPayload, activeInterview } from "./interview-data";
@@ -350,11 +352,11 @@ function InterviewRecord({ interview, reload }) {
 export default function Interviews({ params }) {
   const { base, preview, data } = useAdmin();
   const [filters, setFilters] = useState({});
-  const [pageNumber, setPageNumber] = useState(1);
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const id = params?.id;
   const query = useMemo(
-    () => ({ page: pageNumber, pageSize: 8, filters: { ...filters, search: filters.search?.trim() } }),
-    [pageNumber, filters],
+    () => ({ page: pageNumber, pageSize: 8, sort, filters: { ...filters, search: filters.search?.trim() } }),
+    [pageNumber, filters, sort],
   );
   const load = useCallback((signal) => fetchAdminInterviewsPage(query, signal), [query]);
   const { data: result, error, loading, retry } = useAdminRequest(preview || id ? null : load);
@@ -437,7 +439,9 @@ export default function Interviews({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={["Applicant", "Round", "Schedule (IST)", "Mode", "Status"]}
+              headers={interviewColumns}
+              sort={sort}
+              onSortChange={changeSort}
               page={pageData}
               onPageChange={setPageNumber}
               renderRow={(row) => (

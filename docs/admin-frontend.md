@@ -67,6 +67,23 @@ Preview data is fictional. Check signed-in access, actual delivery of private
 files, concurrent updates, database persistence and student visibility against
 a disposable backend before release.
 
+## Check table sorting without credentials
+
+Open [Students with four rows per page](http://127.0.0.1:3030/admin-preview/students?pageSize=4).
+Choose **Batch** to sort the twelve sample students across three pages. Equal
+years use ascending profile IDs to break ties. On page three, choose **Batch**
+again to reverse the order and return to page one. A third click restores the
+original order. Try the same actions with Tab and Enter or Space. Opening a
+student and returning keeps the sort, page and applied filters in the URL.
+
+In **Applications**, select an applicant, then sort by **Submitted**. The
+selection clears when the order changes. Try **Deadline** in Openings,
+**Openings** in Companies, **Schedule (IST)** in Interviews and **Actor** in
+the audit log. The preview filters and sorts the full list before pagination.
+Company openings and student academic records are complete detail lists and
+can be sorted locally. Scores use different scales so the score column stays
+static. The dashboard keeps its recent applications in chronological order.
+
 ## Routes and shared components
 
 | Route | Purpose |
@@ -136,4 +153,21 @@ in another time zone. The interview API receives ISO instants.
 
 Live staff records, signed résumé URLs and internal feedback stay out of
 preview storage. The audit viewer shows only permitted changes. Staff
-notification management and server-side table sorting still need team decisions.
+notification management still needs a team decision.
+
+### Proposed admin sorting API
+
+The current admin list APIs use fixed ordering. Live paginated lists keep
+that order until the API advertises support. The frontend never downloads
+extra pages to sort them or reorders a partial response.
+
+- Return `sortableFields` on each page in `data` (in `data.pagination` for
+  Students). Include only keys permitted for the current role and resource.
+  The frontend recognizes the field names in
+  [table-columns.js](../src/features/admin/table-columns.js). For example,
+  an opening list could return `"sortableFields": ["title", "deadline"]`.
+- A header sends `sortBy=deadline&sortDirection=asc` or `desc` alongside
+  the existing filters and page parameters. Clearing sort omits both keys.
+- Validate the field and direction on the server. Filter first, sort all
+  matches with missing values last and ID ascending for ties, then paginate.
+  Test equal values over three pages with authorized accounts before release.

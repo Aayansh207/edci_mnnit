@@ -1,4 +1,5 @@
 import { localPage } from "../../lib/pagination.js";
+import { interviewColumns } from "./table-columns.js";
 import { ApiError } from "../../lib/api-client.js";
 import { createInterviewFeedbackSchema } from "../../modules/interviews/interviews.validation.js";
 import { activeInterview } from "./interview-data.js";
@@ -55,18 +56,15 @@ export function presentInterviews(rows, applications) {
 
 export function sampleSchedule(rows, query) {
   const { status, search, applicationId, openingId } = query.filters;
-  return localPage(
-    rows
-      .filter(
-        (row) =>
-          (!status || row.status === status) &&
-          (!applicationId || row.applicationId === applicationId) &&
-          (!openingId || row.application.openingId === openingId) &&
-          matches([row.title, row.application.student.fullName, row.application.opening.title], search),
-      )
-      .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
-    query,
+  const filtered = rows.filter(
+    (row) =>
+      (!status || row.status === status) &&
+      (!applicationId || row.applicationId === applicationId) &&
+      (!openingId || row.application.openingId === openingId) &&
+      matches([row.title, row.application.student.fullName, row.application.opening.title], search),
   );
+  const sort = query.sort ?? { field: "scheduledAt", direction: "asc" };
+  return localPage(filtered, { ...query, sort }, interviewColumns);
 }
 
 export function changeInterview(records, { id, fields, role, type }) {

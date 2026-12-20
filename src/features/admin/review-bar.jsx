@@ -101,7 +101,7 @@ export function ReviewBar({ records, clear, onComplete }) {
     <div className={clear ? "px-5 pb-4" : "space-y-3"}>
       {clear && (
         <p className="mb-3 text-xs text-slate-600">
-          Selection applies to this page only. Changing pages or filters clears it.
+          Selection applies to this page only. Changing pages, filters or sort order clears it.
         </p>
       )}
       {!!records.length && (

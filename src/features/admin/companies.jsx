@@ -16,6 +16,8 @@ import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 
 import { useAdminRequest } from "./use-admin-request";
+import { associatedOpeningColumns, companyColumns } from "./table-columns";
+import { useTablePage } from "./use-table-page";
 import { createCompanySchema, updateCompanySchema } from "@/modules/companies/companies.validation";
 import { companyPage, companyChanges } from "./company-data";
 
@@ -156,7 +158,7 @@ function CompanyDetail({ id }) {
       <section className="panel">
         <h2 className="p-5">Associated openings</h2>
         <DataTable
-          headers={["Title", "Type", "Mode", "Deadline", "Status"]}
+          headers={associatedOpeningColumns}
           rows={company.openings || []}
           empty="No openings created for this company yet."
           renderRow={(o) => (
@@ -188,11 +190,11 @@ export default function Companies({ params }) {
   const { base, data, preview } = useAdmin();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const id = params?.id;
   const query = useMemo(
-    () => ({ page: pageNumber, pageSize: 8, filters: { search: search.trim(), status } }),
-    [pageNumber, search, status],
+    () => ({ page: pageNumber, pageSize: 8, sort, filters: { search: search.trim(), status } }),
+    [pageNumber, search, status, sort],
   );
   const load = useCallback((signal) => fetchAdminCompaniesPage(query, signal), [query]);
   const { data: result, error, loading, retry } = useAdminRequest(preview || id ? null : load);
@@ -250,7 +252,9 @@ export default function Companies({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={["Company", "Industry", "Location", "Contact", "Openings", "Status"]}
+              headers={companyColumns}
+              sort={sort}
+              onSortChange={changeSort}
               page={pageData}
               onPageChange={setPageNumber}
               renderRow={(c) => (

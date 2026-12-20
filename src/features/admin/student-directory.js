@@ -3,6 +3,8 @@ import {
   adminUpdateStudentSchema,
 } from "../../modules/students/students.validation.js";
 import { localPage } from "../../lib/pagination.js";
+import { sortFields } from "../../lib/table-sort.js";
+import { studentColumns } from "./table-columns.js";
 
 export const profileLabels = {
   fullName: "Full name",
@@ -15,10 +17,14 @@ export const profileLabels = {
 
 export function studentQuery(params) {
   const values = Object.fromEntries([...params].filter(([, value]) => value.trim()));
-  const result = adminListStudentsQuerySchema.safeParse({ pageSize: 10, ...values });
+  const { sortBy, sortDirection, ...paramsWithoutSort } = values;
+  const result = adminListStudentsQuerySchema.safeParse({ pageSize: 10, ...paramsWithoutSort });
   if (!result.success) return null;
   const { page, pageSize, ...filters } = result.data;
-  return { page, pageSize, filters };
+  if (!sortBy && !sortDirection) return { page, pageSize, filters };
+  if (!sortFields(studentColumns).includes(sortBy) || !["asc", "desc"].includes(sortDirection))
+    return null;
+  return { page, pageSize, filters, sort: { field: sortBy, direction: sortDirection } };
 }
 
 export function sampleStudentPage(students, query) {
@@ -33,7 +39,7 @@ export function sampleStudentPage(students, query) {
           value.toLowerCase().includes(search.toLowerCase()),
         )),
   );
-  return localPage(rows, query);
+  return localPage(rows, query, studentColumns);
 }
 
 // Compare normalized values so formatting alone cannot generate a correction.

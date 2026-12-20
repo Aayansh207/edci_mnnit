@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { localPage } from "../../lib/pagination.js";
+import { localPage, sortCapabilities } from "../../lib/pagination.js";
+import { auditColumns } from "./table-columns.js";
 import { ACCOUNT_STATUS, APPLICATION_STATUS, ELIGIBILITY_STATUS } from "../../constants/roles.js";
 
 const filterSchema = z
@@ -97,8 +98,9 @@ function safeEntry(entry) {
   };
 }
 
-export function safeAuditPage({ items, page, pageSize, total }) {
-  return { page, pageSize, total, items: items.map(safeEntry) };
+export function safeAuditPage(result) {
+  const { items, page, pageSize, total } = result;
+  return { page, pageSize, total, items: items.map(safeEntry), ...sortCapabilities(result, auditColumns) };
 }
 
 export function sampleAuditPage(logs, query) {
@@ -109,5 +111,5 @@ export function sampleAuditPage(logs, query) {
       (!to || Date.parse(entry.createdAt) <= Date.parse(to)) &&
       Object.entries(match).every(([key, value]) => entry[key]?.toLowerCase() === value.toLowerCase()),
   );
-  return safeAuditPage(localPage(filtered, query));
+  return localPage(filtered.map(safeEntry), query, auditColumns);
 }

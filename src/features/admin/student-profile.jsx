@@ -11,6 +11,7 @@ import { useAdmin } from "./workspace";
 import { formatIST } from "./dates";
 import { useAdminRequest } from "./use-admin-request";
 import { StudentCorrection } from "./student-correction";
+import { academicColumns } from "./table-columns";
 
 export function StudentProfile({ id, back, options, branchError }) {
   const { base, data, preview, permissions } = useAdmin();
@@ -98,7 +99,7 @@ export function StudentProfile({ id, back, options, branchError }) {
         <DataTable
           rows={student.academics}
           empty="No academic records yet."
-          headers={["Qualification", "Institution", "Passing year", "Score", "Backlogs", "Verification"]}
+          headers={academicColumns}
           renderRow={(row) => (
             <>
               <td>{row.qualification.replaceAll("_", " ")}</td>

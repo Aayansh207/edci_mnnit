@@ -1,5 +1,6 @@
 import { ApiError, requestJson, requestPage, sendJson } from "../../lib/api-client.js";
-import { listParams } from "../../lib/pagination.js";
+import { listParams, sortCapabilities } from "../../lib/pagination.js";
+import { studentColumns } from "./table-columns.js";
 import { safeAuditPage } from "./audit-view.js";
 
 export async function fetchAdminAuditPage(query, signal) {
@@ -21,7 +22,7 @@ export async function fetchAdminStudentsPage(query, signal) {
   )
     throw new ApiError("Unexpected student list response.", 502);
   const { page, pageSize, total } = pagination;
-  return { items: students, page, pageSize, total };
+  return { items: students, page, pageSize, total, ...sortCapabilities(pagination, studentColumns) };
 }
 
 export async function fetchAdminStudent(profileId, signal) {

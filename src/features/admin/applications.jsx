@@ -23,6 +23,8 @@ import {
 import { localPage } from "@/lib/pagination";
 import { ReviewBar } from "./review-bar";
 import { useAdminRequest } from "./use-admin-request";
+import { applicationColumns } from "./table-columns";
+import { useTablePage } from "./use-table-page";
 import { formatIST } from "./dates";
 const previewFilters = {
   company: "Company",
@@ -37,7 +39,7 @@ function PreviewApplications({ params }) {
   const { base, data } = useAdmin();
   const [values, setValues] = useState({});
   const [selection, setSelection] = useState([]);
-  const [pageNumber, setPageNumber] = useState(1);
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const rows = data.applications;
   if (params?.id) {
     const app = rows.find((item) => item.id === params.id);
@@ -63,7 +65,7 @@ function PreviewApplications({ params }) {
       (!submittedFrom || row.date >= submittedFrom) &&
       (!submittedTo || row.date <= submittedTo),
   );
-  const page = localPage(visible, { page: pageNumber, pageSize: 8 });
+  const page = localPage(visible, { page: pageNumber, pageSize: 8, sort }, applicationColumns);
   function filter(key, value) {
     setSelection([]);
     setPageNumber(1);
@@ -131,7 +133,7 @@ function PreviewApplications({ params }) {
         </div>
         {invalid && <ErrorNotice>End date must be on or after the start date.</ErrorNotice>}
         <ReviewBar
-          key={JSON.stringify([values, pageNumber])}
+          key={JSON.stringify([values, pageNumber, sort])}
           records={page.items.filter((row) => selection.includes(row.id))}
           clear={() => setSelection([])}
         />
@@ -142,7 +144,12 @@ function PreviewApplications({ params }) {
               setSelection([]);
               setPageNumber(next);
             }}
-            headers={[checkbox, "Applicant", "Opening", "Eligibility", "Status", "Submitted"]}
+            headers={[checkbox, ...applicationColumns]}
+            sort={sort}
+            onSortChange={(next) => {
+              setSelection([]);
+              changeSort(next);
+            }}
             renderRow={(row) => (
               <>
                 <td>
@@ -221,7 +228,7 @@ function LiveApplications({ params }) {
   const { base } = useAdmin();
   const [filters, setFilters] = useState({});
   const [filterLabels, setFilterLabels] = useState({ company: "", opening: "" });
-  const [pageNumber, setPageNumber] = useState(1);
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const [selection, setSelection] = useState([]);
   const id = params?.id;
 
@@ -242,8 +249,8 @@ function LiveApplications({ params }) {
   const invalid =
     filters.submittedFrom && filters.submittedTo && filters.submittedFrom > filters.submittedTo;
   const load = useCallback(
-    (signal) => fetchAdminApplicationsPage({ page: pageNumber, pageSize: 8, filters }, signal),
-    [pageNumber, filters],
+    (signal) => fetchAdminApplicationsPage({ page: pageNumber, pageSize: 8, filters, sort }, signal),
+    [pageNumber, filters, sort],
   );
   const { data: pageData, loading, error, retry } = useAdminRequest(id || invalid ? null : load);
   if (id) return <LiveApplicationDetail key={id} id={id} />;
@@ -383,7 +390,7 @@ function LiveApplications({ params }) {
           />
         </div>
         <ReviewBar
-          key={JSON.stringify([filters, pageNumber])}
+          key={JSON.stringify([filters, pageNumber, sort])}
           records={items.filter((row) => selection.includes(row.id))}
           clear={() => setSelection([])}
           onComplete={retry}
@@ -395,7 +402,12 @@ function LiveApplications({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={[checkbox, "Applicant", "Opening", "Eligibility", "Status", "Submitted"]}
+              headers={[checkbox, ...applicationColumns]}
+              sort={sort}
+              onSortChange={(next) => {
+                setSelection([]);
+                changeSort(next);
+              }}
               page={pageData}
               onPageChange={(next) => {
                 setSelection([]);

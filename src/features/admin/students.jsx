@@ -10,6 +10,7 @@ import { fetchAdminStudentsPage, fetchBranches } from "./admin-api-service";
 import { useAdminRequest } from "./use-admin-request";
 import { sampleStudentPage, studentQuery } from "./student-directory";
 import { StudentProfile } from "./student-profile";
+import { studentColumns } from "./table-columns";
 import { useAdmin } from "./workspace";
 
 export default function Students({ params }) {
@@ -33,7 +34,7 @@ export default function Students({ params }) {
     return (
       <div className="panel space-y-4 p-6">
         <h1>Student directory</h1>
-        <ErrorNotice>Check the batch, branch and pagination in this link.</ErrorNotice>
+        <ErrorNotice>Check the filters, pagination and sorting in this link.</ErrorNotice>
         <Link className="text-link" href={path}>
           Reset student filters
         </Link>
@@ -51,10 +52,10 @@ export default function Students({ params }) {
   function apply(event) {
     event.preventDefault();
     const next = studentQuery(new URLSearchParams(new FormData(event.currentTarget)));
-    if (next) router.replace(path + "?" + listParams(next), { scroll: false });
+    if (next) router.replace(path + "?" + listParams({ ...next, sort: query.sort }), { scroll: false });
   }
-  function changePage(page) {
-    router.replace(path + "?" + listParams({ ...query, page }), { scroll: false });
+  function updateQuery(changes) {
+    router.replace(path + "?" + listParams({ ...query, ...changes }), { scroll: false });
   }
 
   return (
@@ -116,7 +117,7 @@ export default function Students({ params }) {
             label="Rows per page"
             name="pageSize"
             defaultValue={pageSize}
-            options={[...new Set([10, 20, 50, 100, pageSize])]}
+            options={[...new Set([4, 10, 20, 50, 100, pageSize])]}
           />
           <div className="flex flex-wrap gap-2 sm:justify-end xl:col-span-3">
             <Action
@@ -136,8 +137,10 @@ export default function Students({ params }) {
         {page && (
           <DataTable
             page={page}
-            onPageChange={changePage}
-            headers={["Student", "Branch", "Batch", "Semester", "Profile", "Account"]}
+            onPageChange={(page) => updateQuery({ page })}
+            headers={studentColumns}
+            sort={query.sort}
+            onSortChange={(sort) => updateQuery({ page: 1, sort })}
             empty="No students found. Try changing the filters."
             renderRow={(student) => (
               <>
@@ -166,7 +169,7 @@ export default function Students({ params }) {
         )}
         {page && page.page > 1 && !page.items.length && (
           <div className="p-4 text-center">
-            <Action secondary onClick={() => changePage(1)}>
+            <Action secondary onClick={() => updateQuery({ page: 1 })}>
               First page
             </Action>
           </div>

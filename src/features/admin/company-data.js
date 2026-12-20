@@ -1,4 +1,5 @@
 import { localPage } from "../../lib/pagination.js";
+import { companyColumns } from "./table-columns.js";
 
 export function companyChanges(company, values) {
   return Object.fromEntries(
@@ -29,7 +30,7 @@ export function sampleCompanies(companies, openings) {
 }
 
 export function companyPage(companies, query) {
-  const { search, status } = query.filters;
+  const { search = "", status } = query.filters;
   return localPage(
     companies.filter(
       (company) =>
@@ -39,6 +40,7 @@ export function companyPage(companies, query) {
         ),
     ),
     query,
+    companyColumns,
   );
 }
 

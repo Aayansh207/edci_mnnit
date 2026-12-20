@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { localPage } from "@/lib/pagination";
+import { nextSort } from "@/lib/table-sort";
 import { EmptyState } from "./request-states";
 import { Button } from "@/components/ui/button";
 
@@ -115,6 +116,36 @@ export function Badge({ children, tone = "blue" }) {
   );
 }
 
+function TableHeader({ header, sortableFields, sort, onSortChange }) {
+  const field = header?.field;
+  if (!field || !onSortChange || !sortableFields.includes(field))
+    return (
+      <th scope="col" className="px-5 py-3 font-medium">
+        {field ? header.label : header}
+      </th>
+    );
+  const direction = sort?.field === field ? sort.direction : null;
+  const order = direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined;
+  const Icon = !direction ? ArrowUpDown : direction === "asc" ? ArrowUp : ArrowDown;
+  const hint = !order ? "Sort ascending" : order === "ascending" ? "Sort descending" : "Clear sorting";
+  return (
+    <th scope="col" aria-sort={order} className="px-3 font-medium">
+      <button
+        type="button"
+        title={hint}
+        aria-label={header.label + ", " + hint}
+        className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 hover:bg-indigo-50 hover:text-indigo-800 ${
+          order ? "font-semibold text-indigo-700" : "text-slate-600"
+        }`}
+        onClick={() => onSortChange(nextSort(sort, field))}
+      >
+        <span className="whitespace-nowrap">{header.label}</span>
+        <Icon size={14} aria-hidden="true" />
+      </button>
+    </th>
+  );
+}
+
 // A controlled page already contains just the rows returned by the server.
 export function DataTable({
   headers,
@@ -124,12 +155,17 @@ export function DataTable({
   pageSize = 8,
   page,
   onPageChange,
+  sort,
+  onSortChange,
 }) {
-  const [local, setLocal] = useState(1);
-  const result = page ?? localPage(rows, { page: local, pageSize });
+  const [local, setLocal] = useState({ page: 1 });
+  const result = page ?? localPage(rows, { ...local, pageSize }, headers);
+  const activeSort = page ? sort : local.sort;
+  const changeSort = page ? onSortChange : (next) => setLocal({ page: 1, sort: next });
+  const sortableFields = Array.isArray(result.sortableFields) ? result.sortableFields : [];
   const count = Math.ceil(result.total / result.pageSize);
   const current = result.page;
-  const setPage = page ? onPageChange : setLocal;
+  const setPage = page ? onPageChange : (next) => setLocal({ ...local, page: next });
   const area = useRef(null);
   const [overflowing, setOverflowing] = useState(false);
   const hasRows = result.items.length > 0;
@@ -160,9 +196,13 @@ export function DataTable({
           <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>
               {headers.map((header, index) => (
-                <th scope="col" key={index} className="px-5 py-3 font-medium">
-                  {header}
-                </th>
+                <TableHeader
+                  key={index}
+                  header={header}
+                  sortableFields={sortableFields}
+                  sort={activeSort}
+                  onSortChange={changeSort}
+                />
               ))}
             </tr>
           </thead>

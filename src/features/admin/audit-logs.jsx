@@ -7,6 +7,7 @@ import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states"
 import { normalizeFieldErrors } from "@/lib/api-client";
 import { auditFilters, auditQuery, sampleAuditPage } from "./audit-view";
 import { fetchAdminAuditPage } from "./admin-api-service";
+import { auditColumns } from "./table-columns";
 import { useAdminRequest } from "./use-admin-request";
 import { useAdmin } from "./workspace";
 import { formatIST } from "./dates";
@@ -154,7 +155,7 @@ function AuditViewer({ initial }) {
       return;
     }
     setErrors({});
-    setQuery(auditQuery({ pageSize: query?.pageSize, filters: parsed.data }));
+    setQuery({ ...auditQuery({ pageSize: query?.pageSize, filters: parsed.data }), sort: query?.sort });
   }
 
   function clear() {
@@ -223,7 +224,9 @@ function AuditViewer({ initial }) {
         {error && <ErrorNotice retry={retry}>{error.message}</ErrorNotice>}
         {page && (
           <DataTable
-            headers={["Time (IST)", "Actor", "Action", "Entity", "Details"]}
+            headers={[...auditColumns, "Details"]}
+            sort={query.sort}
+            onSortChange={(sort) => setQuery({ ...query, page: 1, sort })}
             page={page}
             onPageChange={(page) => setQuery({ ...query, page })}
             empty="No audit events match these filters."
