@@ -11,6 +11,7 @@ import {
 import ProfileCompletionCard from "@/components/student/profile-completion-card";
 import {
   buildProfilePayload,
+  computeLiveCompletion,
   EMPTY_PROFILE_FORM,
   getChangedProfileKeys,
   profileToForm,
@@ -260,6 +261,8 @@ export default function StudentProfileView({ initialEmail = "" }) {
     (!isCreate && changedKeys.length === 0) ||
     (isCreate && noBranches);
 
+  const liveCompletion = computeLiveCompletion(form, completion);
+
   return (
     <div className="space-y-6">
       <div>
@@ -273,7 +276,7 @@ export default function StudentProfileView({ initialEmail = "" }) {
         </p>
       </div>
 
-      <ProfileCompletionCard completion={completion} />
+      <ProfileCompletionCard completion={liveCompletion} />
 
       {branchesError && (
         <ErrorNotice retry={() => loadBranches()}>{branchesError}</ErrorNotice>

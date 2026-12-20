@@ -148,3 +148,31 @@ export function validateProfileForm(form, isCreate, baseline) {
 
   return errors;
 }
+
+/**
+ * Computes a live client-side preview of profile completion matching the
+ * backend formula (6 mandatory profile fields + at least 1 academic record).
+ * Academic completion always comes from the server response.
+ */
+export function computeLiveCompletion(form, serverCompletion) {
+  const keys = Object.keys(EMPTY_PROFILE_FORM);
+  const fieldErrors = validateProfileForm(form, true, EMPTY_PROFILE_FORM);
+  const missingFields = keys.filter((key) => Boolean(fieldErrors[key]));
+
+  const hasAcademics = Array.isArray(serverCompletion?.missingFields)
+    ? !serverCompletion.missingFields.includes("academics")
+    : false;
+  if (!hasAcademics) {
+    missingFields.push("academics");
+  }
+
+  const totalChecks = keys.length + 1;
+  const passedChecks = totalChecks - missingFields.length;
+  const percentage = Math.round((passedChecks / totalChecks) * 100);
+
+  return {
+    percentage,
+    completed: missingFields.length === 0,
+    missingFields,
+  };
+}
