@@ -65,9 +65,9 @@ Before testing, note clearly what is live today versus what depends on teammates
 | **Admin Portal UI (`/admin/*`)** | **Implemented** | Wired to real backend APIs with server-side pagination, filters, bulk actions, overrides, and feedback. |
 | **Student Recruitment Portal UI (`/student`)** | **Implemented** | Opportunity discovery, eligibility badges, apply modal, application timeline, withdrawal, and interview list. |
 | **Audit Logs & In-App Notifications** | **Implemented (DB persistence)** | `AuditLog` and `Notification` rows are written to PostgreSQL. |
-| **Student Profile / Academics / Resume UI Pages** | **Blocked / Pending (Prabhat UI)** | `src/app/(portal)/profile/.gitkeep` and `applications/.gitkeep` are placeholders; student profile, academic records, and resume metadata must be created via API (`PATCH /api/v1/student/profile`, `POST /api/v1/student/academics`, `POST /api/v1/student/resumes` — see Postman Guide) before applying. |
+| **Student Profile / Academics / Resume UI Pages** | **Blocked / Pending (Prabhat UI)** | Student profile, academic records, and resume metadata must be created via API (`PATCH /api/v1/student/profile`, `POST /api/v1/student/academics`, `POST /api/v1/student/resumes` — see Postman Guide) before applying. |
 | **PDF transfer** | Local handler tests passed | Reserve a version, PUT PDF bytes, POST completion and use the returned signed download URL with the same session. Staging verification remains open. |
-| **Email / Notification Inbox UI** | **Blocked / Pending (Shivam)** | `src/app/api/notifications/` and `src/services/email/templates/` are `.gitkeep` placeholders. Notifications are persisted in the `notifications` PostgreSQL table and can be inspected via SQL. |
+| **Email / Notification Inbox UI** | **Blocked / Pending (Shivam)** | The inbox shows a static empty state. Verify persisted notifications with `GET /api/v1/student/notifications`. |
 
 ---
 

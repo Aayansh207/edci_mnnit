@@ -7,6 +7,8 @@ import {
   listAdminStudents,
 } from "@/modules/students";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request) {
   try {
     await requireApiRole(ADMIN_ROLES);

@@ -23,7 +23,7 @@
 
 | Event (`03_Shivam_Integration_Backend.md` §3.5) | Trigger Location | Notification Emitted? | Audit Log Emitted? | Notes / Blockers |
 |---|---|---|---|---|
-| `opening.published` | `openings.service.js` (`transitionOpeningStatus`) | Yes (`OPENING_PUBLISHED`) | Yes (`OPENING_PUBLISHED`) | **NEEDS CONFIRMATION (Pravesh):** Capped at `take: 500` students; only triggers on `DRAFT → PUBLISHED`, not `PAUSED → PUBLISHED`. |
+| `opening.published` | `openings.service.js` (`transitionOpeningStatus`) | Yes (`OPENING_PUBLISHED`) | Yes (`OPENING_PUBLISHED`) | Keyset pagination in batches of 100. Only triggers on `DRAFT → PUBLISHED`, not `PAUSED → PUBLISHED`. |
 | `application.submitted` | `applications.service.js` (`applyToOpening`) | Yes (`APPLICATION_SUBMITTED`) | Yes (`APPLICATION_SUBMITTED`) | Non-blocking notification after transaction commit. |
 | `application.status_changed` | `applications.service.js` (`applySingleTransition`) | Yes (`APPLICATION_VERIFIED`, `APPLICATION_SHORTLISTED`, `APPLICATION_REJECTED`, `DECISION_UPDATED`, `SYSTEM`) | Yes (`APPLICATION_{STATUS}`) | Covers single verify, status update, and bulk actions. |
 | `application.withdrawn` | `applications.service.js` (`withdrawApplication`) | No | Yes (`APPLICATION_WITHDRAWN`) | **NEEDS CONFIRMATION (Pravesh):** Confirm if student withdrawal should also create a confirmation notification. |
@@ -37,8 +37,8 @@
 
 1. **SH-01 P0 Persisted-State Bugs (`BLOCKED` — Pravesh / Prabhat / Aayansh):**
    - `PV-01`, `PV-02`, `PV-04` (Pravesh); `PB-01`, `PB-02`, `PB-03`, `PB-04` (Prabhat); `AA-01` (Aayansh + Prabhat).
-2. **SH-03 >500-Recipient Cursor Dispatch (`BLOCKED` — Pravesh / Aayansh):**
-   - `dispatchBatchedNotifications` is ready in `src/modules/notifications/notifications.service.js`, and the exact integration patch for `openings.service.js` is prepared in `docs/PRAVESH_SH03_CURSOR_DISPATCH_PATCH.md` (**Pravesh** to apply in `transitionOpeningStatus`). Persisted delivery retry/worker scheduling requires schema/infra agreement with **Prabhat/Pravesh/Aayansh**.
+2. **SH-03 Notification delivery retries**
+   - Initial publication uses keyset pagination in `openings.service.js`. The regression in `scripts/verify-pv-fixes.mjs` covers 501 recipients. Persistent retries still require a worker and a storage decision.
 3. **HR Company Read Access (`NEEDS CONFIRMATION` — Prabhat / Pravesh):**
    - `GET /api/v1/admin/companies*` permits `HR`, while `src/features/admin/permissions.js` hides `companies` from `HR`.
 4. **Legacy `Startup` Role in Signup (`NEEDS CONFIRMATION` — Prabhat):**

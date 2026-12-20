@@ -17,3 +17,5 @@ node_modules
 ops
 *.md
 personal-record
+
+src/generated/prisma
