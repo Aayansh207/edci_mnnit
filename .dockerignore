@@ -16,3 +16,6 @@ node_modules
 .github
 ops
 *.md
+personal-record
+
+src/generated/prisma

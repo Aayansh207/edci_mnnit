@@ -1,7 +1,11 @@
+import { changeInterview, presentInterviews } from "./sample-interviews.js";
+import { permissionsFor } from "./permissions.js";
+import { sampleCompanies } from "./company-data.js";
 import { sampleData, withSampleProfiles } from "./sample-data.js";
 import { availableActions, reviewBatch } from "./sample-review.js";
-import { localDate } from "./dates.js";
+import { istDay, localDate } from "./dates.js";
 import { ApiError } from "../../lib/api-client.js";
+import { correctSampleStudent } from "./sample-students.js";
 
 const sampleActions = {
   Draft: { Publish: "Published", Archive: "Archived" },
@@ -31,7 +35,14 @@ function present(records) {
       allowedActions: availableActions(app),
     };
   });
-  return { ...records, openings, applications, openingStatuses: Object.keys(sampleActions) };
+  return {
+    ...records,
+    companies: sampleCompanies(records.companies, openings),
+    openings,
+    applications,
+    interviews: presentInterviews(records.interviews, applications),
+    openingStatuses: Object.keys(sampleActions),
+  };
 }
 
 function changeRecord(records, { section, id, fields }) {
@@ -49,7 +60,7 @@ function changeRecord(records, { section, id, fields }) {
   }
   if (section === "openings" && record.status === "Published") {
     const company = records.companies.find((item) => item.id === record.companyId);
-    if (!company?.active || record.deadline < localDate(new Date()))
+    if (!company?.active || record.deadline < istDay())
       throw new ApiError("Check that the company is active and the deadline has not passed.", 422);
   }
   const updated = id ? rows.map((row) => (row.id === id ? record : row)) : [record, ...rows];
@@ -58,12 +69,36 @@ function changeRecord(records, { section, id, fields }) {
 
 function applyChange(records, command) {
   if (command.type === "reset") return { next: sampleData() };
+  if (["schedule", "interviewFeedback"].includes(command.type)) return changeInterview(records, command);
+  if (command.type === "correctStudent") return correctSampleStudent(records, command);
+  if (command.type === "override") {
+    const eligibility = { ELIGIBLE: "Eligible", INELIGIBLE: "Ineligible", NEEDS_REVIEW: "Pending" }[
+      command.eligibilityStatus
+    ];
+    if (!permissionsFor(command.role).finalSelection) throw new ApiError("Access restricted.", 403);
+    const reason = command.reason.trim();
+    if (!eligibility || reason.length < 3 || reason.length > 2000)
+      throw new ApiError("Check the override reason and status.", 422);
+    const time = new Date().toISOString();
+    const applications = records.applications.map((app) =>
+      app.id === command.id
+        ? {
+            ...app,
+            eligibility,
+            reason: "Eligibility changed by staff.",
+            overrides: [...(app.overrides ?? []), { time, reason, eligibility }],
+          }
+        : app,
+    );
+    return { next: { ...records, applications } };
+  }
   if (command.type === "review") {
     const { updated, results } = reviewBatch(
       records.applications,
       command.ids,
       command.action,
       localDate(new Date()),
+      command.remarks,
     );
     const count = results.filter((row) => !row.failure).length;
     return {

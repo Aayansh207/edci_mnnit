@@ -20,10 +20,8 @@ function createPrismaClient() {
 
   return new PrismaClient({
     adapter,
-    log:
-      process.env.NODE_ENV === 'development'
-        ? ['error', 'warn']
-        : ['error'],
+    // Prisma errors can contain query values. The API layer logs error classes only.
+    log: [],
   });
 }
 

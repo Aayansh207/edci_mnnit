@@ -1,6 +1,6 @@
 # Run the EDCI portal locally
 
-Install Git, Node 22.12+ (22 LTS), npm and Docker with Compose v2. Use a Unix shell or WSL.
+Install Git, Node 22.24 or Node 24, npm and Docker with Compose v2. Use a Unix shell or WSL.
 
 ```sh
 git clone -b dev https://github.com/Aayansh207/edci_mnnit.git
@@ -20,7 +20,31 @@ npm run migrate
 npm run dev
 ```
 
-Visit http://localhost:3000. In another terminal run `npm run smoke`. Prisma generation runs before dev and build. There is no seed script in this schema. Apply committed migrations again after pulling new ones. Never run migration reset on shared data.
+Visit http://localhost:3000. In another terminal run `npm run smoke`. Prisma generation runs before dev and build. Use the branch import below before creating a student. Apply committed migrations again after pulling new ones. Never run migration reset on shared data.
+
+## Institute branches and file storage
+
+Prepare a JSON array of approved records with unique codes. This example is for disposable tests only.
+
+```json
+[{"code":"TEST","name":"Test Branch"}]
+```
+
+Run `npm run branches:import -- /path/to/approved.json` to preview, then repeat with `--apply` to save. Existing active records with matching names are preserved. Conflicting names and disabled codes stop the transaction. No official branch list ships here. Never import the test row into a shared database.
+
+Cloudinary is the default for native development and Compose. Copy the cloud name, API key and API secret from your Cloudinary product environment into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in the ignored `.env`. Set `STORAGE_SIGNED_URL_SECRET` once using `openssl rand -hex 32`. Restart the app or recreate the web container after configuration changes. Missing Cloudinary settings return 503 for file operations. The app never falls back to writing a private file locally on provider failure.
+
+For offline tests only, explicitly choose `STORAGE_DRIVER=filesystem`. Native tests use `~/.local/share/edci/files` or an absolute `STORAGE_DIRECTORY` outside the checkout. Compose uses a named volume at `/var/lib/edci/files`. The isolated integration harness uses temporary files. Switching drivers does not migrate existing objects. Always pair each database with the correct storage location.
+
+- Run `npm run storage:check` for an independent write, read, duplicate-write refusal and deletion check. Run `npm run storage:cleanup` periodically for expired reservations and failed deletions.
+- For Compose use `docker compose run --rm --build --no-deps operations check`. Repeat with `cleanup` or `metrics` as needed. Keep the database running for those commands.
+- Follow [the API contract](../docs/api-contracts.md) for reserve, raw PUT, complete and download. The app proxies bytes over the same origin. No direct browser access to Cloudinary is needed. A completed résumé is immutable. The SQL migration does not reconstruct missing bytes for legacy metadata.
+
+## Repeatable tests
+
+With the local database running, use `npm run generate` then `npm run test:integration`. The harness connects only to loopback using POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_PORT. It creates and removes a separate randomly named database per suite and uses temporary storage. The local role needs database creation rights. Do not run the individual verify scripts against shared databases. Authentication is simulated in these tests.
+
+The native server binds to IPv4 loopback. Both `APP_URL=http://127.0.0.1:3000 npm run smoke` and `APP_URL=http://localhost:3000 npm run smoke` should pass. The development middleware collapses exact self-rewrites while retaining auth headers. Check only one server owns the port if either address fails. Use a consistent browser origin for Clerk cookies.
 
 ## Production-like local test
 

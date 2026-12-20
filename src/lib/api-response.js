@@ -21,6 +21,19 @@ export function created(data) {
  * Converts known application, Zod, and Prisma errors into consistent JSON responses.
  */
 export function handleApiError(error) {
+  const response = errorResponse(error);
+  if (response.status >= 500) {
+    const requestId = crypto.randomUUID();
+    response.headers.set("X-Request-ID", requestId);
+    console.error("[API_ERROR]", JSON.stringify({
+      requestId, status: response.status, release: process.env.RELEASE_SHA || "local",
+      code: error instanceof AppError ? error.code : "INTERNAL_ERROR",
+    }));
+  }
+  return response;
+}
+
+function errorResponse(error) {
   if (error instanceof AppError) {
     return NextResponse.json(
       {
@@ -80,8 +93,6 @@ export function handleApiError(error) {
       );
     }
   }
-
-  console.error("[API_ERROR]", error);
 
   return NextResponse.json(
     {
