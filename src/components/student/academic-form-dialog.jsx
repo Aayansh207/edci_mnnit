@@ -205,34 +205,7 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="acad-board"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Board / University <span className="text-rose-600">*</span>
-          </label>
-          <input
-            ref={(el) => {
-              inputRefs.current.boardOrUniversity = el;
-            }}
-            id="acad-board"
-            type="text"
-            placeholder="e.g. CBSE or MNNIT Allahabad"
-            value={form.boardOrUniversity}
-            onChange={(e) => handleChange("boardOrUniversity", e.target.value)}
-            aria-invalid={Boolean(fieldErrors.boardOrUniversity)}
-            className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-              fieldErrors.boardOrUniversity
-                ? "border-rose-400"
-                : "border-slate-200"
-            }`}
-          />
-          <FieldError
-            id="acad-board-error"
-            message={fieldErrors.boardOrUniversity}
-          />
-        </div>
+        
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
