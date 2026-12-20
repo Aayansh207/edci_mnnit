@@ -38,7 +38,6 @@ export default function AcademicRecordCard({ record, onEdit }) {
           <p className="mt-1 text-sm font-medium text-slate-700">
             {record.institution}
           </p>
-          <p className="text-xs text-slate-500">{record.boardOrUniversity}</p>
         </div>
 
         <button

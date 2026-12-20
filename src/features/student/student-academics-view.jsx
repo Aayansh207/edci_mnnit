@@ -170,7 +170,7 @@ export default function StudentAcademicsView() {
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Add your qualifications, scores, and backlog counts. Verification
-            status is managed by EDC.
+            status is managed by eDCI.
           </p>
         </div>
 

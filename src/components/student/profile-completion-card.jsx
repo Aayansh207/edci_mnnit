@@ -35,12 +35,12 @@ export default function ProfileCompletionCard({ completion }) {
           {completed ? (
             <>
               <CheckCircle2 size={14} aria-hidden="true" />
-              Complete
+              {percentage}% Completed
             </>
           ) : (
             <>
               <AlertCircle size={14} aria-hidden="true" />
-              {percentage}% complete
+              {percentage}% completed
             </>
           )}
         </Badge>
