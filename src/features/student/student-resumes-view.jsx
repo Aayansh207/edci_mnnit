@@ -152,7 +152,7 @@ export default function StudentResumesView() {
             Résumés
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Upload private PDF résumés and choose your default version.
+            Upload private PDF resume and choose your default version.
           </p>
         </div>
 
@@ -189,10 +189,10 @@ export default function StudentResumesView() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Résumés
+            Resume
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Upload private PDF résumés and choose your default version.
+            Upload private PDF resume and choose your default version.
           </p>
         </div>
         <ErrorNotice retry={() => loadResumes()}>{loadError}</ErrorNotice>
@@ -273,7 +273,7 @@ export default function StudentResumesView() {
       {deleteTarget && (
         <Dialog
           title="Delete résumé?"
-          close={busyId ? () => {} : () => setDeleteTarget(null)}
+          close={busyId ? () => { } : () => setDeleteTarget(null)}
         >
           <div className="space-y-4">
             <p className="text-sm text-slate-600">
