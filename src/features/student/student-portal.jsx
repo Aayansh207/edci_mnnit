@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Files,
   ExternalLink,
+  RefreshCw,
 } from "lucide-react";
 import { requestJson, requestPage } from "@/lib/api-client";
 import { Action, Badge, DataTable, Dialog, Field } from "@/components/shared/recruitment-ui";
@@ -25,7 +26,12 @@ import {
   EligibilityBadge,
 } from "@/components/student/eligibility-badge";
 import { WithdrawApplicationDialog } from "@/components/student/withdraw-application-dialog";
-import { formatIstDate } from "@/features/student/recruitment-utils";
+import {
+  canJoinInterview,
+  formatIstDate,
+  formatIstTimeRange,
+  getInterviewStatusTone,
+} from "@/features/student/recruitment-utils";
 
 function OpportunitiesTab({ notify }) {
   const [search, setSearch] = useState("");
@@ -427,11 +433,16 @@ function InterviewsTab() {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(
-    async (signal) => {
-      setLoading(true);
+    async (signal, { isRefresh = false } = {}) => {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       setError("");
       try {
         const result = await requestPage(
@@ -442,9 +453,11 @@ function InterviewsTab() {
         setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
+        setPageData(null);
         setError(err?.message || "Could not load interviews.");
       } finally {
         setLoading(false);
+        setRefreshing(false);
       }
     },
     [pageNumber]
@@ -461,54 +474,106 @@ function InterviewsTab() {
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <p className="text-xs font-medium text-slate-500">
+          All interview times are displayed in IST (Asia/Kolkata).
+        </p>
+        <Action
+          secondary
+          disabled={refreshing}
+          onClick={() => load(undefined, { isRefresh: true })}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+            {refreshing ? "Refreshing..." : "Refresh"}
+          </span>
+        </Action>
+      </div>
+
       {pageData && (
         <DataTable
-          headers={["Opening", "Round", "Time", "Mode", "Venue / Link", "Status"]}
+          headers={["Opening", "Round & Instructions", "Time (IST)", "Mode", "Venue / Link", "Status"]}
           page={pageData}
           onPageChange={setPageNumber}
           empty="No interviews scheduled yet."
-          renderRow={(row) => (
-            <>
-              <td>
-                <strong className="text-slate-900">{row.application?.opening?.title || "—"}</strong>
-                <p className="text-xs text-slate-500">
-                  {row.application?.opening?.company?.name || ""}
-                </p>
-              </td>
-              <td>
-                Round {row.roundNumber} · {row.title}
-              </td>
-              <td>{new Date(row.scheduledAt).toLocaleString("en-IN")}</td>
-              <td>{row.mode}</td>
-              <td>
-                {row.mode === "ONLINE" && row.meetingLink ? (
-                  <a
-                    href={row.meetingLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-indigo-700 hover:underline"
-                  >
-                    Join meeting
-                  </a>
-                ) : (
-                  row.venue || "—"
-                )}
-              </td>
-              <td>
-                <Badge
-                  tone={
-                    row.status === "COMPLETED"
-                      ? "green"
-                      : row.status === "CANCELLED"
-                        ? "gray"
-                        : "blue"
-                  }
-                >
-                  {row.status}
-                </Badge>
-              </td>
-            </>
-          )}
+          renderRow={(row) => {
+            const opening = row.application?.opening;
+            const openingId = opening?.id;
+            const applicationId = row.applicationId || row.application?.id;
+            const joinable = canJoinInterview(row);
+            const isCancelled = row.status === "CANCELLED";
+
+            return (
+              <>
+                <td>
+                  {openingId ? (
+                    <Link
+                      href={`/student/openings/${openingId}`}
+                      className="font-semibold text-slate-900 hover:text-indigo-700 hover:underline"
+                    >
+                      {opening?.title || "—"}
+                    </Link>
+                  ) : (
+                    <strong className="text-slate-900">{opening?.title || "—"}</strong>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    {opening?.company?.name || ""}
+                  </p>
+                  {applicationId && (
+                    <Link
+                      href={`/student/applications/${applicationId}`}
+                      className="mt-1 inline-flex items-center gap-0.5 text-xs font-medium text-indigo-600 hover:underline"
+                    >
+                      View application
+                      <ArrowUpRight size={12} />
+                    </Link>
+                  )}
+                </td>
+                <td className="max-w-xs">
+                  <p className="font-medium text-slate-900">
+                    Round {row.roundNumber} · {row.title}
+                  </p>
+                  {row.instructions && (
+                    <p className="mt-1 whitespace-pre-line text-xs text-slate-500">
+                      {row.instructions}
+                    </p>
+                  )}
+                </td>
+                <td className="whitespace-nowrap text-xs text-slate-700">
+                  {formatIstTimeRange(row.scheduledAt, row.endAt)}
+                </td>
+                <td>{row.mode}</td>
+                <td>
+                  {isCancelled ? (
+                    <span className="text-xs text-slate-400">Cancelled</span>
+                  ) : row.mode === "ONLINE" ? (
+                    joinable ? (
+                      <a
+                        href={row.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:underline"
+                      >
+                        Join meeting
+                        <ExternalLink size={13} />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-slate-500">
+                        {row.status === "COMPLETED" ? "Completed" : "Link pending"}
+                      </span>
+                    )
+                  ) : (
+                    <span className="text-xs text-slate-700">{row.venue || "—"}</span>
+                  )}
+                </td>
+                <td>
+                  <Badge tone={getInterviewStatusTone(row.status)}>
+                    {row.status}
+                  </Badge>
+                </td>
+              </>
+            );
+          }}
         />
       )}
     </section>
