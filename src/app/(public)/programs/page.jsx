@@ -42,7 +42,7 @@ const PROGRAMS = [
       "Co-working access and prototyping support at IIHMF",
       "Connections to industry partners and student talent",
     ],
-    ctaLabel: "Enquire About Incubation",
+    ctaLabel: "Apply as Startup",
     ctaHref: "/contact",
     accent: "amber",
   },
