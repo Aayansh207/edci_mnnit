@@ -5,6 +5,28 @@ covers Yash's admin dashboard and the student-facing checks needed to confirm
 its changes. A03 staff notification management remains pending the V1 scope
 decision. See [Frontend readiness and remaining work](../FRONTEND_PENDING_TASKS.md#5-shared-implementation-and-quality-tasks).
 
+## Run the automated preview checks
+
+Run these commands from the repository root. Install Chromium once after
+installing project dependencies or updating Playwright. See the
+[Playwright browser installation guide](https://playwright.dev/docs/browsers#install-browsers).
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:preview:admin
+```
+
+The runner starts and stops the local preview on port 3030. Close any
+manually started preview on that port before running the suite. These tests
+use fictional records from the preview and run without Clerk keys, a database
+connection or staging credentials. Browser requests to APIs or external
+hosts fail the tests.
+
+The suite covers the correction and audit flows from Q05-03 and Q05-04
+and HR read-only access from Q05-01 and Q05-03. Record preview results
+separately from the full signed-in staging cases below.
+
 ## Staging setup
 
 - Use the staging deployment of the branch and record its Git commit. Run

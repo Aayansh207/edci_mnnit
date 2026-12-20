@@ -16,6 +16,7 @@
     "pretypecheck": "npm run generate",
     "typecheck": "tsc -p ops/tsconfig.json",
     "test": "node --test",
+    "test:preview:admin": "playwright test --config playwright.preview.config.mjs",
     "pretest:integration": "npm run generate",
     "test:integration": "node scripts/integration.mjs",
     "storage:check": "node scripts/storage-ops.mjs check",
@@ -54,6 +55,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "autoprefixer": "^10.6.2",
     "eslint": "^8.57.0",
     "eslint-config-next": "14.2.3",
