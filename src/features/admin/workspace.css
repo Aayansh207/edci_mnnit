@@ -29,3 +29,27 @@
 .staff input[type="checkbox"] {
   @apply size-4 accent-indigo-600;
 }
+
+.staff button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.staff :is(input, select, textarea) {
+  color-scheme: light;
+}
+.staff :is(input, select, textarea)[aria-invalid="true"] {
+  @apply border-rose-600;
+}
+.staff :is(h1, h2, p, dd, [role="alert"]) {
+  overflow-wrap: anywhere;
+}
+.staff :is(table, [role="region"]) :focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff *, .staff *::before, .staff *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

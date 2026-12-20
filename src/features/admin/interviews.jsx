@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdmin } from "./workspace";
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
-import { Details, ConfirmAction, RecordForm, Missing, useSaveRecord } from "./records";
+import { Details, ConfirmAction, RecordForm, Missing } from "./records";
 import { PaginatedSearchSelect } from "./paginated-select";
 import {
   createAdminInterview,
   fetchAdminApplicationsPage,
+  fetchAdminOpeningsPage,
   fetchAdminInterview,
   fetchAdminInterviewsPage,
   submitAdminInterviewFeedback,
@@ -21,256 +22,98 @@ import {
   isHttpsMeetingLink,
 } from "@/modules/interviews/interviews.constants";
 
-function PreviewInterview({ interview }) {
-  const { data, base, permissions } = useAdmin();
-  const [editing, setEditing] = useState(!interview);
-  const [mode, setMode] = useState(interview?.mode || "In person");
-  const [feedback, setFeedback] = useState(false);
-  const save = useSaveRecord("interviews", interview);
-  const canReadFeedback = permissions.feedback;
-  const candidates = data.applications.filter(
-    (app) => app.status === "Interview" || app.id === interview?.applicationId
-  );
-  const candidate = candidates.find((app) => app.id === interview?.applicationId);
-  if (editing)
-    return (
-      <RecordForm
-        title={interview ? "Edit or reschedule interview" : "Schedule interview"}
-        cancel={
-          interview
-            ? () => {
-                setEditing(false);
-                setMode(interview.mode);
-              }
-            : null
-        }
-        onSave={async (fields) => {
-          if (!Number.isFinite(Date.parse(fields.time)) || Date.parse(fields.time) <= Date.now())
-            return "Choose a future date and time.";
-          if (
-            mode === "Online" &&
-            (!URL.canParse(fields.venue) || new URL(fields.venue).protocol !== "https:")
-          )
-            return "Enter an HTTPS meeting link.";
-          if ((await save({ ...fields, status: "Scheduled" }, "Interview scheduled.")) && interview)
-            setEditing(false);
-        }}
-      >
-        {interview ? (
-          <p>{candidate.name}</p>
-        ) : (
-          <Field
-            label="Applicant"
-            name="applicationId"
-            required
-            options={[
-              { value: "", label: "Select an applicant" },
-              ...candidates.map((app) => ({
-                value: app.id,
-                label: app.name + " · " + app.opening,
-              })),
-            ]}
-          />
-        )}
-        {!candidates.length && <p>Move an application to the interview stage first.</p>}
-        <Field label="Round" name="round" defaultValue={interview?.round} required />
-        <Field
-          label="Local date and time"
-          type="datetime-local"
-          name="time"
-          defaultValue={interview?.time}
-          required
-        />
-        <Field
-          label="Mode"
-          options={["In person", "Online"]}
-          name="mode"
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-        />
-        <Field
-          key={mode}
-          label={mode === "Online" ? "Meeting link" : "Venue"}
-          type={mode === "Online" ? "url" : "text"}
-          name="venue"
-          defaultValue={interview?.mode === mode ? interview.venue : ""}
-          required
-        />
-        <Field
-          label="Instructions"
-          multiline
-          name="instructions"
-          defaultValue={interview?.instructions}
-        />
-      </RecordForm>
-    );
-  if (feedback && canReadFeedback)
-    return (
-      <RecordForm
-        title="Internal feedback"
-        cancel={() => setFeedback(false)}
-        onSave={async (fields) => {
-          if (await save(fields, "Feedback saved.")) setFeedback(false);
-        }}
-      >
-        <Field label="Feedback" name="feedback" multiline required defaultValue={interview.feedback} />
-      </RecordForm>
-    );
-  return (
-    <Details
-      title={candidate.name}
-      back={base + "/interviews"}
-      fields={{
-        Round: interview.round,
-        Status: interview.status,
-        Time: new Date(interview.time).toLocaleString("en-IN"),
-        Mode: interview.mode,
-        [interview.mode === "Online" ? "Meeting link" : "Venue"]:
-          interview.mode === "Online" && /^https:\/\//i.test(interview.venue) ? (
-            <a href={interview.venue} target="_blank" rel="noreferrer" className="text-link">
-              {interview.venue}
-            </a>
-          ) : (
-            interview.venue
-          ),
-        Instructions: interview.instructions || "None",
-        ...(canReadFeedback && interview.status === "Completed"
-          ? { "Internal feedback": interview.feedback || "No feedback recorded" }
-          : {}),
-      }}
-    >
-      {interview.status === "Scheduled" && (
-        <>
-          <Action onClick={() => setEditing(true)}>Edit or reschedule</Action>
-          <ConfirmAction
-            label="Cancel interview"
-            subject={"for " + candidate.name}
-            confirm={() => save({ status: "Cancelled" }, "Interview cancelled.")}
-          />
-          <ConfirmAction
-            label="Complete interview"
-            subject={"for " + candidate.name}
-            confirm={() => save({ status: "Completed" }, "Interview completed.")}
-          />
-        </>
-      )}
-      {canReadFeedback && interview.status === "Completed" && (
-        <Action onClick={() => setFeedback(true)}>Record feedback</Action>
-      )}
-    </Details>
+import { useAdminRequest } from "./use-admin-request";
+import { interviewColumns } from "./table-columns";
+import { useTablePage } from "./use-table-page";
+import { formatIST, istInput } from "./dates";
+import { createInterviewFeedbackSchema } from "@/modules/interviews/interviews.validation";
+import { buildInterviewPayload, activeInterview } from "./interview-data";
+import { sampleOpeningsPage } from "./opening-data";
+import { sampleCandidates, sampleSchedule } from "./sample-interviews";
+
+function useApplications(schedulable) {
+  const { preview, data } = useAdmin();
+  return useCallback(
+    ({ page, pageSize, search }, signal) => {
+      const query = { page, pageSize, filters: { search, ...(schedulable && { schedulable: "true" }) } };
+      return preview
+        ? sampleCandidates(data.applications, query)
+        : fetchAdminApplicationsPage(query, signal);
+    },
+    [preview, data, schedulable],
   );
 }
 
-function PreviewInterviews({ params }) {
-  const { data, base } = useAdmin();
-  const id = params?.id;
-  if (id) {
-    const interview = data.interviews.find((item) => item.id === id);
-    if (!interview && id !== "new") return <Missing section="interviews" />;
-    return <PreviewInterview key={id} interview={interview} />;
-  }
-  const rows = [...data.interviews].sort((a, b) => a.time.localeCompare(b.time));
-  return (
-    <>
-      <div className="heading">
-        <h1>Interviews</h1>
-        <Link className="create" href={base + "/interviews/new"}>
-          Schedule interview
-        </Link>
-      </div>
-      <section className="panel">
-        <DataTable
-          headers={["Applicant", "Round", "Local time", "Mode", "Status"]}
-          rows={rows}
-          renderRow={(row) => (
-            <>
-              <td>
-                <Link className="text-link" href={base + "/interviews/" + row.id}>
-                  {data.applications.find((app) => app.id === row.applicationId)?.name}
-                </Link>
-              </td>
-              <td>{row.round}</td>
-              <td>{new Date(row.time).toLocaleString("en-IN")}</td>
-              <td>{row.mode}</td>
-              <td>
-                <Badge
-                  tone={
-                    row.status === "Completed" ? "green" : row.status === "Cancelled" ? "gray" : "blue"
-                  }
-                >
-                  {row.status}
-                </Badge>
-              </td>
-            </>
-          )}
-        />
-      </section>
-    </>
-  );
+function InterviewDetail({ id }) {
+  const { preview, data } = useAdmin();
+  const load = useCallback((signal) => fetchAdminInterview(id, signal), [id]);
+  const { data: result, loading, error, retry } = useAdminRequest(id === "new" || preview ? null : load);
+  if (loading) return <LoadingRecords />;
+  if (error) return <ErrorNotice retry={retry}>{error.message}</ErrorNotice>;
+  const interview = preview ? data.interviews.find((row) => row.id === id) : result;
+  if (id !== "new" && !interview) return <Missing section="interviews" />;
+  return <InterviewRecord interview={interview} reload={retry} />;
 }
 
-function toLocalInputValue(iso) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
-
-function LiveInterviewDetail({ id }) {
-  const { base, permissions, setSaving, notify, fail } = useAdmin();
+function InterviewRecord({ interview, reload }) {
+  const { base, role, preview, save, permissions, setSaving, notify, fail } = useAdmin();
   const router = useRouter();
-  const isNew = id === "new";
-  const [interview, setInterview] = useState(null);
+  const isNew = !interview;
   const [selectedApplicationId, setSelectedApplicationId] = useState("");
   const [selectedApplicationLabel, setSelectedApplicationLabel] = useState("");
   const [editing, setEditing] = useState(isNew);
-  const [mode, setMode] = useState("OFFLINE");
+  const [mode, setMode] = useState(interview?.mode ?? "OFFLINE");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [loading, setLoading] = useState(!isNew);
-  const [error, setError] = useState("");
 
   const canReadFeedback = permissions.feedback;
+  const fetchSchedulableCandidates = useApplications(true);
 
-  const fetchSchedulableCandidates = useCallback(
-    ({ page, pageSize, search }, signal) =>
-      fetchAdminApplicationsPage(
-        { page, pageSize, filters: { schedulable: "true", search } },
-        signal
-      ),
-    []
-  );
-
-  const load = useCallback(
-    async (signal) => {
+  async function write(fields, notice, feedback = false) {
+    if (feedback && !canReadFeedback) return;
+    if (preview) {
+      const result = await save(
+        { type: feedback ? "interviewFeedback" : "schedule", id: interview?.id, fields, role },
+        notice,
+      );
+      if (!result) return;
+      if (isNew) router.replace(base + "/interviews/" + result.record.id);
+      else {
+        setEditing(false);
+        setFeedbackOpen(false);
+      }
+      return;
+    }
+    setSaving(true);
+    try {
       if (isNew) {
-        setLoading(false);
+        const created = await createAdminInterview(fields);
+        router.replace(base + "/interviews/" + created.id);
+      } else {
+        if (feedback) await submitAdminInterviewFeedback(interview.id, fields);
+        else await updateAdminInterview(interview.id, fields);
+        reload();
+      }
+      notify(notice);
+    } catch (err) {
+      if ([401, 403, 404, 409].includes(err.status)) {
+        fail(err.message + " Rechecking the current round.");
+        if (!isNew) reload();
         return;
       }
-      setLoading(true);
-      setError("");
-      try {
-        const item = await fetchAdminInterview(id, signal);
-        setInterview(item);
-        setMode(item.mode);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load interview.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [id, isNew]
-  );
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  }
 
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
-  if (!isNew && !interview) return <Missing section="interviews" />;
-
+  async function finish(status) {
+    try {
+      await write({ status }, status === "CANCELLED" ? "Interview cancelled." : "Interview completed.");
+    } catch (err) {
+      fail(err.message);
+      reload();
+    }
+  }
   if (editing) {
     return (
       <RecordForm
@@ -287,52 +130,9 @@ function LiveInterviewDetail({ id }) {
           if (!interview && !selectedApplicationId) {
             return "Select a shortlisted applicant.";
           }
-          const scheduledDate = new Date(fields.scheduledAt);
-          if (!Number.isFinite(scheduledDate.getTime()) || scheduledDate <= new Date()) {
-            return "Choose a future date and time.";
-          }
-          const endDate = fields.endAt ? new Date(fields.endAt) : null;
-          if (endDate && (!Number.isFinite(endDate.getTime()) || endDate <= scheduledDate)) {
-            return "End time must be after scheduled start time.";
-          }
-          if (mode === "ONLINE" && !isHttpsMeetingLink(fields.locationValue || "")) {
-            return "Enter a valid HTTPS meeting link.";
-          }
-          if (mode === "OFFLINE" && !(fields.locationValue || "").trim()) {
-            return "Enter an interview venue.";
-          }
 
-          const payload = {
-            ...(interview ? {} : { applicationId: selectedApplicationId }),
-            ...(fields.roundNumber ? { roundNumber: Number(fields.roundNumber) } : {}),
-            title: fields.title,
-            scheduledAt: scheduledDate.toISOString(),
-            endAt: endDate ? endDate.toISOString() : null,
-            mode,
-            venue: mode === "OFFLINE" ? fields.locationValue : null,
-            meetingLink: mode === "ONLINE" ? fields.locationValue : null,
-            instructions: fields.instructions || null,
-          };
-
-          setSaving(true);
-          try {
-            if (interview) {
-              const updated = await updateAdminInterview(interview.id, payload);
-              setInterview(updated);
-              setEditing(false);
-              notify("Interview updated.");
-            } else {
-              const created = await createAdminInterview(payload);
-              notify("Interview scheduled.");
-              router.replace(base + "/interviews/" + created.id);
-            }
-          } catch (err) {
-            fail(err?.message || "Unable to save interview.");
-            return err?.message || "Unable to save interview.";
-          } finally {
-            setSaving(false);
-          }
-          return "";
+          const payload = buildInterviewPayload(fields, selectedApplicationId);
+          await write(payload, isNew ? "Interview scheduled." : "Interview updated.");
         }}
       >
         {interview ? (
@@ -347,9 +147,16 @@ function LiveInterviewDetail({ id }) {
             value={selectedApplicationId}
             selectedLabel={selectedApplicationLabel}
             fetchPage={fetchSchedulableCandidates}
-            getOptionLabel={(app) => `${app.student?.fullName || "Applicant"} · ${app.opening?.title || ""}`}
+            pageSize={preview ? 2 : 10}
+            getOptionLabel={(app) =>
+              `${app.student?.fullName || "Applicant"} · ${app.opening?.title || ""}`
+            }
             getOptionMeta={(app) =>
-              [app.opening?.company?.name, app.student?.enrollmentNumber, app.status.replaceAll("_", " ")]
+              [
+                app.opening?.company?.name,
+                app.student?.enrollmentNumber,
+                app.status.replaceAll("_", " "),
+              ]
                 .filter(Boolean)
                 .join(" · ")
             }
@@ -358,7 +165,7 @@ function LiveInterviewDetail({ id }) {
             onChange={(nextId, item) => {
               setSelectedApplicationId(nextId);
               setSelectedApplicationLabel(
-                item ? `${item.student?.fullName || "Applicant"} · ${item.opening?.title || ""}` : ""
+                item ? `${item.student?.fullName || "Applicant"} · ${item.opening?.title || ""}` : "",
               );
             }}
           />
@@ -367,28 +174,31 @@ function LiveInterviewDetail({ id }) {
           <Field
             label="Round title"
             name="title"
+            minLength={2}
+            maxLength={160}
             defaultValue={interview?.title || ""}
             required
           />
           <Field
             label="Round number"
             name="roundNumber"
+            max={20}
             type="number"
             min={1}
             defaultValue={interview?.roundNumber ?? ""}
           />
           <Field
-            label="Start date and time (local)"
+            label="Start date and time (IST)"
             type="datetime-local"
             name="scheduledAt"
-            defaultValue={toLocalInputValue(interview?.scheduledAt)}
+            defaultValue={istInput(interview?.scheduledAt)}
             required
           />
           <Field
-            label="End date and time (optional)"
+            label="End date and time (IST, optional)"
             type="datetime-local"
             name="endAt"
-            defaultValue={toLocalInputValue(interview?.endAt)}
+            defaultValue={istInput(interview?.endAt)}
           />
         </div>
         <Field
@@ -406,6 +216,7 @@ function LiveInterviewDetail({ id }) {
           label={mode === "ONLINE" ? "Meeting link (HTTPS)" : "Venue"}
           type={mode === "ONLINE" ? "url" : "text"}
           name="locationValue"
+          maxLength={mode === "ONLINE" ? 500 : 255}
           defaultValue={
             interview?.mode === mode
               ? mode === "ONLINE"
@@ -419,6 +230,7 @@ function LiveInterviewDetail({ id }) {
           label="Instructions"
           multiline
           name="instructions"
+          maxLength={4000}
           defaultValue={interview?.instructions || ""}
         />
       </RecordForm>
@@ -431,28 +243,11 @@ function LiveInterviewDetail({ id }) {
         title="Internal interview feedback"
         cancel={() => setFeedbackOpen(false)}
         onSave={async (fields) => {
-          setSaving(true);
-          try {
-            await submitAdminInterviewFeedback(interview.id, {
-              rating: fields.rating === "" ? null : Number(fields.rating),
-              recommendation: fields.recommendation || null,
-              feedback: fields.feedback,
-            });
-            const refreshed = await fetchAdminInterview(interview.id);
-            setInterview(refreshed);
-            setFeedbackOpen(false);
-            notify("Internal feedback recorded.");
-          } catch (err) {
-            fail(err?.message || "Unable to save feedback.");
-            return err?.message || "Unable to save feedback.";
-          } finally {
-            setSaving(false);
-          }
-          return "";
+          await write(createInterviewFeedbackSchema.parse(fields), "Internal feedback recorded.", true);
         }}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Rating (0 - 10)" name="rating" type="number" step="0.5" min={0} max={10} />
+          <Field label="Rating (0 - 10)" name="rating" type="number" step="any" min={0} max={10} />
           <Field
             label="Recommendation"
             name="recommendation"
@@ -465,12 +260,20 @@ function LiveInterviewDetail({ id }) {
             ]}
           />
         </div>
-        <Field label="Internal feedback" name="feedback" multiline rows={4} required />
+        <Field
+          label="Internal feedback"
+          name="feedback"
+          minLength={2}
+          maxLength={5000}
+          multiline
+          rows={4}
+          required
+        />
       </RecordForm>
     );
   }
 
-  const isActive = interview.status === "SCHEDULED" || interview.status === "RESCHEDULED";
+  const isActive = activeInterview(interview);
 
   return (
     <div className="space-y-6">
@@ -481,19 +284,12 @@ function LiveInterviewDetail({ id }) {
           Opening: `${interview.application?.opening?.title || "—"} (${interview.application?.opening?.company?.name || "—"})`,
           Round: `Round ${interview.roundNumber} · ${interview.title}`,
           Status: interview.status,
-          "Scheduled time": new Date(interview.scheduledAt).toLocaleString("en-IN"),
-          ...(interview.endAt
-            ? { "End time": new Date(interview.endAt).toLocaleString("en-IN") }
-            : {}),
+          "Scheduled time": formatIST(interview.scheduledAt),
+          ...(interview.endAt ? { "End time": formatIST(interview.endAt) } : {}),
           Mode: interview.mode,
           [interview.mode === "ONLINE" ? "Meeting link" : "Venue"]:
-            interview.mode === "ONLINE" && interview.meetingLink ? (
-              <a
-                href={interview.meetingLink}
-                target="_blank"
-                rel="noreferrer"
-                className="text-link"
-              >
+            isActive && interview.mode === "ONLINE" && isHttpsMeetingLink(interview.meetingLink) ? (
+              <a href={interview.meetingLink} target="_blank" rel="noreferrer" className="text-link">
                 {interview.meetingLink}
               </a>
             ) : (
@@ -508,34 +304,12 @@ function LiveInterviewDetail({ id }) {
             <ConfirmAction
               label="Cancel interview"
               subject={`for ${interview.application?.student?.fullName || "applicant"}`}
-              confirm={async () => {
-                setSaving(true);
-                try {
-                  const updated = await updateAdminInterview(interview.id, { status: "CANCELLED" });
-                  setInterview(updated);
-                  notify("Interview cancelled.");
-                } catch (err) {
-                  fail(err?.message || "Could not cancel interview.");
-                } finally {
-                  setSaving(false);
-                }
-              }}
+              confirm={() => finish("CANCELLED")}
             />
             <ConfirmAction
               label="Complete interview"
               subject={`for ${interview.application?.student?.fullName || "applicant"}`}
-              confirm={async () => {
-                setSaving(true);
-                try {
-                  const updated = await updateAdminInterview(interview.id, { status: "COMPLETED" });
-                  setInterview(updated);
-                  notify("Interview marked completed.");
-                } catch (err) {
-                  fail(err?.message || "Could not complete interview.");
-                } finally {
-                  setSaving(false);
-                }
-              }}
+              confirm={() => finish("COMPLETED")}
             />
           </>
         )}
@@ -564,7 +338,7 @@ function LiveInterviewDetail({ id }) {
                       )}
                     </div>
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-slate-700">{item.feedback}</p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-slate-700">{item.feedback}</p>
                 </li>
               ))}
             </ul>
@@ -575,45 +349,31 @@ function LiveInterviewDetail({ id }) {
   );
 }
 
-function LiveInterviews({ params }) {
-  const { base } = useAdmin();
-  const [status, setStatus] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageData, setPageData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
+export default function Interviews({ params }) {
+  const { base, preview, data } = useAdmin();
+  const [filters, setFilters] = useState({});
+  const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const id = params?.id;
-
-  const load = useCallback(
-    async (signal) => {
-      if (id) return;
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchAdminInterviewsPage(
-          { page: pageNumber, pageSize: 8, filters: { status } },
-          signal
-        );
-        setPageData(result);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load interviews.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [id, pageNumber, status]
+  const query = useMemo(
+    () => ({ page: pageNumber, pageSize: 8, sort, filters: { ...filters, search: filters.search?.trim() } }),
+    [pageNumber, filters, sort],
   );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  if (id) return <LiveInterviewDetail key={id} id={id} />;
-
+  const load = useCallback((signal) => fetchAdminInterviewsPage(query, signal), [query]);
+  const { data: result, error, loading, retry } = useAdminRequest(preview || id ? null : load);
+  const applications = useApplications(false);
+  const openings = useCallback(
+    ({ page, pageSize, search }, signal) => {
+      const request = { page, pageSize, filters: { search } };
+      return preview ? sampleOpeningsPage(data, request) : fetchAdminOpeningsPage(request, signal);
+    },
+    [preview, data],
+  );
+  function change(key, value) {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setPageNumber(1);
+  }
+  if (id) return <InterviewDetail key={id} id={id} />;
+  const pageData = preview ? sampleSchedule(data.interviews, query) : result;
   return (
     <>
       <div className="heading">
@@ -622,9 +382,34 @@ function LiveInterviews({ params }) {
           Schedule interview
         </Link>
       </div>
-      {error && <ErrorNotice retry={() => load()}>{error}</ErrorNotice>}
+      {error && <ErrorNotice retry={retry}>{error.message}</ErrorNotice>}
       <section className="panel">
-        <div className="max-w-xs p-5">
+        <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
+          <Field
+            label="Search interviews"
+            maxLength={120}
+            placeholder="Applicant, round or opening"
+            value={filters.search ?? ""}
+            onChange={(e) => change("search", e.target.value)}
+          />
+          <PaginatedSearchSelect
+            label="Opening"
+            allLabel="All openings"
+            fetchPage={openings}
+            getOptionLabel={(o) => o.title}
+            getOptionMeta={(o) => o.company?.name}
+            value={filters.openingId ?? ""}
+            onChange={(id) => change("openingId", id)}
+          />
+          <PaginatedSearchSelect
+            label="Application"
+            allLabel="All applications"
+            fetchPage={applications}
+            getOptionLabel={(a) => a.student?.fullName ?? a.id}
+            getOptionMeta={(a) => a.opening?.title}
+            value={filters.applicationId ?? ""}
+            onChange={(id) => change("applicationId", id)}
+          />
           <Field
             label="Status"
             options={[
@@ -634,12 +419,18 @@ function LiveInterviews({ params }) {
               { value: "COMPLETED", label: "Completed" },
               { value: "CANCELLED", label: "Cancelled" },
             ]}
-            value={status}
-            onChange={(e) => {
-              setPageNumber(1);
-              setStatus(e.target.value);
-            }}
+            value={filters.status ?? ""}
+            onChange={(e) => change("status", e.target.value)}
           />
+          <Action
+            secondary
+            onClick={() => {
+              setPageNumber(1);
+              setFilters({});
+            }}
+          >
+            Clear filters
+          </Action>
         </div>
         {loading ? (
           <div className="p-5">
@@ -648,7 +439,9 @@ function LiveInterviews({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={["Applicant", "Round", "Local time", "Mode", "Status"]}
+              headers={interviewColumns}
+              sort={sort}
+              onSortChange={changeSort}
               page={pageData}
               onPageChange={setPageNumber}
               renderRow={(row) => (
@@ -657,14 +450,12 @@ function LiveInterviews({ params }) {
                     <Link className="text-link" href={base + "/interviews/" + row.id}>
                       {row.application?.student?.fullName || "Applicant"}
                     </Link>
-                    <p className="text-xs text-slate-500">
-                      {row.application?.opening?.title || ""}
-                    </p>
+                    <p className="text-xs text-slate-500">{row.application?.opening?.title || ""}</p>
                   </td>
                   <td>
                     Round {row.roundNumber} · {row.title}
                   </td>
-                  <td>{new Date(row.scheduledAt).toLocaleString("en-IN")}</td>
+                  <td>{formatIST(row.scheduledAt)}</td>
                   <td>{row.mode}</td>
                   <td>
                     <Badge
@@ -687,9 +478,4 @@ function LiveInterviews({ params }) {
       </section>
     </>
   );
-}
-
-export default function Interviews({ params }) {
-  const { preview } = useAdmin();
-  return preview ? <PreviewInterviews params={params} /> : <LiveInterviews params={params} />;
 }

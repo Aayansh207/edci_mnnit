@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Dialog, FieldErrors } from "@/components/shared/recruitment-ui";
+import { ErrorNotice } from "@/components/shared/request-states";
+import { useAdminRequest } from "./use-admin-request";
 
 /**
  * Searchable, server-paginated selector so dropdowns never truncate at 100 rows.
@@ -27,190 +30,169 @@ export function PaginatedSearchSelect({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
-  const [pageData, setPageData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+
   const [cachedLabel, setCachedLabel] = useState(selectedLabel);
+  const trigger = useRef(null);
+  const list = useRef(null);
+  const errorId = useId();
+  const fieldError = useContext(FieldErrors)[name];
 
   useEffect(() => {
-    if (selectedLabel) setCachedLabel(selectedLabel);
-    if (!value) setCachedLabel("");
+    if (!value || selectedLabel) setCachedLabel(value ? selectedLabel : "");
   }, [selectedLabel, value]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setPageNumber(1);
-      setDebouncedSearch(search.trim());
-    }, 200);
+    if (search.trim() === debouncedSearch) return;
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 200);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
-  const load = useCallback(
-    async (signal) => {
-      if (!open) return;
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchPage({ page: pageNumber, pageSize, search: debouncedSearch }, signal);
-        setPageData(result);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load options.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [open, fetchPage, pageNumber, pageSize, debouncedSearch]
+  const request = useCallback(
+    (signal) => fetchPage({ page: pageNumber, pageSize, search: debouncedSearch }, signal),
+    [fetchPage, pageNumber, pageSize, debouncedSearch],
   );
+  const waiting = search.trim() !== debouncedSearch;
+  const { data, loading, error, retry } = useAdminRequest(open && !waiting ? request : null);
+  const totalPages = data ? Math.ceil(data.total / data.pageSize) : 0;
+  const display = value ? selectedLabel || cachedLabel || value : allLabel || "Select…";
 
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [open, load]);
-
-  const totalPages = pageData ? Math.max(1, Math.ceil(pageData.total / pageData.pageSize)) : 1;
-  const displayLabel = value ? cachedLabel || selectedLabel || value : allLabel || "Select…";
+  function close() {
+    setOpen(false);
+    setSearch("");
+    setDebouncedSearch("");
+    setPageNumber(1);
+    trigger.current?.focus();
+  }
+  function choose(item) {
+    const next = item ? getOptionValue(item) : "";
+    onChange(next, item);
+    setCachedLabel(item ? getOptionLabel(item) : "");
+    close();
+  }
+  function navigate(event) {
+    if (event.key === "Enter" && event.target.type === "search") event.preventDefault();
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    const options = Array.from(list.current?.querySelectorAll("button") ?? []);
+    const index = options.indexOf(event.target);
+    const next = event.key === "ArrowDown" ? index + 1 : index < 0 ? options.length - 1 : index - 1;
+    options[next]?.focus();
+  }
 
   return (
-    <div className="relative grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
+    <div className="grid min-w-0 content-start gap-1.5 text-sm font-medium text-slate-700">
       <span>{label}</span>
-      {name && (
-        <input type="hidden" name={name} aria-label={label} value={value || ""} required={required} />
-      )}
-      <div className="flex min-h-10 w-full items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-normal focus-within:outline focus-within:outline-indigo-500">
+      {name && <input type="hidden" name={name} value={value || ""} required={required} />}
+      <div className="flex min-h-10 min-w-0 items-center rounded-lg border border-slate-200 bg-white px-3 font-normal">
         <button
           type="button"
+          ref={trigger}
           aria-label={label}
+          aria-haspopup="dialog"
           aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
-          className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+          data-invalid={fieldError ? true : undefined}
+          aria-describedby={fieldError ? errorId : undefined}
+          onClick={() => setOpen(true)}
+          className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 text-left"
         >
-          <span className={`truncate ${value ? "text-slate-900" : "text-slate-500"}`}>
-            {displayLabel}
-          </span>
-          <Search size={14} className="shrink-0 text-slate-400" />
+          <span className="truncate">{display}</span>
+          <Search size={16} className="shrink-0" />
         </button>
         {value && !required && (
           <button
             type="button"
-            aria-label={`Clear ${label}`}
-            onClick={() => {
-              setCachedLabel("");
-              onChange("", null);
-              setOpen(false);
-            }}
-            className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label={"Clear " + label}
+            className="ml-2 p-2"
+            onClick={() => choose(null)}
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         )}
       </div>
-
+      {fieldError && (
+        <span className="text-rose-700" id={errorId}>
+          {fieldError}
+        </span>
+      )}
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-          <div className="mb-2 flex items-center gap-2">
+        <Dialog title={label} close={close}>
+          <div className="space-y-3" onKeyDown={navigate}>
             <input
+              data-initial-focus
               type="search"
-              aria-label={`Search ${label}`}
-              placeholder={placeholder}
+              aria-label={"Search " + label}
+              maxLength={120}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="min-h-9 w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-normal focus:outline-indigo-500"
-              autoFocus
-            />
-            <button
-              type="button"
-              aria-label={`Close ${label} picker`}
-              onClick={() => setOpen(false)}
-              className="grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-            >
-              <X size={15} />
-            </button>
-          </div>
-
-          {allLabel && (
-            <button
-              type="button"
-              onClick={() => {
-                setCachedLabel("");
-                onChange("", null);
-                setOpen(false);
+              placeholder={placeholder}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPageNumber(1);
               }}
-              className="mb-1 w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-slate-600 hover:bg-slate-100"
-            >
-              {allLabel}
-            </button>
-          )}
-
-          {error ? (
-            <p className="py-2 text-xs text-rose-700">{error}</p>
-          ) : loading ? (
-            <p className="py-3 text-center text-xs text-slate-500">Loading…</p>
-          ) : !pageData?.items?.length ? (
-            <p className="py-3 text-center text-xs text-slate-500">{emptyText}</p>
-          ) : (
-            <ul role="listbox" aria-label={`${label} options`} className="max-h-52 space-y-1 overflow-auto">
-              {pageData.items.map((item) => {
-                const optionValue = getOptionValue(item);
-                const optionLabel = getOptionLabel(item);
-                const meta = getOptionMeta(item);
-                const isSelected = optionValue === value;
-                return (
-                  <li key={optionValue}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        setCachedLabel(optionLabel);
-                        onChange(optionValue, item);
-                        setOpen(false);
-                      }}
-                      className={`w-full rounded-lg px-2.5 py-2 text-left text-sm font-normal transition ${
-                        isSelected
-                          ? "bg-indigo-50 font-medium text-indigo-700"
-                          : "text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span className="block truncate">{optionLabel}</span>
-                      {meta && <span className="block truncate text-xs text-slate-500">{meta}</span>}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {pageData && pageData.total > pageData.pageSize && (
-            <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-xs font-normal text-slate-600">
-              <span>
-                Page {pageData.page} of {totalPages} ({pageData.total})
-              </span>
-              <div className="flex items-center gap-1">
+              className="min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-normal"
+            />
+            {allLabel && (
+              <button type="button" className="text-link" onClick={() => choose(null)}>
+                {allLabel}
+              </button>
+            )}
+            {error ? (
+              <ErrorNotice retry={retry}>{error.message}</ErrorNotice>
+            ) : waiting || loading ? (
+              <p role="status">Loading options…</p>
+            ) : !data?.items.length ? (
+              <p role="status">{emptyText}</p>
+            ) : (
+              <ul
+                ref={list}
+                aria-label={label + " options"}
+                className="max-h-[42dvh] space-y-1 overflow-y-auto"
+              >
+                {data.items.map((item) => {
+                  const id = getOptionValue(item);
+                  const meta = getOptionMeta(item);
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        aria-pressed={id === value}
+                        onClick={() => choose(item)}
+                        className="block w-full break-words rounded-lg p-3 text-left hover:bg-slate-100 focus-visible:outline-offset-[-2px] aria-pressed:bg-indigo-50"
+                      >
+                        {getOptionLabel(item)}
+                        {meta && <span className="block text-xs text-slate-600">{meta}</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {totalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-1 border-t pt-2 text-xs">
                 <button
                   type="button"
-                  aria-label={`Previous ${label} page`}
-                  disabled={pageData.page <= 1}
-                  onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-                  className="rounded p-1 hover:bg-slate-100 disabled:opacity-40"
+                  aria-label={"Previous " + label + " page"}
+                  className="p-2"
+                  disabled={pageNumber === 1}
+                  onClick={() => setPageNumber(pageNumber - 1)}
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft size={18} />
                 </button>
+                <span role="status">
+                  Page {pageNumber} of {totalPages} ({data.total})
+                </span>
                 <button
                   type="button"
-                  aria-label={`Next ${label} page`}
-                  disabled={pageData.page >= totalPages}
-                  onClick={() => setPageNumber((p) => Math.min(totalPages, p + 1))}
-                  className="rounded p-1 hover:bg-slate-100 disabled:opacity-40"
+                  aria-label={"Next " + label + " page"}
+                  className="p-2"
+                  disabled={pageNumber === totalPages}
+                  onClick={() => setPageNumber(pageNumber + 1)}
                 >
-                  <ChevronRight size={14} />
+                  <ChevronRight size={18} />
                 </button>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </Dialog>
       )}
     </div>
   );

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { permissionsFor } from "../src/features/admin/permissions.js";
 import { createSampleService } from "../src/features/admin/sample-service.js";
-import { ApiError, requestJson, requestPage, sendJson } from "../src/lib/api-client.js";
+import { ApiError, requestJson, requestPage, sendJson, retryDeadline } from "../src/lib/api-client.js";
 import { localPage } from "../src/lib/pagination.js";
 
 test("preview permissions distinguish HR, admin and super admin and deny unknown roles", () => {
@@ -86,4 +86,26 @@ test("the API client reports field errors, invalid pages and network failures", 
     throw abort;
   });
   await assert.rejects(requestJson("records"), (error) => error === abort);
+});
+
+test("API retries respect delay seconds and HTTP dates and mask admin service failures", async (t) => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(retryDeadline("9", now), now + 9000);
+  assert.equal(retryDeadline("Sun, 20 Dec 2026 12:00:10 GMT", now), now + 10000);
+  assert.equal(retryDeadline("invalid", now), undefined);
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ message: "Slow down" }, { status: 429, headers: { "Retry-After": "30" } }),
+  );
+  await assert.rejects(
+    requestJson("v1/admin/companies"),
+    (error) =>
+      error instanceof ApiError && error.status === 429 && error.retryAt > Date.now() && error.message.includes("Retry after"),
+  );
+  fetch.mock.mockImplementation(async () =>
+    Response.json({ message: "private internal details" }, { status: 503 }),
+  );
+  await assert.rejects(
+    requestJson("v1/admin/dashboard"),
+    (error) => error instanceof ApiError && error.status === 503 && !error.message.includes("private internal details"),
+  );
 });

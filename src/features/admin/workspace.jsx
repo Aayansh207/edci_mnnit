@@ -6,6 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useState, useRef } f
 import { UserButton, useAuth } from "@clerk/nextjs";
 import {
   LayoutDashboard,
+  GraduationCap,
+  History,
   Menu,
   X,
   ChevronRight,
@@ -34,10 +36,12 @@ const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
 const sections = [
   ["dashboard", "Dashboard", LayoutDashboard],
+  ["students", "Students", GraduationCap],
   ["companies", "Companies", Building2],
   ["openings", "Openings", BriefcaseBusiness],
   ["applications", "Applications", Files],
   ["interviews", "Interviews", CalendarDays],
+  ["audit-logs", "Audit log", History],
 ];
 
 function Account() {
@@ -190,7 +194,9 @@ function PreviewWorkspace({ children, account, current, pathname, role, setPrevi
               {scenario === "empty" ? (
                 <EmptyState
                   title={
-                    current === "dashboard" ? "No recruitment activity yet" : "No " + current + " yet"
+                    current === "dashboard"
+                      ? "No recruitment activity yet"
+                      : "No " + current.replaceAll("-", " ") + " yet"
                   }
                   action={() => simulate("normal")}
                   actionLabel="Show sample records"
@@ -268,7 +274,7 @@ function LiveWorkspace({ children, account, current, pathname }) {
         dismiss={dismiss}
       >
         {allowed ? (
-          <div key={role + pathname} className="space-y-6" aria-busy={saving}>
+          <div key={account.id + role + pathname} className="space-y-6" aria-busy={saving}>
             {children}
           </div>
         ) : (
@@ -318,7 +324,7 @@ function WorkspaceShell({
         Skip to content
       </a>
       <div className="lg:ml-60">
-        <header className="flex min-h-[76px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-8">
+        <header className="flex min-h-[76px] flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-200 bg-white px-4 sm:px-8">
           <Sidebar
             current={current}
             base={base}
@@ -329,12 +335,10 @@ function WorkspaceShell({
           />
           <div className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
             Recruitment <ChevronRight size={15} />
-            <span className="capitalize text-slate-900">{current}</span>
+            <span className="text-slate-900">{sections.find(([path]) => path === current)?.[1]}</span>
           </div>
-          <div className="ml-auto flex items-center gap-3">
-            {preview && (
-              <PreviewControls simulate={simulate} scenario={scenario} disabled={saving} />
-            )}
+          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+            {preview && <PreviewControls simulate={simulate} scenario={scenario} disabled={saving} />}
             {preview ? (
               <label className="grid gap-0.5 text-xs text-slate-500">
                 Preview role
@@ -362,7 +366,7 @@ function WorkspaceShell({
                 </select>
               </label>
             ) : (
-              <div className="text-right">
+              <div className="min-w-0 flex-1 break-words text-right">
                 <p className="text-sm font-semibold">{account.name}</p>
                 <p className="text-xs text-slate-500">{role.replaceAll("_", " ")}</p>
               </div>
@@ -432,7 +436,12 @@ export default function Workspace({ children, account, preview = false }) {
   }
 
   return (
-    <LiveWorkspace account={account} current={current} pathname={pathname}>
+    <LiveWorkspace
+      key={account.id + account.role}
+      account={account}
+      current={current}
+      pathname={pathname}
+    >
       {children}
     </LiveWorkspace>
   );

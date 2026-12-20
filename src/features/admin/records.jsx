@@ -2,7 +2,8 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Action, Dialog } from "@/components/shared/recruitment-ui";
+import { Action, Dialog, FieldErrors } from "@/components/shared/recruitment-ui";
+import { normalizeFieldErrors } from "@/lib/api-client";
 import { useAdmin } from "./workspace";
 
 export function useSaveRecord(section, record) {
@@ -25,37 +26,89 @@ export function useSaveRecord(section, record) {
 
 export function RecordForm({ title, cancel, onSave, children }) {
   const [error, setError] = useState("");
+  const [fields, setFields] = useState({});
+  const form = useRef(null);
+  const busy = useRef(false);
+  const [retryAt, setRetryAt] = useState(0);
+  const { saving } = useAdmin();
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = setTimeout(() => setRetryAt(0), Math.max(0, retryAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [retryAt]);
+  useEffect(() => {
+    if (saving || !error) return;
+    const invalid = form.current?.querySelector('[aria-invalid="true"], [data-invalid="true"]');
+    (invalid ?? form.current?.querySelector('[role="alert"]'))?.focus();
+  }, [error, fields, saving]);
   const router = useRouter();
   const pathname = usePathname();
-  const { saving } = useAdmin();
   async function submit(event) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || retryAt || busy.current) return;
     const values = {};
     for (const [name, value] of new FormData(event.currentTarget)) {
       values[name] = typeof value === "string" ? value.trim() : value;
       const field = event.currentTarget.elements.namedItem(name);
       if (!values[name] && field && "required" in field && field.required) {
-        if ("focus" in field && typeof field.focus === "function") field.focus();
-        setError(
-          "Enter a value for " +
-            (("getAttribute" in field && field.getAttribute("aria-label")) || name) +
-            "."
-        );
+        setFields({ [name]: "This field is required." });
+        setError("Complete the required fields.");
         return;
       }
     }
-    setError((await onSave(values)) || "");
+    busy.current = true;
+    setFields({});
+    setError("");
+    try {
+      setError((await onSave(values)) || "");
+    } catch (err) {
+      const messages = { ...(err.fields ?? normalizeFieldErrors(err.issues)) };
+      if (messages.meetingLink || messages.venue)
+        messages.locationValue = messages.meetingLink ?? messages.venue;
+      if (err.retryAt) setRetryAt(err.retryAt);
+      setFields(messages);
+      setError(
+        messages._form ||
+          (err.issues ? "Check the highlighted fields." : err.message) ||
+          "Could not save changes.",
+      );
+    } finally {
+      busy.current = false;
+    }
   }
   return (
-    <form onSubmit={submit} aria-busy={saving} className="panel mx-auto max-w-2xl space-y-5 p-6">
+    <form
+      ref={form}
+      onChange={(event) => {
+        if (!event.target.name || !fields[event.target.name]) return;
+        const updated = { ...fields };
+        delete updated[event.target.name];
+        setFields(updated);
+        setError("");
+      }}
+      onSubmit={submit}
+      aria-busy={saving}
+      className="panel mx-auto max-w-2xl space-y-5 p-6"
+    >
       <h1>{title}</h1>
       <fieldset disabled={saving} className="grid min-w-0 gap-5">
-        {children}
+        <FieldErrors.Provider value={fields}>{children}</FieldErrors.Provider>
       </fieldset>
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" tabIndex={-1} className="break-words text-sm text-rose-700">
           {error}
+          {Object.entries(fields)
+            .filter(
+              ([key]) =>
+                key !== "_form" &&
+                !["meetingLink", "venue"].includes(key) &&
+                !form.current?.elements.namedItem(key),
+            )
+            .map(([key, message]) => (
+              <span key={key} className="block">
+                {message}
+              </span>
+            ))}
         </p>
       )}
       <div className="flex justify-end gap-3">
@@ -66,8 +119,8 @@ export function RecordForm({ title, cancel, onSave, children }) {
         >
           Cancel
         </Action>
-        <Action type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Save"}
+        <Action type="submit" disabled={saving || !!retryAt}>
+          {saving ? "Saving…" : retryAt ? "Please wait…" : "Save"}
         </Action>
       </div>
     </form>
@@ -106,7 +159,7 @@ export function Details({ title, back, fields, children }) {
   );
 }
 
-export function ConfirmAction({ label, subject, confirm }) {
+export function ConfirmAction({ label, subject, confirm, description }) {
   const { saving } = useAdmin();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -117,11 +170,13 @@ export function ConfirmAction({ label, subject, confirm }) {
       </Action>
       {open && (
         <Dialog close={close} title={label + " " + subject + "?"}>
+          {description && <p className="mb-5 text-sm text-slate-600">{description}</p>}
           <div className="flex justify-end gap-3">
             <Action secondary onClick={close}>
               Cancel
             </Action>
             <Action
+              disabled={saving}
               onClick={() => {
                 close();
                 confirm();

@@ -1,20 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useAdminRequest } from "./use-admin-request";
+import { activeInterview } from "./interview-data";
+import { acceptingOpening } from "./company-data";
 import { Building2, BriefcaseBusiness, Files, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { useAdmin } from "./workspace";
 import { localDate } from "./dates";
 import { fetchAdminDashboard } from "./admin-api-service";
-import { Badge, DataTable } from "@/components/shared/recruitment-ui";
+import { Action, Badge, DataTable } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 
 function PreviewOverview() {
   const { base, data, permissions } = useAdmin();
   const { companies, openings, applications, interviews } = data;
   const scheduled = interviews
-    .filter((item) => item.status === "Scheduled")
-    .sort((a, b) => a.time.localeCompare(b.time));
+    .filter(activeInterview)
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
   const metrics = [
     [
       "companies",
@@ -26,7 +28,7 @@ function PreviewOverview() {
     [
       "openings",
       "Live openings",
-      openings.filter((o) => o.status === "Published").length,
+      openings.filter((o) => acceptingOpening(o, companies)).length,
       BriefcaseBusiness,
       "bg-teal-50 text-teal-700",
     ],
@@ -55,12 +57,15 @@ function PreviewOverview() {
       metrics={metrics}
       days={days}
       max={max}
-      upcoming={scheduled.slice(0, 3).map((item) => ({
-        id: item.id,
-        time: item.time,
-        round: item.round,
-        name: applications.find((app) => app.id === item.applicationId)?.name,
-      }))}
+      upcoming={scheduled
+        .filter((item) => new Date(item.scheduledAt) >= new Date())
+        .slice(0, 3)
+        .map((item) => ({
+          id: item.id,
+          time: item.scheduledAt,
+          round: item.title,
+          name: applications.find((app) => app.id === item.applicationId)?.name,
+        }))}
       recent={applications.slice(0, 5)}
     />
   );
@@ -68,32 +73,9 @@ function PreviewOverview() {
 
 function LiveOverview() {
   const { base, permissions } = useAdmin();
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async (signal) => {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await fetchAdminDashboard(signal);
-      setSummary(result);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      setError(err?.message || "Could not load recruitment dashboard.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
+  const { data: summary, loading, error, retry } = useAdminRequest(fetchAdminDashboard);
   if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
+  if (error) return <ErrorNotice retry={retry}>{error.message}</ErrorNotice>;
   if (!summary) return null;
 
   const { counts, applicationVolume, upcomingInterviews, recentApplications } = summary;
@@ -110,7 +92,10 @@ function LiveOverview() {
     ],
   ];
   const days = applicationVolume.map((day) => ({
-    label: new Date(day.date + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "short" }),
+    label: new Date(day.date + "T00:00:00Z").toLocaleDateString("en-IN", {
+      weekday: "short",
+      timeZone: "UTC",
+    }),
     count: day.count,
   }));
   const max = Math.max(...days.map((day) => day.count), 1);
@@ -122,6 +107,7 @@ function LiveOverview() {
       metrics={metrics}
       days={days}
       max={max}
+      refresh={retry}
       upcoming={upcomingInterviews.slice(0, 3).map((item) => ({
         id: item.id,
         time: item.scheduledAt,
@@ -134,20 +120,23 @@ function LiveOverview() {
         opening: app.opening?.title || "",
         company: app.opening?.company?.name || "",
         status: app.status.replaceAll("_", " "),
-        date: new Date(app.submittedAt).toLocaleDateString("en-IN"),
+        date: new Date(app.submittedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }),
       }))}
     />
   );
 }
 
-function OverviewContent({ base, permissions, metrics, days, max, upcoming, recent }) {
+function OverviewContent({ base, permissions, metrics, days, max, upcoming, recent, refresh }) {
   return (
     <>
       <div className="heading">
         <h1>Recruitment overview</h1>
-        <p className="text-sm text-slate-500">
-          {new Date().toLocaleDateString("en-IN", { dateStyle: "full" })}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+          {new Date().toLocaleDateString("en-IN", { dateStyle: "full", timeZone: "Asia/Kolkata" })}
+          <Action secondary onClick={refresh ?? (() => window.location.reload())}>
+            Refresh dashboard
+          </Action>
+        </div>
       </div>
       <div
         className={`grid grid-cols-2 gap-3 ${permissions.sections.includes("companies") ? "xl:grid-cols-4" : "sm:grid-cols-3"}`}
@@ -174,7 +163,7 @@ function OverviewContent({ base, permissions, metrics, days, max, upcoming, rece
         <section className="panel p-6">
           <div className="heading">
             <h2>Application volume</h2>
-            <span className="text-xs text-slate-500">Last 7 days</span>
+            <span className="text-xs text-slate-500">Last 7 days{refresh && " · UTC"}</span>
           </div>
           <div className="mt-7 flex h-44 items-end justify-around gap-2">
             {days.map((day, idx) => (
@@ -204,14 +193,21 @@ function OverviewContent({ base, permissions, metrics, days, max, upcoming, rece
                 className="mt-5 flex items-center gap-4 hover:text-indigo-700"
               >
                 <div className="w-14 rounded-xl bg-indigo-50 py-2 text-center text-xs font-semibold text-indigo-700">
-                  {date.toLocaleDateString("en-IN", { month: "short" })}
-                  <span className="block text-lg">{date.getDate()}</span>
+                  {date.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}
+                  <span className="block text-lg">
+                    {date.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}
+                  </span>
                 </div>
                 <div>
                   <strong className="text-sm">{item.name}</strong>
                   <p className="mt-1 text-xs text-slate-500">
                     {item.round} ·{" "}
-                    {date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
+                    {date.toLocaleTimeString("en-IN", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "Asia/Kolkata",
+                    })}{" "}
+                    IST
                   </p>
                 </div>
               </Link>
