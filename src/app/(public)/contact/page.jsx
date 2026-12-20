@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, Instagram, Mail } from "lucide-react";
+import { ArrowRight, Building2, Instagram, Mail, Phone } from "lucide-react";
 
 export const metadata = {
   title: "Contact | eDCI MNNIT",
@@ -31,6 +31,21 @@ const CONTACT_CHANNELS = [
     value: "IIHMF, MNNIT Allahabad",
     description: "Entrepreneurial Development Cell at MNNIT Allahabad.",
     icon: Building2,
+  },
+];
+
+const DIRECT_CONTACTS = [
+  {
+    id: "shreyansh-jain",
+    name: "Shreyansh Jain",
+    phone: "+91 90391 73269",
+    href: "tel:+919039173269",
+  },
+  {
+    id: "anuj",
+    name: "Anuj",
+    phone: "+91 92366 17745",
+    href: "tel:+919236617745",
   },
 ];
 
@@ -96,6 +111,44 @@ export default function ContactPage() {
               </div>
             );
           })}
+        </div>
+
+        <div className="mt-10">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+            Phone Contacts
+          </h2>
+          <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {DIRECT_CONTACTS.map((person) => (
+              <div
+                key={person.id}
+                className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-6 transition hover:border-purple-500/40 dark:border-zinc-800 dark:bg-zinc-950"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-500/10 text-purple-700 dark:bg-purple-400/10 dark:text-purple-300">
+                    <Phone className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold text-zinc-900 dark:text-white">
+                      {person.name}
+                    </p>
+                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                      {person.phone}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <a
+                    href={person.href}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-purple-700 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-200"
+                  >
+                    Call now
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-14 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-50 via-white to-white p-8 dark:border-amber-400/30 dark:from-amber-500/10 dark:via-zinc-950 dark:to-black">
