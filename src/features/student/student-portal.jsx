@@ -266,8 +266,6 @@ function ApplicationsTab({ notify, fail }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [confirmWithdrawOpen, setConfirmWithdrawOpen] = useState(false);
-  const [withdrawRemarks, setWithdrawRemarks] = useState("");
-  const [withdrawing, setWithdrawing] = useState(false);
 
   const load = useCallback(
     async (signal) => {
@@ -305,21 +303,11 @@ function ApplicationsTab({ notify, fail }) {
     }
   }
 
-  async function withdraw(id) {
-    setWithdrawing(true);
-    try {
-      const body = withdrawRemarks.trim() ? { remarks: withdrawRemarks.trim() } : {};
-      const res = await sendJson(`v1/student/applications/${id}/withdraw`, "POST", body);
-      setSelected(res.data?.application || null);
-      setConfirmWithdrawOpen(false);
-      setWithdrawRemarks("");
-      notify("Application withdrawn.");
-      await load();
-    } catch (err) {
-      fail(err?.message || "Unable to withdraw application.");
-    } finally {
-      setWithdrawing(false);
-    }
+  async function handleWithdrawn(updated) {
+    setSelected(updated);
+    setConfirmWithdrawOpen(false);
+    notify("Application withdrawn.");
+    await load();
   }
 
   if (loading) return <LoadingRecords />;
@@ -335,21 +323,34 @@ function ApplicationsTab({ notify, fail }) {
           empty="You have not submitted any recruitment applications yet."
           renderRow={(row) => (
             <>
-              <td className="font-medium text-slate-900">{row.opening?.title || "—"}</td>
+              <td className="font-medium text-slate-900">
+                <Link
+                  href={`/student/applications/${row.id}`}
+                  className="hover:text-indigo-700 hover:underline"
+                >
+                  {row.opening?.title || "—"}
+                </Link>
+              </td>
               <td>{row.opening?.company?.name || "—"}</td>
               <td>
                 <EligibilityBadge status={row.eligibilityStatus} />
               </td>
               <td>
-                <Badge tone={row.status === "REJECTED" || row.status === "WITHDRAWN" ? "gray" : "blue"}>
-                  {row.status.replaceAll("_", " ")}
-                </Badge>
+                <ApplicationStatusBadge status={row.status} />
               </td>
-              <td>{new Date(row.submittedAt).toLocaleDateString("en-IN")}</td>
+              <td>{formatIstDate(row.submittedAt)}</td>
               <td>
-                <Action secondary onClick={() => inspectApplication(row.id)}>
-                  Details
-                </Action>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/student/applications/${row.id}`}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    View Details
+                  </Link>
+                  <Action secondary onClick={() => inspectApplication(row.id)}>
+                    Quick view
+                  </Action>
+                </div>
               </td>
             </>
           )}
@@ -363,7 +364,7 @@ function ApplicationsTab({ notify, fail }) {
         >
           <div className="space-y-4 text-sm text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge>{selected.status.replaceAll("_", " ")}</Badge>
+              <ApplicationStatusBadge status={selected.status} />
               <EligibilityBadge status={selected.eligibilityStatus} />
             </div>
             {selected.resume?.downloadUrl && (
@@ -384,68 +385,39 @@ function ApplicationsTab({ notify, fail }) {
                   <li key={entry.id} className="flex justify-between gap-3 text-xs">
                     <span>{entry.newStatus.replaceAll("_", " ")}</span>
                     <span className="text-slate-500">
-                      {new Date(entry.createdAt).toLocaleDateString("en-IN")}
+                      {formatIstDate(entry.createdAt)}
                     </span>
                   </li>
                 ))}
               </ol>
             </div>
-            {selected.canWithdraw && (
-              <div className="flex justify-end border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <Link
+                href={`/student/applications/${selected.id}`}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:underline"
+              >
+                Open full details
+                <ArrowUpRight size={15} />
+              </Link>
+              {selected.canWithdraw && (
                 <Action
                   secondary
-                  disabled={withdrawing}
                   onClick={() => setConfirmWithdrawOpen(true)}
                 >
                   Withdraw application
                 </Action>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </Dialog>
       )}
 
       {selected && confirmWithdrawOpen && (
-        <Dialog
-          title="Confirm application withdrawal"
-          close={() => {
-            if (!withdrawing) {
-              setConfirmWithdrawOpen(false);
-              setWithdrawRemarks("");
-            }
-          }}
-        >
-          <div className="space-y-4 text-sm text-slate-700">
-            <p>
-              Are you sure you want to withdraw your application for{" "}
-              <strong>{selected.opening?.title || "this opening"}</strong>? Active scheduled
-              interviews will be cancelled and this action cannot be undone.
-            </p>
-            <Field
-              label="Withdrawal remarks (optional, max 2000 characters)"
-              multiline
-              rows={3}
-              maxLength={2000}
-              value={withdrawRemarks}
-              onChange={(e) => setWithdrawRemarks(e.target.value)}
-            />
-            <div className="flex justify-end gap-3">
-              <Action
-                secondary
-                disabled={withdrawing}
-                onClick={() => {
-                  setConfirmWithdrawOpen(false);
-                  setWithdrawRemarks("");
-                }}
-              >
-                Cancel
-              </Action>
-              <Action disabled={withdrawing} onClick={() => withdraw(selected.id)}>
-                {withdrawing ? "Withdrawing…" : "Confirm withdraw"}
-              </Action>
-            </div>
-          </div>
-        </Dialog>
+        <WithdrawApplicationDialog
+          application={selected}
+          onClose={() => setConfirmWithdrawOpen(false)}
+          onWithdrawn={handleWithdrawn}
+        />
       )}
     </section>
   );
