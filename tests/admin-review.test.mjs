@@ -28,3 +28,38 @@ test("a mixed bulk review updates only eligible selections and records each resu
   assert.deepEqual(retry.updated, updated);
   assert.ok(retry.results.every((result) => result.failure));
 });
+
+import {
+  planReview,
+  retryTargets,
+  eligibilityExplanation,
+  resumeExpired,
+} from "../src/features/admin/review-plan.js";
+
+test("review plan warns about unavailable actions and retries only confirmed failures", () => {
+  const rows = ["one", "two", "three"].map((id, index) => ({
+    id,
+    status: "SUBMITTED",
+    eligibilityStatus: index === 1 ? "NEEDS_REVIEW" : "ELIGIBLE",
+    allowedActions: index === 2 ? [] : [{ action: "VERIFY", label: "Verify" }],
+  }));
+  const plan = planReview(rows, "VERIFY");
+  assert.equal(plan[1].warning, "Eligibility requires review");
+  assert.equal(plan[2].skip, true);
+  const results = [
+    { applicationId: "one", success: true },
+    { applicationId: "two", success: false },
+    { applicationId: "three", success: false, skipped: true },
+  ];
+  assert.deepEqual(retryTargets(results), ["two"]);
+});
+test("flagging separates review status from eligibility and keeps internal remarks", () => {
+  const app = { id: "a", name: "Test", status: "Submitted", eligibility: "Eligible", history: [] };
+  const { updated } = reviewBatch([app], ["a"], "Flag for review", "2026-12-20", "Verify score");
+  assert.equal(updated[0].status, "Under review");
+  assert.equal(updated[0].eligibility, "Pending");
+  assert.equal(updated[0].history[0].remarks, "Verify score");
+  assert.doesNotMatch(eligibilityExplanation("NEEDS_REVIEW"), /satisfied/);
+  assert.match(eligibilityExplanation("ELIGIBLE"), /satisfied/);
+  assert.equal(resumeExpired("2026-12-20T12:00:00Z", Date.parse("2026-12-20T12:00:00Z")), true);
+});

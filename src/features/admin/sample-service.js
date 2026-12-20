@@ -1,3 +1,4 @@
+import { permissionsFor } from "./permissions.js";
 import { sampleCompanies } from "./company-data.js";
 import { sampleData, withSampleProfiles } from "./sample-data.js";
 import { availableActions, reviewBatch } from "./sample-review.js";
@@ -67,12 +68,34 @@ function changeRecord(records, { section, id, fields }) {
 function applyChange(records, command) {
   if (command.type === "reset") return { next: sampleData() };
   if (command.type === "correctStudent") return correctSampleStudent(records, command);
+  if (command.type === "override") {
+    const eligibility = { ELIGIBLE: "Eligible", INELIGIBLE: "Ineligible", NEEDS_REVIEW: "Pending" }[
+      command.eligibilityStatus
+    ];
+    if (!permissionsFor(command.role).finalSelection) throw new ApiError("Access restricted.", 403);
+    const reason = command.reason.trim();
+    if (!eligibility || reason.length < 3 || reason.length > 2000)
+      throw new ApiError("Check the override reason and status.", 422);
+    const time = new Date().toISOString();
+    const applications = records.applications.map((app) =>
+      app.id === command.id
+        ? {
+            ...app,
+            eligibility,
+            reason: "Eligibility changed by staff.",
+            overrides: [...(app.overrides ?? []), { time, reason, eligibility }],
+          }
+        : app,
+    );
+    return { next: { ...records, applications } };
+  }
   if (command.type === "review") {
     const { updated, results } = reviewBatch(
       records.applications,
       command.ids,
       command.action,
       localDate(new Date()),
+      command.remarks,
     );
     const count = results.filter((row) => !row.failure).length;
     return {
