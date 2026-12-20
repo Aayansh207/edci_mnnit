@@ -99,3 +99,25 @@ export function pickDefaultResumeId(resumes) {
   const preferred = ready.find((item) => item.isDefault) || ready[0];
   return preferred?.id || "";
 }
+
+export function isSafeMeetingLink(value) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === "https:" && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isActiveInterview(interview) {
+  if (!interview) return false;
+  return interview.status !== "CANCELLED" && interview.status !== "COMPLETED";
+}
+
+export function canJoinInterview(interview) {
+  if (!interview) return false;
+  if (interview.mode !== "ONLINE") return false;
+  if (!isActiveInterview(interview)) return false;
+  return isSafeMeetingLink(interview.meetingLink);
+}
