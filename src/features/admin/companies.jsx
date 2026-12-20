@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdmin } from "./workspace";
 import { RecordForm, ConfirmAction, Details, Missing, useSaveRecord } from "./records";
@@ -15,177 +15,62 @@ import {
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 
-function PreviewCompany({ company }) {
-  const { base } = useAdmin();
-  const [editing, setEditing] = useState(!company);
-  const saveCompany = useSaveRecord("companies", company);
-  const verb = company?.active ? "Deactivate" : "Activate";
+import { useAdminRequest } from "./use-admin-request";
+import { createCompanySchema, updateCompanySchema } from "@/modules/companies/companies.validation";
+import { companyPage, companyChanges } from "./company-data";
+
+function CompanyDetail({ id }) {
+  const { base, preview, data, setSaving, notify, fail } = useAdmin();
+  const router = useRouter();
+  const isNew = id === "new";
+  const [editing, setEditing] = useState(isNew);
+  const fetchCompany = useCallback((signal) => fetchAdminCompany(id, signal), [id]);
+  const {
+    data: result,
+    loading,
+    error,
+    retry,
+  } = useAdminRequest(preview || isNew ? null : fetchCompany);
+  const company = preview ? data.companies.find((item) => item.id === id) : result;
+  const saveSample = useSaveRecord("companies", company);
+
+  if (loading) return <LoadingRecords />;
+  if (error) return <ErrorNotice retry={retry}>{error.message}</ErrorNotice>;
+  if (!isNew && !company) return <Missing section="companies" />;
+
+  async function submit(values) {
+    const fields = company
+      ? updateCompanySchema.parse(companyChanges(company, values))
+      : createCompanySchema.parse(values);
+    if (!Object.keys(fields).length) return "Change at least one company field before saving.";
+    if (preview) {
+      if (await saveSample({ ...fields, active: company?.active ?? true }, "Company saved."))
+        setEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      if (company) {
+        await updateAdminCompany(id, fields);
+        notify("Company updated.");
+        setEditing(false);
+        retry();
+      } else {
+        const created = await createAdminCompany(fields);
+        notify("Company created.");
+        router.replace(base + "/companies/" + created.id);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (editing)
     return (
       <RecordForm
         title={company ? "Edit company" : "New company"}
         cancel={company ? () => setEditing(false) : null}
-        onSave={async (fields) => {
-          if (
-            (await saveCompany(company ? fields : { active: true, ...fields }, "Company saved.")) &&
-            company
-          )
-            setEditing(false);
-        }}
-      >
-        <Field label="Company name" name="name" defaultValue={company?.name} required />
-        <Field label="Sector" name="sector" defaultValue={company?.sector} required />
-        <Field label="City" name="city" defaultValue={company?.city} required />
-        <Field label="Contact email" name="email" type="email" defaultValue={company?.email} required />
-      </RecordForm>
-    );
-  return (
-    <Details
-      title={company.name}
-      back={base + "/companies"}
-      fields={{
-        Sector: company.sector,
-        City: company.city,
-        Contact: company.email,
-        Status: company.active ? "Active" : "Inactive",
-      }}
-    >
-      <Action onClick={() => setEditing(true)}>Edit company</Action>
-      <ConfirmAction
-        label={verb}
-        subject={company.name}
-        confirm={() => saveCompany({ active: !company.active }, "Company status updated.")}
-      />
-    </Details>
-  );
-}
-
-function PreviewCompanies({ params }) {
-  const { base, data } = useAdmin();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("All");
-  const id = params?.id;
-  if (id) {
-    const company = data.companies.find((c) => c.id === id);
-    if (!company && id !== "new") return <Missing section="companies" />;
-    return <PreviewCompany key={id} company={company} />;
-  }
-  const rows = data.companies.filter(
-    (c) =>
-      [c.name, c.city, c.sector].join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
-      (status === "All" || c.active === (status === "Active")),
-  );
-  return (
-    <>
-      <div className="heading">
-        <h1>Companies</h1>
-        <Link className="create" href={base + "/companies/new"}>
-          Add company
-        </Link>
-      </div>
-      <section className="panel">
-        <div className="heading p-5">
-          <Field
-            label="Search companies"
-            placeholder="Name, city or sector"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <Field
-            label="Status"
-            options={["All", "Active", "Inactive"]}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          />
-        </div>
-        <DataTable
-          key={query + status}
-          headers={["Company", "Sector", "City", "Contact", "Status"]}
-          rows={rows}
-          renderRow={(c) => (
-            <>
-              <td>
-                <Link className="text-link" href={base + "/companies/" + c.id}>
-                  {c.name}
-                </Link>
-              </td>
-              <td>{c.sector}</td>
-              <td>{c.city}</td>
-              <td>{c.email}</td>
-              <td>
-                <Badge tone={c.active ? "green" : "gray"}>{c.active ? "Active" : "Inactive"}</Badge>
-              </td>
-            </>
-          )}
-        />
-      </section>
-    </>
-  );
-}
-
-function LiveCompanyDetail({ id }) {
-  const { base, setSaving, notify, fail } = useAdmin();
-  const router = useRouter();
-  const isNew = id === "new";
-  const [company, setCompany] = useState(null);
-  const [editing, setEditing] = useState(isNew);
-  const [loading, setLoading] = useState(!isNew);
-  const [error, setError] = useState("");
-
-  const load = useCallback(
-    async (signal) => {
-      if (isNew) return;
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchAdminCompany(id, signal);
-        setCompany(result);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load company.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [id, isNew]
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
-  if (!isNew && !company) return <Missing section="companies" />;
-
-  if (editing) {
-    return (
-      <RecordForm
-        title={company ? "Edit company" : "New company"}
-        cancel={company ? () => setEditing(false) : null}
-        onSave={async (fields) => {
-          setSaving(true);
-          try {
-            if (company) {
-              const updated = await updateAdminCompany(company.id, fields);
-              setCompany(updated);
-              setEditing(false);
-              notify("Company updated.");
-            } else {
-              const created = await createAdminCompany(fields);
-              notify("Company created.");
-              router.replace(base + "/companies/" + created.id);
-            }
-          } catch (err) {
-            fail(err?.message || "Unable to save company.");
-            return err?.message || "Unable to save company.";
-          } finally {
-            setSaving(false);
-          }
-          return "";
-        }}
+        onSave={submit}
       >
         <Field label="Company name" name="name" defaultValue={company?.name || ""} required />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -203,11 +88,7 @@ function LiveCompanyDetail({ id }) {
             type="email"
             defaultValue={company?.contactEmail || ""}
           />
-          <Field
-            label="Contact phone"
-            name="contactPhone"
-            defaultValue={company?.contactPhone || ""}
-          />
+          <Field label="Contact phone" name="contactPhone" defaultValue={company?.contactPhone || ""} />
         </div>
         <Field
           label="Description"
@@ -225,11 +106,24 @@ function LiveCompanyDetail({ id }) {
         />
       </RecordForm>
     );
+
+  const active = company.status === "ACTIVE";
+  const verb = active ? "Deactivate" : "Activate";
+  const published = company.openings?.filter((o) => o.status === "PUBLISHED").length ?? 0;
+  async function toggleStatus() {
+    if (preview) return saveSample({ active: !active }, "Company status updated.");
+    setSaving(true);
+    try {
+      await updateAdminCompanyStatus(id, active ? "INACTIVE" : "ACTIVE");
+      notify("Company status updated.");
+      retry();
+    } catch (err) {
+      fail(err.message);
+      if ([401, 403, 409].includes(err.status)) retry();
+    } finally {
+      setSaving(false);
+    }
   }
-
-  const nextStatus = company.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-  const verb = company.status === "ACTIVE" ? "Deactivate" : "Activate";
-
   return (
     <div className="space-y-6">
       <Details
@@ -251,18 +145,12 @@ function LiveCompanyDetail({ id }) {
         <ConfirmAction
           label={verb}
           subject={company.name}
-          confirm={async () => {
-            setSaving(true);
-            try {
-              const updated = await updateAdminCompanyStatus(company.id, nextStatus);
-              setCompany(updated);
-              notify(`Company marked ${nextStatus.toLowerCase()}.`);
-            } catch (err) {
-              fail(err?.message || "Could not update company status.");
-            } finally {
-              setSaving(false);
-            }
-          }}
+          description={
+            active
+              ? `This company has ${published} published opening(s). Deactivation blocks new applications and publication. Existing openings and application history will be kept.`
+              : "Eligible published openings can accept applications again until their deadlines."
+          }
+          confirm={toggleStatus}
         />
       </Details>
       <section className="panel">
@@ -280,9 +168,11 @@ function LiveCompanyDetail({ id }) {
               </td>
               <td>{o.employmentType.replaceAll("_", " ")}</td>
               <td>{o.workMode}</td>
-              <td>{new Date(o.deadline).toLocaleDateString("en-IN")}</td>
+              <td>{new Date(o.deadline).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
               <td>
-                <Badge tone={o.status === "PUBLISHED" ? "green" : o.status === "DRAFT" ? "amber" : "gray"}>
+                <Badge
+                  tone={o.status === "PUBLISHED" ? "green" : o.status === "DRAFT" ? "amber" : "gray"}
+                >
                   {o.status}
                 </Badge>
               </td>
@@ -294,50 +184,20 @@ function LiveCompanyDetail({ id }) {
   );
 }
 
-function LiveCompanies({ params }) {
-  const { base } = useAdmin();
+export default function Companies({ params }) {
+  const { base, data, preview } = useAdmin();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
-  const [pageData, setPageData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
   const id = params?.id;
-
-  const load = useCallback(
-    async (signal) => {
-      if (id) return;
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchAdminCompaniesPage(
-          {
-            page: pageNumber,
-            pageSize: 8,
-            filters: { search: search.trim(), status },
-          },
-          signal
-        );
-        setPageData(result);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load companies.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [id, pageNumber, search, status]
+  const query = useMemo(
+    () => ({ page: pageNumber, pageSize: 8, filters: { search: search.trim(), status } }),
+    [pageNumber, search, status],
   );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  if (id) return <LiveCompanyDetail key={id} id={id} />;
-
+  const load = useCallback((signal) => fetchAdminCompaniesPage(query, signal), [query]);
+  const { data: result, error, loading, retry } = useAdminRequest(preview || id ? null : load);
+  if (id) return <CompanyDetail key={id} id={id} />;
+  const pageData = preview ? companyPage(data.companies, query) : result;
   return (
     <>
       <div className="heading">
@@ -346,12 +206,13 @@ function LiveCompanies({ params }) {
           Add company
         </Link>
       </div>
-      {error && <ErrorNotice retry={() => load()}>{error}</ErrorNotice>}
+      {error && <ErrorNotice retry={retry}>{error}</ErrorNotice>}
       <section className="panel">
         <div className="heading p-5">
           <Field
             label="Search companies"
             placeholder="Name, location or industry"
+            maxLength={120}
             value={search}
             onChange={(e) => {
               setPageNumber(1);
@@ -371,6 +232,16 @@ function LiveCompanies({ params }) {
               setStatus(e.target.value);
             }}
           />
+          <Action
+            secondary
+            onClick={() => {
+              setSearch("");
+              setStatus("");
+              setPageNumber(1);
+            }}
+          >
+            Clear filters
+          </Action>
         </div>
         {loading ? (
           <div className="p-5">
@@ -404,9 +275,4 @@ function LiveCompanies({ params }) {
       </section>
     </>
   );
-}
-
-export default function Companies({ params }) {
-  const { preview } = useAdmin();
-  return preview ? <PreviewCompanies params={params} /> : <LiveCompanies params={params} />;
 }

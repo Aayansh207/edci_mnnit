@@ -1,3 +1,4 @@
+import { sampleCompanies } from "./company-data.js";
 import { sampleData, withSampleProfiles } from "./sample-data.js";
 import { availableActions, reviewBatch } from "./sample-review.js";
 import { localDate } from "./dates.js";
@@ -32,7 +33,13 @@ function present(records) {
       allowedActions: availableActions(app),
     };
   });
-  return { ...records, openings, applications, openingStatuses: Object.keys(sampleActions) };
+  return {
+    ...records,
+    companies: sampleCompanies(records.companies, openings),
+    openings,
+    applications,
+    openingStatuses: Object.keys(sampleActions),
+  };
 }
 
 function changeRecord(records, { section, id, fields }) {

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Action, Dialog } from "@/components/shared/recruitment-ui";
+import { normalizeFieldErrors } from "@/lib/api-client";
 import { useAdmin } from "./workspace";
 
 export function useSaveRecord(section, record) {
@@ -25,12 +26,21 @@ export function useSaveRecord(section, record) {
 
 export function RecordForm({ title, cancel, onSave, children }) {
   const [error, setError] = useState("");
+  const [fields, setFields] = useState({});
+  const form = useRef(null);
+  const busy = useRef(false);
+  useEffect(() => {
+    const invalid = Object.keys(fields)
+      .map((key) => form.current.elements.namedItem(key))
+      .find(Boolean);
+    invalid?.focus();
+  }, [fields]);
   const router = useRouter();
   const pathname = usePathname();
   const { saving } = useAdmin();
   async function submit(event) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || busy.current) return;
     const values = {};
     for (const [name, value] of new FormData(event.currentTarget)) {
       values[name] = typeof value === "string" ? value.trim() : value;
@@ -40,15 +50,35 @@ export function RecordForm({ title, cancel, onSave, children }) {
         setError(
           "Enter a value for " +
             (("getAttribute" in field && field.getAttribute("aria-label")) || name) +
-            "."
+            ".",
         );
         return;
       }
     }
-    setError((await onSave(values)) || "");
+    busy.current = true;
+    setFields({});
+    setError("");
+    try {
+      setError((await onSave(values)) || "");
+    } catch (err) {
+      const messages = err.fields ?? normalizeFieldErrors(err.issues);
+      setFields(messages);
+      setError(
+        messages._form ||
+          (err.issues ? "Check the highlighted fields." : err.message) ||
+          "Could not save changes.",
+      );
+    } finally {
+      busy.current = false;
+    }
   }
   return (
-    <form onSubmit={submit} aria-busy={saving} className="panel mx-auto max-w-2xl space-y-5 p-6">
+    <form
+      ref={form}
+      onSubmit={submit}
+      aria-busy={saving}
+      className="panel mx-auto max-w-2xl space-y-5 p-6"
+    >
       <h1>{title}</h1>
       <fieldset disabled={saving} className="grid min-w-0 gap-5">
         {children}
@@ -56,6 +86,13 @@ export function RecordForm({ title, cancel, onSave, children }) {
       {error && (
         <p role="alert" className="text-sm text-rose-700">
           {error}
+          {Object.entries(fields)
+            .filter(([key]) => key !== "_form")
+            .map(([name, message]) => (
+              <span className="mt-1 block" key={name}>
+                {form.current?.elements.namedItem(name)?.getAttribute("aria-label") ?? name} — {message}
+              </span>
+            ))}
         </p>
       )}
       <div className="flex justify-end gap-3">
@@ -106,7 +143,7 @@ export function Details({ title, back, fields, children }) {
   );
 }
 
-export function ConfirmAction({ label, subject, confirm }) {
+export function ConfirmAction({ label, subject, confirm, description }) {
   const { saving } = useAdmin();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -117,6 +154,7 @@ export function ConfirmAction({ label, subject, confirm }) {
       </Action>
       {open && (
         <Dialog close={close} title={label + " " + subject + "?"}>
+          {description && <p className="mb-5 text-sm text-slate-600">{description}</p>}
           <div className="flex justify-end gap-3">
             <Action secondary onClick={close}>
               Cancel
