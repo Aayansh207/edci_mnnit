@@ -1,3 +1,5 @@
+import StudentNotificationsView from "@/features/student/student-notifications-view";
+
 export default function StudentNotificationsPage() {
   return (
     <div className="space-y-6">
@@ -11,12 +13,7 @@ export default function StudentNotificationsPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm text-slate-500">
-          You have no notifications right now.
-        </p>
-      </section>
+      <StudentNotificationsView />
     </div>
   );
 }
-

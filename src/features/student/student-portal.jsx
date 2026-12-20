@@ -1,9 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import ProfileRequired from "@/components/student/profile-required";
 import { UserButton } from "@clerk/nextjs";
-import { BriefcaseBusiness, CalendarDays, Files, ExternalLink } from "lucide-react";
-import { requestJson, requestPage, sendJson } from "@/lib/api-client";
+import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CalendarDays,
+  CheckCircle2,
+  Files,
+  ExternalLink,
+  RefreshCw,
+} from "lucide-react";
+import { requestJson, requestPage } from "@/lib/api-client";
 import { Action, Badge, DataTable, Dialog, Field } from "@/components/shared/recruitment-ui";
 import {
   EmptyState,
@@ -11,14 +21,20 @@ import {
   LoadingRecords,
   Notification,
 } from "@/components/shared/request-states";
+import { ApplyOpeningDialog } from "@/components/student/apply-opening-dialog";
+import {
+  ApplicationStatusBadge,
+  EligibilityBadge,
+} from "@/components/student/eligibility-badge";
+import { WithdrawApplicationDialog } from "@/components/student/withdraw-application-dialog";
+import {
+  canJoinInterview,
+  formatIstDate,
+  formatIstTimeRange,
+  getInterviewStatusTone,
+} from "@/features/student/recruitment-utils";
 
-function EligibilityBadge({ status }) {
-  const tone =
-    status === "ELIGIBLE" ? "green" : status === "NEEDS_REVIEW" ? "amber" : "red";
-  return <Badge tone={tone}>{String(status || "NOT_EVALUATED").replaceAll("_", " ")}</Badge>;
-}
-
-function OpportunitiesTab({ notify, fail }) {
+function OpportunitiesTab({ notify }) {
   const [search, setSearch] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [workMode, setWorkMode] = useState("");
@@ -28,9 +44,7 @@ function OpportunitiesTab({ notify, fail }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
-  const [resumes, setResumes] = useState([]);
-  const [resumeId, setResumeId] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [lastApplied, setLastApplied] = useState(null);
 
   const load = useCallback(
     async (signal) => {
@@ -51,12 +65,12 @@ function OpportunitiesTab({ notify, fail }) {
           },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setError(err?.message || "Could not load openings.");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [pageNumber, search, employmentType, workMode, eligibilityFilter]
@@ -68,34 +82,19 @@ function OpportunitiesTab({ notify, fail }) {
     return () => controller.abort();
   }, [load]);
 
-  async function openApplyModal(opening) {
-    setSelected(opening);
-    try {
-      const res = await requestJson("v1/student/resumes");
-      const list = res.data?.resumes || [];
-      setResumes(list);
-      const defaultResume = list.find((item) => item.isDefault) || list[0];
-      setResumeId(defaultResume?.id || "");
-    } catch (err) {
-      fail(err?.message || "Could not load your resumes.");
-    }
+  async function handleApplied(application) {
+    const openingTitle = selected?.title || "this opening";
+    setSelected(null);
+    setLastApplied(
+      application?.id
+        ? { id: application.id, title: openingTitle }
+        : null
+    );
+    notify(`Applied to ${openingTitle}.`);
+    await load();
   }
 
-  async function submitApplication(event) {
-    event.preventDefault();
-    if (!selected || !resumeId) return;
-    setSubmitting(true);
-    try {
-      await sendJson(`v1/student/openings/${selected.id}/apply`, "POST", { resumeId });
-      notify(`Applied to ${selected.title}.`);
-      setSelected(null);
-      await load();
-    } catch (err) {
-      fail(err?.message || "Unable to submit application.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  if (!loading && !error && pageData?.profileRequired) return <ProfileRequired />;
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
@@ -154,6 +153,34 @@ function OpportunitiesTab({ notify, fail }) {
         />
       </div>
 
+      {lastApplied && (
+        <div
+          role="status"
+          className="mx-5 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+        >
+          <span className="inline-flex items-center gap-2 font-medium">
+            <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+            Application submitted for {lastApplied.title}.
+          </span>
+          <div className="flex items-center gap-4">
+            <Link
+              href={`/student/applications/${lastApplied.id}`}
+              className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline hover:text-emerald-950"
+            >
+              View application
+              <ArrowUpRight size={15} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setLastApplied(null)}
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {error && (
         <div className="p-5">
           <ErrorNotice retry={() => load()}>{error}</ErrorNotice>
@@ -174,7 +201,12 @@ function OpportunitiesTab({ notify, fail }) {
             renderRow={(row) => (
               <>
                 <td>
-                  <strong className="text-slate-900">{row.title}</strong>
+                  <Link
+                    href={`/student/openings/${row.id}`}
+                    className="font-semibold text-slate-900 hover:text-indigo-700 hover:underline"
+                  >
+                    {row.title}
+                  </Link>
                   <p className="text-xs text-slate-500">
                     {row.employmentType.replaceAll("_", " ")}
                     {row.compensation ? ` · ${row.compensation}` : ""}
@@ -186,24 +218,42 @@ function OpportunitiesTab({ notify, fail }) {
                 </td>
                 <td>{row.workMode}</td>
                 <td>
-                  {new Date(row.deadline).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}{" "}
+                  {formatIstDate(row.deadline)}{" "}
                   <span className="text-xs text-slate-400">IST</span>
                 </td>
                 <td>
                   <EligibilityBadge status={row.eligibility?.status} />
                 </td>
                 <td>
-                  {row.application ? (
-                    <Badge tone="blue">{row.application.status.replaceAll("_", " ")}</Badge>
-                  ) : row.eligibility?.status === "INELIGIBLE" ? (
-                    <span className="text-xs text-rose-700">
-                      {row.eligibility?.reasons?.[0] || "Not eligible"}
-                    </span>
-                  ) : (
-                    <Action secondary onClick={() => openApplyModal(row)}>
-                      View & Apply
-                    </Action>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/student/openings/${row.id}`}
+                      className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      View Details
+                    </Link>
+                    {row.application ? (
+                      <Link
+                        href={`/student/applications/${row.application.id}`}
+                        className="inline-flex items-center hover:opacity-85"
+                        title="Open application details"
+                      >
+                        <ApplicationStatusBadge status={row.application.status} />
+                      </Link>
+                    ) : row.eligibility?.status !== "INELIGIBLE" && row.eligibility?.snapshot?.student?.academicRecordId === null ? (
+                      <Link href="/student/academics" className="font-semibold text-indigo-700 hover:underline">
+                        Add academic records
+                      </Link>
+                    ) : row.eligibility?.status === "INELIGIBLE" ? (
+                      <span className="max-w-44 truncate text-xs text-rose-700" title={row.eligibility?.reasons?.[0] || "Not eligible"}>
+                        {row.eligibility?.reasons?.[0] || "Not eligible"}
+                      </span>
+                    ) : (
+                      <Action secondary onClick={() => setSelected(row)}>
+                        Apply
+                      </Action>
+                    )}
+                  </div>
                 </td>
               </>
             )}
@@ -212,52 +262,11 @@ function OpportunitiesTab({ notify, fail }) {
       )}
 
       {selected && (
-        <Dialog title={selected.title} close={() => setSelected(null)}>
-          <div className="space-y-4 text-sm text-slate-700">
-            <p className="font-medium text-slate-900">
-              {selected.company?.name} · {selected.workMode} ·{" "}
-              {selected.location || selected.company?.location || "Location flexible"}
-            </p>
-            <p className="whitespace-pre-wrap">{selected.description}</p>
-            {selected.responsibilities && (
-              <div>
-                <h3 className="font-semibold text-slate-900">Responsibilities</h3>
-                <p className="whitespace-pre-wrap">{selected.responsibilities}</p>
-              </div>
-            )}
-            {selected.eligibility?.reasons?.length > 0 && (
-              <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-                <strong>Eligibility notes:</strong> {selected.eligibility.reasons.join("; ")}
-              </div>
-            )}
-            <form onSubmit={submitApplication} className="space-y-4 border-t border-slate-100 pt-4">
-              {resumes.length === 0 ? (
-                <p className="text-rose-700">
-                  Upload a PDF resume in your profile before submitting an application.
-                </p>
-              ) : (
-                <Field
-                  label="Select resume version"
-                  options={resumes.map((r) => ({
-                    value: r.id,
-                    label: r.isDefault ? `${r.title} (Default)` : r.title,
-                  }))}
-                  value={resumeId}
-                  onChange={(e) => setResumeId(e.target.value)}
-                  required
-                />
-              )}
-              <div className="flex justify-end gap-3">
-                <Action secondary onClick={() => setSelected(null)}>
-                  Cancel
-                </Action>
-                <Action type="submit" disabled={submitting || resumes.length === 0}>
-                  {submitting ? "Submitting…" : "Submit application"}
-                </Action>
-              </div>
-            </form>
-          </div>
-        </Dialog>
+        <ApplyOpeningDialog
+          opening={selected}
+          onClose={() => setSelected(null)}
+          onApplied={handleApplied}
+        />
       )}
     </section>
   );
@@ -270,8 +279,6 @@ function ApplicationsTab({ notify, fail }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [confirmWithdrawOpen, setConfirmWithdrawOpen] = useState(false);
-  const [withdrawRemarks, setWithdrawRemarks] = useState("");
-  const [withdrawing, setWithdrawing] = useState(false);
 
   const load = useCallback(
     async (signal) => {
@@ -283,12 +290,12 @@ function ApplicationsTab({ notify, fail }) {
           { page: pageNumber, pageSize: 8, filters: {} },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setError(err?.message || "Could not load applications.");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [pageNumber]
@@ -309,21 +316,11 @@ function ApplicationsTab({ notify, fail }) {
     }
   }
 
-  async function withdraw(id) {
-    setWithdrawing(true);
-    try {
-      const body = withdrawRemarks.trim() ? { remarks: withdrawRemarks.trim() } : {};
-      const res = await sendJson(`v1/student/applications/${id}/withdraw`, "POST", body);
-      setSelected(res.data?.application || null);
-      setConfirmWithdrawOpen(false);
-      setWithdrawRemarks("");
-      notify("Application withdrawn.");
-      await load();
-    } catch (err) {
-      fail(err?.message || "Unable to withdraw application.");
-    } finally {
-      setWithdrawing(false);
-    }
+  async function handleWithdrawn(updated) {
+    setSelected(updated);
+    setConfirmWithdrawOpen(false);
+    notify("Application withdrawn.");
+    await load();
   }
 
   if (loading) return <LoadingRecords />;
@@ -339,21 +336,34 @@ function ApplicationsTab({ notify, fail }) {
           empty="You have not submitted any recruitment applications yet."
           renderRow={(row) => (
             <>
-              <td className="font-medium text-slate-900">{row.opening?.title || "—"}</td>
+              <td className="font-medium text-slate-900">
+                <Link
+                  href={`/student/applications/${row.id}`}
+                  className="hover:text-indigo-700 hover:underline"
+                >
+                  {row.opening?.title || "—"}
+                </Link>
+              </td>
               <td>{row.opening?.company?.name || "—"}</td>
               <td>
                 <EligibilityBadge status={row.eligibilityStatus} />
               </td>
               <td>
-                <Badge tone={row.status === "REJECTED" || row.status === "WITHDRAWN" ? "gray" : "blue"}>
-                  {row.status.replaceAll("_", " ")}
-                </Badge>
+                <ApplicationStatusBadge status={row.status} />
               </td>
-              <td>{new Date(row.submittedAt).toLocaleDateString("en-IN")}</td>
+              <td>{formatIstDate(row.submittedAt)}</td>
               <td>
-                <Action secondary onClick={() => inspectApplication(row.id)}>
-                  Details
-                </Action>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/student/applications/${row.id}`}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    View Details
+                  </Link>
+                  <Action secondary onClick={() => inspectApplication(row.id)}>
+                    Quick view
+                  </Action>
+                </div>
               </td>
             </>
           )}
@@ -367,7 +377,7 @@ function ApplicationsTab({ notify, fail }) {
         >
           <div className="space-y-4 text-sm text-slate-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge>{selected.status.replaceAll("_", " ")}</Badge>
+              <ApplicationStatusBadge status={selected.status} />
               <EligibilityBadge status={selected.eligibilityStatus} />
             </div>
             {selected.resume?.downloadUrl && (
@@ -388,68 +398,39 @@ function ApplicationsTab({ notify, fail }) {
                   <li key={entry.id} className="flex justify-between gap-3 text-xs">
                     <span>{entry.newStatus.replaceAll("_", " ")}</span>
                     <span className="text-slate-500">
-                      {new Date(entry.createdAt).toLocaleDateString("en-IN")}
+                      {formatIstDate(entry.createdAt)}
                     </span>
                   </li>
                 ))}
               </ol>
             </div>
-            {selected.canWithdraw && (
-              <div className="flex justify-end border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <Link
+                href={`/student/applications/${selected.id}`}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:underline"
+              >
+                Open full details
+                <ArrowUpRight size={15} />
+              </Link>
+              {selected.canWithdraw && (
                 <Action
                   secondary
-                  disabled={withdrawing}
                   onClick={() => setConfirmWithdrawOpen(true)}
                 >
                   Withdraw application
                 </Action>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </Dialog>
       )}
 
       {selected && confirmWithdrawOpen && (
-        <Dialog
-          title="Confirm application withdrawal"
-          close={() => {
-            if (!withdrawing) {
-              setConfirmWithdrawOpen(false);
-              setWithdrawRemarks("");
-            }
-          }}
-        >
-          <div className="space-y-4 text-sm text-slate-700">
-            <p>
-              Are you sure you want to withdraw your application for{" "}
-              <strong>{selected.opening?.title || "this opening"}</strong>? Active scheduled
-              interviews will be cancelled and this action cannot be undone.
-            </p>
-            <Field
-              label="Withdrawal remarks (optional, max 2000 characters)"
-              multiline
-              rows={3}
-              maxLength={2000}
-              value={withdrawRemarks}
-              onChange={(e) => setWithdrawRemarks(e.target.value)}
-            />
-            <div className="flex justify-end gap-3">
-              <Action
-                secondary
-                disabled={withdrawing}
-                onClick={() => {
-                  setConfirmWithdrawOpen(false);
-                  setWithdrawRemarks("");
-                }}
-              >
-                Cancel
-              </Action>
-              <Action disabled={withdrawing} onClick={() => withdraw(selected.id)}>
-                {withdrawing ? "Withdrawing…" : "Confirm withdraw"}
-              </Action>
-            </div>
-          </div>
-        </Dialog>
+        <WithdrawApplicationDialog
+          application={selected}
+          onClose={() => setConfirmWithdrawOpen(false)}
+          onWithdrawn={handleWithdrawn}
+        />
       )}
     </section>
   );
@@ -459,11 +440,16 @@ function InterviewsTab() {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(
-    async (signal) => {
-      setLoading(true);
+    async (signal, { isRefresh = false } = {}) => {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       setError("");
       try {
         const result = await requestPage(
@@ -471,12 +457,16 @@ function InterviewsTab() {
           { page: pageNumber, pageSize: 8, filters: {} },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
+        setPageData(null);
         setError(err?.message || "Could not load interviews.");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [pageNumber]
@@ -493,54 +483,106 @@ function InterviewsTab() {
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <p className="text-xs font-medium text-slate-500">
+          All interview times are displayed in IST (Asia/Kolkata).
+        </p>
+        <Action
+          secondary
+          disabled={refreshing}
+          onClick={() => load(undefined, { isRefresh: true })}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+            {refreshing ? "Refreshing..." : "Refresh"}
+          </span>
+        </Action>
+      </div>
+
       {pageData && (
         <DataTable
-          headers={["Opening", "Round", "Time", "Mode", "Venue / Link", "Status"]}
+          headers={["Opening", "Round & Instructions", "Time (IST)", "Mode", "Venue / Link", "Status"]}
           page={pageData}
           onPageChange={setPageNumber}
           empty="No interviews scheduled yet."
-          renderRow={(row) => (
-            <>
-              <td>
-                <strong className="text-slate-900">{row.application?.opening?.title || "—"}</strong>
-                <p className="text-xs text-slate-500">
-                  {row.application?.opening?.company?.name || ""}
-                </p>
-              </td>
-              <td>
-                Round {row.roundNumber} · {row.title}
-              </td>
-              <td>{new Date(row.scheduledAt).toLocaleString("en-IN")}</td>
-              <td>{row.mode}</td>
-              <td>
-                {row.mode === "ONLINE" && row.meetingLink ? (
-                  <a
-                    href={row.meetingLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-indigo-700 hover:underline"
-                  >
-                    Join meeting
-                  </a>
-                ) : (
-                  row.venue || "—"
-                )}
-              </td>
-              <td>
-                <Badge
-                  tone={
-                    row.status === "COMPLETED"
-                      ? "green"
-                      : row.status === "CANCELLED"
-                        ? "gray"
-                        : "blue"
-                  }
-                >
-                  {row.status}
-                </Badge>
-              </td>
-            </>
-          )}
+          renderRow={(row) => {
+            const opening = row.application?.opening;
+            const openingId = opening?.id;
+            const applicationId = row.applicationId || row.application?.id;
+            const joinable = canJoinInterview(row);
+            const isCancelled = row.status === "CANCELLED";
+
+            return (
+              <>
+                <td>
+                  {openingId ? (
+                    <Link
+                      href={`/student/openings/${openingId}`}
+                      className="font-semibold text-slate-900 hover:text-indigo-700 hover:underline"
+                    >
+                      {opening?.title || "—"}
+                    </Link>
+                  ) : (
+                    <strong className="text-slate-900">{opening?.title || "—"}</strong>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    {opening?.company?.name || ""}
+                  </p>
+                  {applicationId && (
+                    <Link
+                      href={`/student/applications/${applicationId}`}
+                      className="mt-1 inline-flex items-center gap-0.5 text-xs font-medium text-indigo-600 hover:underline"
+                    >
+                      View application
+                      <ArrowUpRight size={12} />
+                    </Link>
+                  )}
+                </td>
+                <td className="max-w-xs">
+                  <p className="font-medium text-slate-900">
+                    Round {row.roundNumber} · {row.title}
+                  </p>
+                  {row.instructions && (
+                    <p className="mt-1 whitespace-pre-line text-xs text-slate-500">
+                      {row.instructions}
+                    </p>
+                  )}
+                </td>
+                <td className="whitespace-nowrap text-xs text-slate-700">
+                  {formatIstTimeRange(row.scheduledAt, row.endAt)}
+                </td>
+                <td>{row.mode}</td>
+                <td>
+                  {isCancelled ? (
+                    <span className="text-xs text-slate-400">Cancelled</span>
+                  ) : row.mode === "ONLINE" ? (
+                    joinable ? (
+                      <a
+                        href={row.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-indigo-700 hover:underline"
+                      >
+                        Join meeting
+                        <ExternalLink size={13} />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-slate-500">
+                        {row.status === "COMPLETED" ? "Completed" : "Link pending"}
+                      </span>
+                    )
+                  ) : (
+                    <span className="text-xs text-slate-700">{row.venue || "—"}</span>
+                  )}
+                </td>
+                <td>
+                  <Badge tone={getInterviewStatusTone(row.status)}>
+                    {row.status}
+                  </Badge>
+                </td>
+              </>
+            );
+          }}
         />
       )}
     </section>

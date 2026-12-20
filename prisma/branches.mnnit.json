@@ -1,0 +1,13 @@
+[
+  { "code": "CSE", "name": "Computer Science and Engineering" },
+  { "code": "MNC", "name": "Mathematics and Computing" },
+  { "code": "ECE", "name": "Electronics and Communication Engineering" },
+  { "code": "EE", "name": "Electrical Engineering" },
+  { "code": "ECM", "name": "Engineering and Computational Mechanics" },
+  { "code": "ME", "name": "Mechanical Engineering" },
+  { "code": "CHE", "name": "Chemical Engineering" },
+  { "code": "CE", "name": "Civil Engineering" },
+  { "code": "MTE", "name": "Materials Engineering" },
+  { "code": "BT", "name": "Biotechnology" },
+  { "code": "PIE", "name": "Production and Industrial Engineering" }
+]

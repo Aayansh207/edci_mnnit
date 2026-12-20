@@ -773,9 +773,17 @@ export async function addInterviewFeedback({ interviewId, user, payload }) {
  * Internal feedback is never queried or returned.
  */
 export async function listStudentInterviews({ studentId, query }) {
-  const { page = 1, pageSize = 10, status } = query;
+  const { page = 1, pageSize = 10, status, upcoming } = query;
+  const now = new Date();
   const where = {
     application: { studentId },
+    ...(upcoming && {
+      AND: [{ status: { in: ["SCHEDULED", "RESCHEDULED"] } }],
+      OR: [
+        { scheduledAt: { gte: now } },
+        { endAt: { gt: now } },
+      ],
+    }),
     ...(status ? { status } : {}),
   };
 

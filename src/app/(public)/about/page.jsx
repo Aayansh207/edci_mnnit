@@ -103,7 +103,7 @@ export default function AboutPage() {
               href="/sign-up"
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-900 px-6 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
             >
-              Join Talent Bridge
+              Apply Now
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
@@ -216,7 +216,7 @@ export default function AboutPage() {
               href="/programs"
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
             >
-              Learn about incubation
+              Learn about incubation programs
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -246,7 +246,7 @@ export default function AboutPage() {
                 href="/contact"
                 className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-purple-700 hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-200"
               >
-                Send an enquiry
+               contact us
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

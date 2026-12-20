@@ -18,6 +18,8 @@ import {
   User,
   X,
 } from "lucide-react";
+import { requestJson } from "@/lib/api-client";
+import { NOTIFICATIONS_UPDATED_EVENT } from "@/features/student/notifications-utils";
 
 const NAV_ITEMS = [
   { slug: "dashboard", href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -132,6 +134,44 @@ function Sidebar({ current }) {
 export default function StudentShell({ user, children }) {
   const pathname = usePathname();
   const current = pathname.split("/")[2] || "dashboard";
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadUnreadCount() {
+      try {
+        const res = await requestJson("v1/student/notifications?page=1&pageSize=1", {
+          signal: controller.signal,
+        });
+        const nextCount = Number(res?.data?.unreadCount);
+        if (Number.isInteger(nextCount) && nextCount >= 0) {
+          setUnreadCount(nextCount);
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+
+    loadUnreadCount();
+    return () => controller.abort();
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleNotificationsUpdated(event) {
+      const nextCount = Number(event?.detail?.unreadCount);
+      if (Number.isInteger(nextCount) && nextCount >= 0) {
+        setUnreadCount(nextCount);
+      }
+    }
+
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleNotificationsUpdated);
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleNotificationsUpdated);
+    };
+  }, []);
+
+  const badgeLabel = unreadCount > 99 ? "99+" : String(unreadCount);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb] font-sans text-slate-900">
@@ -154,10 +194,22 @@ export default function StudentShell({ user, children }) {
           <div className="ml-auto flex items-center gap-4">
             <Link
               href="/student/notifications"
-              aria-label="Notifications"
-              className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications (${unreadCount} unread)`
+                  : "Notifications"
+              }
+              className="relative grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               <Bell size={17} />
+              {unreadCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white ring-2 ring-white"
+                >
+                  {badgeLabel}
+                </span>
+              )}
             </Link>
 
             <div className="hidden text-right sm:block">

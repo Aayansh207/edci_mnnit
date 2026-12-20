@@ -2,18 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 
-const DEFAULT_BRANCHES = [
-  { code: "CSE", name: "Computer Science and Engineering" },
-  { code: "IT", name: "Information Technology" },
-  { code: "ECE", name: "Electronics and Communication Engineering" },
-  { code: "EE", name: "Electrical Engineering" },
-  { code: "ME", name: "Mechanical Engineering" },
-  { code: "CE", name: "Civil Engineering" },
-  { code: "CHE", name: "Chemical Engineering" },
-  { code: "BT", name: "Biotechnology" },
-  { code: "PIE", name: "Production and Industrial Engineering" },
-  { code: "ECM", name: "Engineering and Computational Mechanics" },
-];
+import DEFAULT_BRANCHES from "./branches.mnnit.json" with { type: "json" };
 
 /**
  * Repeatable, idempotent branch import keyed by unique branch code.
