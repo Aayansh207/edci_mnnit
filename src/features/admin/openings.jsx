@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Action, Badge, DataTable, Dialog, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { useAdmin } from "./workspace";
-import { localDate } from "./dates";
+import { istDay } from "./dates";
 import { PaginatedSearchSelect } from "./paginated-select";
 import { RecordForm, ConfirmAction, Details, Missing, useSaveRecord } from "./records";
 import {
@@ -19,288 +19,111 @@ import {
   updateAdminOpening,
 } from "./admin-api-service";
 
-function PreviewOpening({ opening }) {
-  const { base, data, permissions } = useAdmin();
-  const [editing, setEditing] = useState(!opening);
+import { useAdminRequest } from "./use-admin-request";
+import { companyPage } from "./company-data";
+import {
+  openingDiff,
+  criteriaChanges,
+  sampleOpening,
+  sampleOpeningsPage,
+  employmentTypes,
+  workModes,
+  sampleOpeningFields,
+} from "./opening-data";
 
-  const save = useSaveRecord("openings", opening);
-
-  const choices = data.companies
-    .filter((c) => c.active || c.id === opening?.companyId)
-    .map((c) => ({ label: c.name, value: c.id }));
-  if (editing)
-    return (
-      <RecordForm
-        title={opening ? "Edit opening" : "New opening"}
-        cancel={opening ? () => setEditing(false) : null}
-        onSave={async (fields) => {
-          if (!data.companies.find((c) => c.id === fields.companyId)?.active)
-            return "Choose an active company.";
-          if (
-            (await save({ status: opening?.status || "Draft", ...fields }, "Opening saved.")) &&
-            opening
-          )
-            setEditing(false);
-        }}
-      >
-        <Field label="Title" name="title" defaultValue={opening?.title} required />
-        <Field
-          label="Company"
-          name="companyId"
-          options={[{ value: "", label: "Choose a company" }, ...choices]}
-          defaultValue={opening?.companyId}
-          required
-        />
-        <Field
-          label="Description"
-          name="description"
-          multiline
-          rows={4}
-          defaultValue={opening?.description}
-          required
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="Employment type"
-            name="type"
-            options={["Internship", "Full-time", "Part-time"]}
-            defaultValue={opening?.type}
-          />
-          <Field
-            label="Work mode"
-            name="mode"
-            options={["On-site", "Hybrid", "Remote"]}
-            defaultValue={opening?.mode}
-          />
-          <Field label="Location" name="location" required defaultValue={opening?.location} />
-          <Field
-            label="Deadline"
-            name="deadline"
-            type="date"
-            required
-            min={localDate(new Date())}
-            defaultValue={opening?.deadline}
-          />
-        </div>
-        <Field
-          label="Eligibility criteria"
-          name="eligibility"
-          required
-          multiline
-          defaultValue={opening?.eligibility}
-        />
-      </RecordForm>
-    );
-  return (
-    <Details
-      title={opening.title}
-      back={base + "/openings"}
-      fields={{
-        Company: opening.company,
-        Status: opening.status,
-        Description: opening.description,
-        Type: opening.type,
-        Mode: opening.mode,
-        Location: opening.location,
-        Deadline: opening.deadline,
-        Eligibility: opening.eligibility,
-      }}
-    >
-      {permissions.manageOpenings && !["Closed", "Archived"].includes(opening.status) && (
-        <Action onClick={() => setEditing(true)}>Edit opening</Action>
-      )}
-      {opening.allowedActions
-        .filter(
-          ({ label }) => permissions.manageOpenings && (label !== "Archive" || permissions.archive)
-        )
-        .map(({ label, status }) => (
-          <ConfirmAction
-            key={label}
-            label={label}
-            subject={opening.title}
-            confirm={() => save({ status }, "Opening status updated.")}
-          />
-        ))}
-    </Details>
+function useCompanies(activeOnly = false) {
+  const { preview, data } = useAdmin();
+  return useCallback(
+    ({ page, pageSize, search }, signal) => {
+      const query = { page, pageSize, filters: { search, status: activeOnly ? "ACTIVE" : "" } };
+      return preview ? companyPage(data.companies, query) : fetchAdminCompaniesPage(query, signal);
+    },
+    [preview, data, activeOnly],
   );
 }
-
-function PreviewOpenings({ params }) {
-  const { base, data, permissions } = useAdmin();
-  const [status, setStatus] = useState("All");
-  const id = params?.id;
-  if (id) {
-    const opening = data.openings.find((o) => o.id === id);
-    if (!opening && id !== "new") return <Missing section="openings" />;
-    return <PreviewOpening key={id} opening={opening} />;
-  }
-  const rows = data.openings.filter((o) => status === "All" || status === o.status);
-  return (
-    <>
-      <div className="heading">
-        <h1>Openings</h1>
-        {permissions.create.includes("openings") && (
-          <Link className="create" href={base + "/openings/new"}>
-            New opening
-          </Link>
-        )}
-      </div>
-      <section className="panel">
-        <div className="max-w-xs p-5">
-          <Field
-            label="Status"
-            options={["All", ...data.openingStatuses]}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          />
-        </div>
-        <DataTable
-          key={status}
-          headers={["Title", "Company", "Type", "Deadline", "Status"]}
-          rows={rows}
-          renderRow={(o) => (
-            <>
-              <td>
-                <Link className="text-link" href={base + "/openings/" + o.id}>
-                  {o.title}
-                </Link>
-              </td>
-              <td>{o.company}</td>
-              <td>{o.type}</td>
-              <td>{o.deadline}</td>
-              <td>
-                <Badge
-                  tone={o.status === "Published" ? "green" : o.status === "Draft" ? "amber" : "gray"}
-                >
-                  {o.status}
-                </Badge>
-              </td>
-            </>
-          )}
-        />
-      </section>
-    </>
-  );
-}
-
-function formatDateInput(iso) {
-  if (!iso) return "";
-  // Format in institute timezone (Asia/Kolkata) so date-only IST deadlines round-trip accurately
-  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-}
-
 function formatDeadlineDisplay(iso) {
   if (!iso) return "—";
   return `${new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })} (IST)`;
 }
 
-function arraysEqualSorted(a = [], b = []) {
-  const left = [...new Set(a)].sort();
-  const right = [...new Set(b)].sort();
-  return left.length === right.length && left.every((val, idx) => val === right[idx]);
-}
-
-function LiveOpeningDetail({ id }) {
-  const { base, permissions, setSaving, notify, fail } = useAdmin();
-  const router = useRouter();
-  const isNew = id === "new";
-  const [opening, setOpening] = useState(null);
-  const [branches, setBranches] = useState([]);
-  const [selectedBranches, setSelectedBranches] = useState([]);
-  const [companyId, setCompanyId] = useState("");
-  const [companyLabel, setCompanyLabel] = useState("");
-  const [pendingClearConfirm, setPendingClearConfirm] = useState(null);
-  const [editing, setEditing] = useState(isNew);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const fetchCompanyOptions = useCallback(
-    ({ page, pageSize, search }, signal) =>
-      fetchAdminCompaniesPage({ page, pageSize, filters: { search } }, signal),
-    []
-  );
-
+function OpeningDetail({ id }) {
+  const { preview, data } = useAdmin();
   const load = useCallback(
     async (signal) => {
-      setLoading(true);
-      setError("");
-      try {
-        const [openingRes, branchesRes] = await Promise.all([
-          isNew ? Promise.resolve(null) : fetchAdminOpening(id, signal),
-          fetchBranches(signal),
-        ]);
-        setOpening(openingRes);
-        setBranches(branchesRes || []);
-        if (openingRes) {
-          setSelectedBranches((openingRes.eligibleBranches || []).map((b) => b.id));
-          setCompanyId(openingRes.companyId || "");
-          setCompanyLabel(
-            openingRes.company
-              ? openingRes.company.status === "ACTIVE"
-                ? openingRes.company.name
-                : `${openingRes.company.name} (Inactive)`
-              : ""
-          );
-        }
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load opening details.");
-      } finally {
-        setLoading(false);
-      }
+      const [opening, branches] = await Promise.all([
+        id === "new" ? null : fetchAdminOpening(id, signal),
+        fetchBranches(signal),
+      ]);
+      return { opening, branches };
     },
-    [id, isNew]
+    [id],
   );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  const executeSave = useCallback(
-    async (payload) => {
-      setSaving(true);
-      try {
-        if (opening) {
-          if (Object.keys(payload).length === 0) {
-            setEditing(false);
-            return "";
-          }
-          const updated = await updateAdminOpening(opening.id, payload);
-          setOpening(updated);
-          setSelectedBranches((updated.eligibleBranches || []).map((b) => b.id));
-          setCompanyId(updated.companyId || "");
-          setCompanyLabel(
-            updated.company
-              ? updated.company.status === "ACTIVE"
-                ? updated.company.name
-                : `${updated.company.name} (Inactive)`
-              : ""
-          );
-          setEditing(false);
-          notify("Opening updated.");
-        } else {
-          const created = await createAdminOpening(payload);
-          notify("Opening created as draft.");
-          router.replace(base + "/openings/" + created.id);
-        }
-      } catch (err) {
-        fail(err?.message || "Unable to save opening.");
-        return err?.message || "Unable to save opening.";
-      } finally {
-        setSaving(false);
-      }
-      return "";
-    },
-    [base, fail, notify, opening, router, setSaving]
-  );
-
+  const { data: result, error, loading, retry } = useAdminRequest(preview ? null : load);
   if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
-  if (!isNew && !opening) return <Missing section="openings" />;
+  if (error) return <ErrorNotice retry={retry}>{error.message}</ErrorNotice>;
+  const opening = preview ? sampleOpening(data, id) : result.opening;
+  if (id !== "new" && !opening) return <Missing section="openings" />;
+  return (
+    <OpeningRecord
+      opening={opening}
+      branches={preview ? data.branches : result.branches}
+      reload={retry}
+    />
+  );
+}
 
-  if (editing) {
+function OpeningRecord({ opening, branches, reload }) {
+  const { base, permissions, preview, setSaving, notify, fail, saving } = useAdmin();
+  const router = useRouter();
+  const saveSample = useSaveRecord("openings", opening);
+  const existingBranches = (opening?.eligibleBranches ?? []).map((b) => b.id);
+  const [selectedBranches, setSelectedBranches] = useState(existingBranches);
+  const [companyId, setCompanyId] = useState(opening?.companyId ?? "");
+  const [companyLabel, setCompanyLabel] = useState(opening?.company?.name ?? "");
+  const [pending, setPending] = useState(null);
+  const [editing, setEditing] = useState(!opening);
+  const fetchCompanyOptions = useCompanies(true);
+  async function executeSave(payload) {
+    if (preview) {
+      const saved = await saveSample(sampleOpeningFields(payload, opening), "Opening saved.");
+      if (saved && opening) setEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      if (opening) {
+        await updateAdminOpening(opening.id, payload);
+        notify("Opening updated.");
+        reload();
+      } else {
+        const created = await createAdminOpening(payload);
+        notify("Opening created as draft.");
+        router.replace(base + "/openings/" + created.id);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function transition({ action, targetStatus }) {
+    if (preview) {
+      const status = targetStatus[0] + targetStatus.slice(1).toLowerCase();
+      await saveSample({ status }, "Opening status updated.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await transitionAdminOpening(opening.id, action);
+      notify("Opening status updated.");
+    } catch (err) {
+      fail(err.message || "Could not update opening status.");
+    } finally {
+      setSaving(false);
+      reload();
+    }
+  }
+
+  if (editing)
     return (
       <>
         <RecordForm
@@ -309,27 +132,31 @@ function LiveOpeningDetail({ id }) {
             opening
               ? () => {
                   setEditing(false);
-                  setSelectedBranches((opening.eligibleBranches || []).map((b) => b.id));
-                  setCompanyId(opening.companyId || "");
-                  setCompanyLabel(
-                    opening.company
-                      ? opening.company.status === "ACTIVE"
-                        ? opening.company.name
-                        : `${opening.company.name} (Inactive)`
-                      : ""
-                  );
+                  setSelectedBranches(existingBranches);
+                  setCompanyId(opening.companyId);
+                  setCompanyLabel(opening.company?.name ?? "");
                 }
               : null
           }
           onSave={async (fields) => {
+            if (fields.deadline < istDay()) return "Choose a deadline today or later in IST.";
             if (!companyId) {
               return "Choose a company.";
             }
 
+            if (
+              opening?.company?.status === "INACTIVE" &&
+              companyId === opening.companyId &&
+              opening.status === "PUBLISHED"
+            )
+              return "Choose an active company for this published opening.";
             // Strict batch-year parsing so invalid tokens are never silently dropped
             let batchYears = [];
             if (fields.eligibleBatchYears && fields.eligibleBatchYears.trim() !== "") {
-              const tokens = fields.eligibleBatchYears.split(",").map((item) => item.trim()).filter(Boolean);
+              const tokens = fields.eligibleBatchYears
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean);
               const parsed = [];
               for (const token of tokens) {
                 if (!/^\d{4}$/.test(token)) {
@@ -376,67 +203,24 @@ function LiveOpeningDetail({ id }) {
               return executeSave(fullPayload);
             }
 
-            // Build minimal diff payload so untouched fields (including criteria arrays) are omitted
-            const diff = {};
-            const scalarKeys = [
-              "companyId",
-              "title",
-              "description",
-              "responsibilities",
-              "qualifications",
-              "employmentType",
-              "workMode",
-              "location",
-              "compensation",
-              "minCgpa",
-              "maxBacklogs",
-              "minSemester",
-              "maxSemester",
-              "vacancies",
-              "additionalInstructions",
-            ];
-            for (const key of scalarKeys) {
-              const current = opening[key] ?? null;
-              if (fullPayload[key] !== current) {
-                diff[key] = fullPayload[key];
-              }
+            const diff = openingDiff(opening, fullPayload);
+            if (!Object.keys(diff).length) return "Change at least one field before saving.";
+            const changes = criteriaChanges(opening, diff, branches);
+            if (changes.length) {
+              setPending({ payload: diff, changes });
+              return;
             }
-            if (fullPayload.deadline !== formatDateInput(opening.deadline)) {
-              diff.deadline = fullPayload.deadline;
-            }
-            const existingYears = opening.eligibleBatchYears || [];
-            if (!arraysEqualSorted(fullPayload.eligibleBatchYears, existingYears)) {
-              diff.eligibleBatchYears = fullPayload.eligibleBatchYears;
-            }
-            const existingBranchIds = (opening.eligibleBranches || []).map((b) => b.id);
-            if (!arraysEqualSorted(fullPayload.eligibleBranchIds, existingBranchIds)) {
-              diff.eligibleBranchIds = fullPayload.eligibleBranchIds;
-            }
-
-            const clearingBranches =
-              existingBranchIds.length > 0 &&
-              diff.eligibleBranchIds !== undefined &&
-              diff.eligibleBranchIds.length === 0;
-            const clearingYears =
-              existingYears.length > 0 &&
-              diff.eligibleBatchYears !== undefined &&
-              diff.eligibleBatchYears.length === 0;
-
-            if (clearingBranches || clearingYears) {
-              setPendingClearConfirm({
-                payload: diff,
-                impacts: [
-                  clearingBranches ? "All active branches will become eligible." : null,
-                  clearingYears ? "All graduation batch years will become eligible." : null,
-                ].filter(Boolean),
-              });
-              return "";
-            }
-
             return executeSave(diff);
           }}
         >
-          <Field label="Title" name="title" defaultValue={opening?.title || ""} required />
+          <Field
+            label="Title"
+            name="title"
+            minLength={2}
+            maxLength={160}
+            defaultValue={opening?.title || ""}
+            required
+          />
           <PaginatedSearchSelect
             label="Company"
             name="companyId"
@@ -451,17 +235,15 @@ function LiveOpeningDetail({ id }) {
             onChange={(nextId, item) => {
               setCompanyId(nextId);
               setCompanyLabel(
-                item
-                  ? item.status === "ACTIVE"
-                    ? item.name
-                    : `${item.name} (Inactive)`
-                  : ""
+                item ? (item.status === "ACTIVE" ? item.name : `${item.name} (Inactive)`) : "",
               );
             }}
           />
           <Field
             label="Description"
             name="description"
+            minLength={5}
+            maxLength={10000}
             multiline
             rows={4}
             defaultValue={opening?.description || ""}
@@ -471,22 +253,13 @@ function LiveOpeningDetail({ id }) {
             <Field
               label="Employment type"
               name="employmentType"
-              options={[
-                { value: "INTERN", label: "Internship" },
-                { value: "FULL_TIME", label: "Full-time" },
-                { value: "PART_TIME", label: "Part-time" },
-                { value: "CONTRACT", label: "Contract" },
-              ]}
+              options={employmentTypes}
               defaultValue={opening?.employmentType || "INTERN"}
             />
             <Field
               label="Work mode"
               name="workMode"
-              options={[
-                { value: "ONSITE", label: "On-site" },
-                { value: "HYBRID", label: "Hybrid" },
-                { value: "REMOTE", label: "Remote" },
-              ]}
+              options={workModes}
               defaultValue={opening?.workMode || "ONSITE"}
             />
             <Field label="Location" name="location" defaultValue={opening?.location || ""} />
@@ -496,8 +269,8 @@ function LiveOpeningDetail({ id }) {
               name="deadline"
               type="date"
               required
-              min={localDate(new Date())}
-              defaultValue={formatDateInput(opening?.deadline)}
+              min={istDay()}
+              defaultValue={opening ? istDay(opening.deadline) : ""}
             />
             <Field
               label="Vacancies"
@@ -560,7 +333,7 @@ function LiveOpeningDetail({ id }) {
                         setSelectedBranches((prev) =>
                           event.target.checked
                             ? [...prev, branch.id]
-                            : prev.filter((item) => item !== branch.id)
+                            : prev.filter((item) => item !== branch.id),
                         );
                       }}
                     />
@@ -592,28 +365,36 @@ function LiveOpeningDetail({ id }) {
             defaultValue={opening?.additionalInstructions || ""}
           />
         </RecordForm>
-        {pendingClearConfirm && (
-          <Dialog
-            title="Confirm eligibility widening"
-            close={() => setPendingClearConfirm(null)}
-          >
-            <p className="mb-3 text-sm text-slate-700">
-              Clearing these restrictions will widen who qualifies for this opening:
+
+        {pending && (
+          <Dialog title="Review eligibility changes" close={() => setPending(null)}>
+            <p className="text-sm text-slate-600">
+              {opening.applicationsCount ?? 0} applications on file. Existing application snapshots will
+              be preserved.
             </p>
-            <ul className="mb-5 list-disc space-y-1 pl-5 text-sm font-medium text-amber-900">
-              {pendingClearConfirm.impacts.map((impact) => (
-                <li key={impact}>{impact}</li>
+            <dl className="my-4 divide-y text-sm">
+              {pending.changes.map(({ label, before, after }) => (
+                <div key={label} className="py-3">
+                  <dt className="font-medium">{label}</dt>
+                  <dd className="break-words">
+                    {before} → {after}
+                  </dd>
+                </div>
               ))}
-            </ul>
-            <div className="flex justify-end gap-3">
-              <Action secondary onClick={() => setPendingClearConfirm(null)}>
+            </dl>
+            <div className="flex justify-end gap-2">
+              <Action secondary disabled={saving} onClick={() => setPending(null)}>
                 Cancel
               </Action>
               <Action
+                disabled={saving}
                 onClick={async () => {
-                  const payload = pendingClearConfirm.payload;
-                  setPendingClearConfirm(null);
-                  await executeSave(payload);
+                  setPending(null);
+                  try {
+                    await executeSave(pending.payload);
+                  } catch (err) {
+                    fail([err.message, ...Object.values(err.fields ?? {})].join(" "));
+                  }
                 }}
               >
                 Confirm update
@@ -623,8 +404,6 @@ function LiveOpeningDetail({ id }) {
         )}
       </>
     );
-  }
-
   const branchSummary = opening.eligibleBranches?.length
     ? opening.eligibleBranches.map((b) => b.code).join(", ")
     : "All branches";
@@ -664,75 +443,39 @@ function LiveOpeningDetail({ id }) {
       )}
       {(opening.allowedActions || [])
         .filter(
-          ({ action }) => permissions.manageOpenings && (action !== "archive" || permissions.archive)
+          ({ action }) => permissions.manageOpenings && (action !== "archive" || permissions.archive),
         )
-        .map(({ action, label }) => (
+
+        .map((item) => (
           <ConfirmAction
-            key={action}
-            label={label}
+            key={item.action}
+            label={item.label}
             subject={opening.title}
-            confirm={async () => {
-              setSaving(true);
-              try {
-                const updated = await transitionAdminOpening(opening.id, action);
-                setOpening(updated);
-                notify(`Opening ${label.toLowerCase()}d.`);
-              } catch (err) {
-                fail(err?.message || "Could not update opening status.");
-              } finally {
-                setSaving(false);
-              }
-            }}
+            confirm={() => transition(item)}
           />
         ))}
     </Details>
   );
 }
 
-function LiveOpenings({ params }) {
-  const { base, permissions } = useAdmin();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+export default function Openings({ params }) {
+  const { base, permissions, preview, data } = useAdmin();
+  const [filters, setFilters] = useState({});
   const [pageNumber, setPageNumber] = useState(1);
-  const [pageData, setPageData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
+  const fetchCompanyOptions = useCompanies();
   const id = params?.id;
-
-  const load = useCallback(
-    async (signal) => {
-      if (id) return;
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchAdminOpeningsPage(
-          {
-            page: pageNumber,
-            pageSize: 8,
-            filters: { search: search.trim(), status },
-          },
-          signal
-        );
-        setPageData(result);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load openings.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [id, pageNumber, search, status]
+  const query = useMemo(
+    () => ({ page: pageNumber, pageSize: 8, filters: { ...filters, search: filters.search?.trim() } }),
+    [filters, pageNumber],
   );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  if (id) return <LiveOpeningDetail key={id} id={id} />;
-
+  const load = useCallback((signal) => fetchAdminOpeningsPage(query, signal), [query]);
+  const { data: result, loading, error, retry } = useAdminRequest(preview || id ? null : load);
+  if (id) return <OpeningDetail key={id} id={id} />;
+  const pageData = preview ? sampleOpeningsPage(data, query) : result;
+  function change(name, value) {
+    setFilters((prev) => ({ ...prev, [name]: value }));
+    setPageNumber(1);
+  }
   return (
     <>
       <div className="heading">
@@ -743,17 +486,22 @@ function LiveOpenings({ params }) {
           </Link>
         )}
       </div>
-      {error && <ErrorNotice retry={() => load()}>{error}</ErrorNotice>}
+      {error && <ErrorNotice retry={retry}>{error.message}</ErrorNotice>}
       <section className="panel">
-        <div className="heading p-5">
+        <div className="grid items-end gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
           <Field
             label="Search openings"
             placeholder="Title, company or location"
-            value={search}
-            onChange={(e) => {
-              setPageNumber(1);
-              setSearch(e.target.value);
-            }}
+            maxLength={120}
+            value={filters.search ?? ""}
+            onChange={(e) => change("search", e.target.value)}
+          />
+          <PaginatedSearchSelect
+            label="Company"
+            allLabel="All companies"
+            value={filters.companyId ?? ""}
+            onChange={(id) => change("companyId", id)}
+            fetchPage={fetchCompanyOptions}
           />
           <Field
             label="Status"
@@ -765,12 +513,30 @@ function LiveOpenings({ params }) {
               { value: "CLOSED", label: "Closed" },
               { value: "ARCHIVED", label: "Archived" },
             ]}
-            value={status}
-            onChange={(e) => {
-              setPageNumber(1);
-              setStatus(e.target.value);
-            }}
+            value={filters.status ?? ""}
+            onChange={(e) => change("status", e.target.value)}
           />
+          <Field
+            label="Employment type"
+            options={[{ value: "", label: "All types" }, ...employmentTypes]}
+            value={filters.employmentType ?? ""}
+            onChange={(e) => change("employmentType", e.target.value)}
+          />
+          <Field
+            label="Work mode"
+            options={[{ value: "", label: "All modes" }, ...workModes]}
+            value={filters.workMode ?? ""}
+            onChange={(e) => change("workMode", e.target.value)}
+          />
+          <Action
+            secondary
+            onClick={() => {
+              setPageNumber(1);
+              setFilters({});
+            }}
+          >
+            Clear filters
+          </Action>
         </div>
         {loading ? (
           <div className="p-5">
@@ -779,7 +545,7 @@ function LiveOpenings({ params }) {
         ) : (
           pageData && (
             <DataTable
-              headers={["Title", "Company", "Type", "Deadline", "Applications", "Status"]}
+              headers={["Title", "Company", "Type", "Work mode", "Deadline", "Applications", "Status"]}
               page={pageData}
               onPageChange={setPageNumber}
               renderRow={(o) => (
@@ -791,6 +557,7 @@ function LiveOpenings({ params }) {
                   </td>
                   <td>{o.company?.name || "—"}</td>
                   <td>{o.employmentType.replaceAll("_", " ")}</td>
+                  <td>{o.workMode}</td>
                   <td>{formatDeadlineDisplay(o.deadline)}</td>
                   <td>{o.applicationsCount ?? 0}</td>
                   <td>
@@ -808,9 +575,4 @@ function LiveOpenings({ params }) {
       </section>
     </>
   );
-}
-
-export default function Openings({ params }) {
-  const { preview } = useAdmin();
-  return preview ? <PreviewOpenings params={params} /> : <LiveOpenings params={params} />;
 }

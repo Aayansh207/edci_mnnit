@@ -11,3 +11,9 @@ const indiaTime = new Intl.DateTimeFormat("en-IN", {
 export function formatIST(value) {
   return indiaTime.format(new Date(value)) + " IST";
 }
+
+/** @param {Date|string} [value] */
+export function istDay(value = new Date()) {
+  const date = new Date(value);
+  return new Date(date.getTime() + 330 * 60000).toISOString().slice(0, 10);
+}

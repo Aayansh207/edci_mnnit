@@ -1,7 +1,7 @@
 import { sampleCompanies } from "./company-data.js";
 import { sampleData, withSampleProfiles } from "./sample-data.js";
 import { availableActions, reviewBatch } from "./sample-review.js";
-import { localDate } from "./dates.js";
+import { istDay, localDate } from "./dates.js";
 import { ApiError } from "../../lib/api-client.js";
 import { correctSampleStudent } from "./sample-students.js";
 
@@ -57,7 +57,7 @@ function changeRecord(records, { section, id, fields }) {
   }
   if (section === "openings" && record.status === "Published") {
     const company = records.companies.find((item) => item.id === record.companyId);
-    if (!company?.active || record.deadline < localDate(new Date()))
+    if (!company?.active || record.deadline < istDay())
       throw new ApiError("Check that the company is active and the deadline has not passed.", 422);
   }
   const updated = id ? rows.map((row) => (row.id === id ? record : row)) : [record, ...rows];
