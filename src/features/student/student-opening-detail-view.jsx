@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ProfileRequired from "@/components/student/profile-required";
 import {
   ArrowUpRight,
   Building2,
@@ -42,7 +43,7 @@ export default function StudentOpeningDetailView({ openingId }) {
   const [opening, setOpening] = useState(null);
   const [eligibility, setEligibility] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [eligibilityError, setEligibilityError] = useState("");
   const [applyOpen, setApplyOpen] = useState(false);
   const [appliedApp, setAppliedApp] = useState(null);
@@ -51,7 +52,7 @@ export default function StudentOpeningDetailView({ openingId }) {
   const load = useCallback(
     async (signal) => {
       setLoading(true);
-      setError("");
+      setError(null);
       setEligibilityError("");
 
       try {
@@ -64,9 +65,7 @@ export default function StudentOpeningDetailView({ openingId }) {
 
         if (openingResult.status === "rejected") {
           if (openingResult.reason?.name === "AbortError") return;
-          setError(
-            openingResult.reason?.message || "Could not load opening details."
-          );
+          setError(openingResult.reason);
           setOpening(null);
           return;
         }
@@ -99,7 +98,8 @@ export default function StudentOpeningDetailView({ openingId }) {
   }, [load]);
 
   if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
+  if (error?.details?.profileRequired) return <ProfileRequired />;
+  if (error) return <ErrorNotice retry={() => load()}>{error.message}</ErrorNotice>;
   if (!opening) return <ErrorNotice retry={() => load()}>Opening not found.</ErrorNotice>;
 
   const effectiveEligibility = eligibility || opening.eligibility || null;
@@ -206,6 +206,10 @@ export default function StudentOpeningDetailView({ openingId }) {
                 <ApplicationStatusBadge status={existingApplication.status} />
                 View application
                 <ArrowUpRight size={15} />
+              </Link>
+            ) : canApply && effectiveEligibility?.snapshot?.student?.academicRecordId === null ? (
+              <Link href="/student/academics" className="font-semibold text-indigo-700 hover:underline">
+                Add academic records to apply
               </Link>
             ) : canApply ? (
               <Action onClick={() => setApplyOpen(true)}>Apply now</Action>
