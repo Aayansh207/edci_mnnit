@@ -205,10 +205,10 @@ export default function StudentResumesView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Résumés
+            Resume
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Upload private PDF résumés, select your default version, and open
+            Upload private PDF resume, select your default version, and open
             short-lived authorized downloads.
           </p>
         </div>
