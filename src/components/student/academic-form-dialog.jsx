@@ -96,6 +96,7 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
     const validationErrors = validateAcademicForm(form, isCreate, baseline);
     if (Object.keys(validationErrors).length > 0) {
       setFieldErrors(validationErrors);
+      setFormError("Please fix the highlighted fields before saving.");
       focusFirstError(validationErrors);
       return;
     }
@@ -108,10 +109,10 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
       const response = isCreate
         ? await sendJson("v1/student/academics", "POST", payload)
         : await sendJson(
-            `v1/student/academics/${record.id}`,
-            "PATCH",
-            payload
-          );
+          `v1/student/academics/${record.id}`,
+          "PATCH",
+          payload
+        );
 
       const savedRecord = response?.data?.academic;
       onSaved(savedRecord, isCreate);
@@ -138,7 +139,7 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
   return (
     <Dialog
       title={isCreate ? "Add academic record" : "Edit academic record"}
-      close={saving ? () => {} : onClose}
+      close={saving ? () => { } : onClose}
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && (
@@ -162,9 +163,8 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
             value={form.qualification}
             onChange={(e) => handleChange("qualification", e.target.value)}
             aria-invalid={Boolean(fieldErrors.qualification)}
-            className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-              fieldErrors.qualification ? "border-rose-400" : "border-slate-200"
-            }`}
+            className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.qualification ? "border-rose-400" : "border-slate-200"
+              }`}
           >
             <option value="">Select qualification</option>
             {QUALIFICATION_OPTIONS.map((opt) => (
@@ -196,9 +196,8 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
             value={form.institution}
             onChange={(e) => handleChange("institution", e.target.value)}
             aria-invalid={Boolean(fieldErrors.institution)}
-            className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-              fieldErrors.institution ? "border-rose-400" : "border-slate-200"
-            }`}
+            className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.institution ? "border-rose-400" : "border-slate-200"
+              }`}
           />
           <FieldError
             id="acad-institution-error"
@@ -257,9 +256,8 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
               value={form.passingYear}
               onChange={(e) => handleChange("passingYear", e.target.value)}
               aria-invalid={Boolean(fieldErrors.passingYear)}
-              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-                fieldErrors.passingYear ? "border-rose-400" : "border-slate-200"
-              }`}
+              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.passingYear ? "border-rose-400" : "border-slate-200"
+                }`}
             />
             <FieldError
               id="acad-year-error"
@@ -288,9 +286,8 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
               value={form.backlogs}
               onChange={(e) => handleChange("backlogs", e.target.value)}
               aria-invalid={Boolean(fieldErrors.backlogs)}
-              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-                fieldErrors.backlogs ? "border-rose-400" : "border-slate-200"
-              }`}
+              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.backlogs ? "border-rose-400" : "border-slate-200"
+                }`}
             />
             <FieldError
               id="acad-backlogs-error"
@@ -315,9 +312,8 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
               value={form.gradeScale}
               onChange={(e) => handleChange("gradeScale", e.target.value)}
               aria-invalid={Boolean(fieldErrors.gradeScale)}
-              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-                fieldErrors.gradeScale ? "border-rose-400" : "border-slate-200"
-              }`}
+              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.gradeScale ? "border-rose-400" : "border-slate-200"
+                }`}
             >
               <option value="">Select scale</option>
               {GRADE_SCALE_OPTIONS.map((opt) => (
@@ -359,11 +355,10 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
               value={form.percentageOrCgpa}
               onChange={(e) => handleChange("percentageOrCgpa", e.target.value)}
               aria-invalid={Boolean(fieldErrors.percentageOrCgpa)}
-              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${
-                fieldErrors.percentageOrCgpa
-                  ? "border-rose-400"
-                  : "border-slate-200"
-              }`}
+              className={`mt-1.5 block min-h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-indigo-500 ${fieldErrors.percentageOrCgpa
+                ? "border-rose-400"
+                : "border-slate-200"
+                }`}
             />
             <FieldError
               id="acad-score-error"
