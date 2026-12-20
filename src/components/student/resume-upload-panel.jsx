@@ -15,10 +15,10 @@ import {
 } from "@/features/student/resumes-utils";
 
 const STAGE_LABELS = {
-  selecting: "Select a PDF résumé (max 5 MB).",
+  selecting: "Select a PDF resume (max 5 MB).",
   uploading: "Uploading PDF securely...",
-  finalizing: "Verifying PDF and finalizing résumé...",
-  success: "Résumé uploaded and ready for applications.",
+  finalizing: "Verifying PDF and finalizing resume...",
+  success: "resume uploaded and ready for applications.",
   error: "Upload did not finish. Review the message below.",
 };
 
@@ -33,7 +33,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
   const [fieldErrors, setFieldErrors] = useState({});
 
   // Held in memory only so a failed/lost /complete call can be retried cleanly
-  // without reserving another résumé version.
+  // without reserving another resume version.
   const [pendingUpload, setPendingUpload] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -85,7 +85,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
     const finalized = completeRes?.data?.resume;
     if (!finalized || finalized.status !== "READY") {
       throw new ApiError(
-        "The résumé is not ready yet. Click Retry finalize or refresh the list.",
+        "The resume is not ready yet. Click Retry finalize or refresh the list.",
         409
       );
     }
@@ -206,7 +206,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Upload a new résumé
+            Upload a new resume
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             PDF only (application/pdf), unencrypted, readable, maximum 5 MB.
@@ -285,7 +285,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
               htmlFor="resume-title"
               className="block text-sm font-medium text-slate-700"
             >
-              Résumé title <span className="text-rose-600">*</span>
+              resume title <span className="text-rose-600">*</span>
             </label>
             <input
               id="resume-title"
@@ -369,7 +369,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
             onChange={(e) => setMakeDefault(e.target.checked)}
             className="size-4 accent-indigo-600"
           />
-          Set as my default résumé after upload
+          Set as my default resume after upload
         </label>
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
