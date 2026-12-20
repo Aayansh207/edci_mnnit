@@ -66,6 +66,8 @@ to reset the samples before repeating these checks.
 Preview data is fictional. Check signed-in access, actual delivery of private
 files, concurrent updates, database persistence and student visibility against
 a disposable backend before release.
+The [Q05 signed-in browser test cases](q05-admin-browser-test-cases.md) list
+the staging fixtures, expected results and evidence to record.
 
 ## Check table sorting without credentials
 
