@@ -13,7 +13,7 @@ import { useAdminRequest } from "./use-admin-request";
 import { StudentCorrection } from "./student-correction";
 
 export function StudentProfile({ id, back, options, branchError }) {
-  const { data, preview, permissions } = useAdmin();
+  const { base, data, preview, permissions } = useAdmin();
   const [editing, setEditing] = useState(false);
   const load = useCallback((signal) => fetchAdminStudent(id, signal), [id]);
   const valid = z.uuid().safeParse(id).success;
@@ -62,9 +62,16 @@ export function StudentProfile({ id, back, options, branchError }) {
               </Badge>
             </div>
           </div>
-          {permissions.correctStudents && !editing && (
-            <Action onClick={() => setEditing(true)}>Correct profile</Action>
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            {permissions.sections.includes("audit-logs") && (
+              <Link className="text-link" href={base + "/audit-logs?entityId=" + student.id}>
+                View audit log
+              </Link>
+            )}
+            {permissions.correctStudents && !editing && (
+              <Action onClick={() => setEditing(true)}>Correct profile</Action>
+            )}
+          </div>
         </div>
         <dl className="grid gap-5 text-sm sm:grid-cols-2 xl:grid-cols-3">
           {Object.entries(fields).map(([key, value]) => (

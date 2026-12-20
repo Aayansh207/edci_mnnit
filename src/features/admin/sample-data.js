@@ -1,5 +1,6 @@
 import { localDate } from "./dates.js";
 import { sampleBranches, sampleStudents } from "./sample-students.js";
+import { sampleAuditLogs } from "./sample-audit.js";
 
 const candidates = [
   "Aarav Mehta",
@@ -66,6 +67,7 @@ export function withSampleProfiles(records) {
     applications,
     branches: sampleBranches,
     students: records.students ?? sampleStudents(applications),
+    auditLogs: records.auditLogs ?? sampleAuditLogs(),
   };
 }
 

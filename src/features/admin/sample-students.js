@@ -1,6 +1,7 @@
 import { ApiError } from "../../lib/api-client.js";
 import { permissionsFor } from "./permissions.js";
 import { studentCorrection } from "./student-directory.js";
+import { sampleCorrectionLog } from "./sample-audit.js";
 
 export const sampleBranches = [
   { id: "00000001-1111-4111-8111-000000000001", code: "CSE", name: "Computer Science and Engineering" },
@@ -74,5 +75,6 @@ export function correctSampleStudent(records, { role, id, fields }) {
   }
   const updated = { ...student, ...changes, branch };
   const students = records.students.map((row) => (row.id === id ? updated : row));
-  return { next: { ...records, students }, record: updated };
+  const entry = sampleCorrectionLog(role, student, changes, reason);
+  return { next: { ...records, students, auditLogs: [entry, ...records.auditLogs] }, record: updated };
 }

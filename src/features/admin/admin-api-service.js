@@ -1,5 +1,10 @@
 import { ApiError, requestJson, requestPage, sendJson } from "../../lib/api-client.js";
 import { listParams } from "../../lib/pagination.js";
+import { safeAuditPage } from "./audit-view.js";
+
+export async function fetchAdminAuditPage(query, signal) {
+  return safeAuditPage(await requestPage("v1/admin/audit-logs", query, signal));
+}
 
 export async function fetchAdminStudentsPage(query, signal) {
   const { data } = await requestJson("v1/admin/students?" + listParams(query), { signal });

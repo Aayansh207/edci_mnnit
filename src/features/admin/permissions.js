@@ -5,7 +5,7 @@ export function permissionsFor(role) {
   const manager = role === ROLES.ADMIN || role === ROLES.SUPER_ADMIN;
   const staff = manager || role === ROLES.HR;
   const sections = staff ? ["dashboard", "students", "openings", "applications", "interviews"] : [];
-  if (manager) sections.push("companies");
+  if (manager) sections.push("companies", "audit-logs");
   return {
     sections,
     correctStudents: manager,

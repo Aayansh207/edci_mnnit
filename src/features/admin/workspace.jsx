@@ -7,6 +7,7 @@ import { UserButton, useAuth } from "@clerk/nextjs";
 import {
   LayoutDashboard,
   GraduationCap,
+  History,
   Menu,
   X,
   ChevronRight,
@@ -40,6 +41,7 @@ const sections = [
   ["openings", "Openings", BriefcaseBusiness],
   ["applications", "Applications", Files],
   ["interviews", "Interviews", CalendarDays],
+  ["audit-logs", "Audit log", History],
 ];
 
 function Account() {
@@ -331,7 +333,7 @@ function WorkspaceShell({
           />
           <div className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
             Recruitment <ChevronRight size={15} />
-            <span className="capitalize text-slate-900">{current}</span>
+            <span className="text-slate-900">{sections.find(([path]) => path === current)?.[1]}</span>
           </div>
           <div className="ml-auto flex items-center gap-3">
             {preview && (

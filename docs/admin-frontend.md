@@ -32,18 +32,27 @@ check the before and after values, and save. Refresh to verify the correction.
 Switch to HR to check read-only access. Student corrections use the profile ID
 and only send changed fields and a reason. Résumé details are metadata only.
 
+Choose **View audit log** on a student profile to filter by profile ID.
+Open **Inspect** and choose **Show correction reason** to verify a saved
+correction. Close the dialog to keep the same results page. The preview
+creates a sample audit event in the same tab as each saved correction.
+HR cannot open this page. In the live viewer, access is rechecked on focus,
+when the tab becomes visible and every minute while visible.
+
 ## Routes and shared components
 
 | Route | Purpose |
 | --- | --- |
 | `/admin/dashboard` | Overview, application volume, upcoming interviews and recent applications |
 | `/admin/students` | Search student profiles, inspect academics and résumés, and correct profile fields |
+| `/admin/audit-logs` | Inspect filtered events and permitted changes as ADMIN or SUPER_ADMIN |
 | `/admin/companies` | Search, filter, create, edit and change company status |
 | `/admin/openings` | Create drafts, edit, publish, pause, resume, close and archive |
 | `/admin/applications` | Filter, review, act in bulk and inspect status history |
 | `/admin/interviews` | Schedule, reschedule, cancel, complete and record feedback |
 
-Append `/[id]` for record details. Companies, openings and interviews accept
+Append `/[id]` for record details. Audit events open in a read-only dialog.
+Companies, openings and interviews accept
 `/new` for creation. Replace `/admin` with `/admin-preview` for local previews.
 
 Keep route entries in `src/app/(admin)/admin` thin. Implement screens in
@@ -72,7 +81,7 @@ The provisional navigation and actions are as follows.
 | Role | Sample access |
 | --- | --- |
 | HR | Read student profiles and openings, review applications and manage interviews |
-| ADMIN | HR actions plus student corrections, companies, opening edits and publication, final selection and internal feedback |
+| ADMIN | HR actions plus student corrections, audit review, companies, opening edits and publication, final selection and internal feedback |
 | SUPER_ADMIN | ADMIN actions plus archiving |
 
 Switching roles clears open forms. The protected layout takes its role from
