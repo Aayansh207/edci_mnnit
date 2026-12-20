@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { localPage } from "@/lib/pagination";
 import { EmptyState } from "./request-states";
@@ -23,13 +23,20 @@ export function Action({ children, secondary = false, ...props }) {
   );
 }
 
+export const FieldErrors = createContext({});
+
 export function Field({ label, options, multiline, ...props }) {
+  const errors = useContext(FieldErrors);
+  const message = props.name && errors[props.name];
+  const messageId = useId();
   const Control = options ? "select" : multiline ? "textarea" : "input";
   return (
     <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
       {label}
       <Control
         aria-label={label}
+        aria-invalid={message ? true : undefined}
+        aria-describedby={message ? messageId : undefined}
         className="min-h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 font-normal focus:outline-indigo-500"
         {...props}
       >
@@ -39,6 +46,11 @@ export function Field({ label, options, multiline, ...props }) {
           </option>
         ))}
       </Control>
+      {message && (
+        <span className="break-words text-sm font-normal text-rose-700" id={messageId}>
+          {message}
+        </span>
+      )}
     </label>
   );
 }
@@ -48,15 +60,23 @@ export function Dialog({ title, close, children }) {
   const heading = useId();
   useEffect(() => {
     const element = dialog.current;
+    const trigger = document.activeElement;
     element.showModal();
-    return () => element.close();
+    element.querySelector("[data-initial-focus]")?.focus();
+    return () => {
+      element.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
       ref={dialog}
       aria-labelledby={heading}
-      onCancel={close}
-      className="max-h-[90dvh] w-[min(32rem,92vw)] rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/45"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      className="max-h-[90dvh] w-[min(32rem,92vw)] rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:p-6 backdrop:bg-slate-950/45"
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 id={heading} className="min-w-0 break-words text-lg font-semibold">
@@ -110,10 +130,32 @@ export function DataTable({
   const count = Math.ceil(result.total / result.pageSize);
   const current = result.page;
   const setPage = page ? onPageChange : setLocal;
+  const area = useRef(null);
+  const [overflowing, setOverflowing] = useState(false);
+  const hasRows = result.items.length > 0;
+  useEffect(() => {
+    const node = area.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setOverflowing(node.scrollWidth > node.clientWidth));
+    observer.observe(node);
+    observer.observe(node.querySelector("table"));
+    return () => observer.disconnect();
+  }, [hasRows]);
   if (!result.items.length) return <EmptyState title={empty} />;
   return (
     <>
-      <div className="overflow-x-auto" role="region" aria-label="Records" tabIndex={0}>
+      {overflowing && (
+        <p className="border-t border-slate-100 px-5 py-2 text-xs text-slate-600">
+          Scroll horizontally for more columns.
+        </p>
+      )}
+      <div
+        ref={area}
+        className="overflow-x-auto focus-visible:outline-offset-[-2px]"
+        role="region"
+        aria-label="Records"
+        tabIndex={overflowing ? 0 : undefined}
+      >
         <table className="w-full whitespace-nowrap text-left text-sm">
           <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>
@@ -134,16 +176,22 @@ export function DataTable({
         </table>
       </div>
       {count > 1 && (
-        <div className="flex items-center justify-end gap-4 border-t border-slate-100 p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 p-3 text-sm">
           <button
+            type="button"
+            className="grid size-10 place-items-center rounded-lg hover:bg-slate-100"
             disabled={current === 1}
             aria-label="Previous page"
             onClick={() => setPage(current - 1)}
           >
             <ChevronLeft />
           </button>
-          Page {current} of {count}
+          <span role="status">
+            Page {current} of {count}
+          </span>
           <button
+            type="button"
+            className="grid size-10 place-items-center rounded-lg hover:bg-slate-100"
             disabled={current === count}
             aria-label="Next page"
             onClick={() => setPage(current + 1)}

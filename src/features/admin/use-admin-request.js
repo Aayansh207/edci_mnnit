@@ -5,24 +5,42 @@ import { useCallback, useEffect, useState } from "react";
 export function useAdminRequest(request, { revalidate = false } = {}) {
   const [state, setState] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [blockedUntil, setBlockedUntil] = useState(0);
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
   useEffect(() => {
-    if (!request) return;
+    if (!blockedUntil) return;
+    const timer = setTimeout(() => setBlockedUntil(0), Math.max(0, blockedUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [blockedUntil]);
+  useEffect(() => {
+    if (!request) {
+      setState(null);
+      return;
+    }
     let controller;
+    let retryAt = 0;
     async function refresh() {
       controller?.abort();
       if (revalidate && document.hidden) {
         setState(null);
         return;
       }
+      if (Date.now() < retryAt) return;
       controller = new AbortController();
       const { signal } = controller;
       try {
         const data = await request(signal);
-        if (!signal.aborted) setState({ request, attempt, data });
+        if (!signal.aborted) {
+          setBlockedUntil(0);
+          setState({ request, attempt, data });
+        }
       } catch (error) {
         // Replace the entire page, including any previously selected private data.
-        if (!signal.aborted) setState({ request, attempt, error });
+        if (!signal.aborted) {
+          retryAt = error.retryAt ?? 0;
+          setBlockedUntil(retryAt);
+          setState({ request, attempt, error });
+        }
       }
     }
     refresh();
@@ -43,6 +61,6 @@ export function useAdminRequest(request, { revalidate = false } = {}) {
     data: current ? state.data : null,
     error: current ? state.error : null,
     loading: Boolean(request) && !current,
-    retry,
+    retry: current && state.error && blockedUntil ? undefined : retry,
   };
 }

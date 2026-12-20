@@ -44,9 +44,9 @@ export function ErrorNotice({ children, retry, dismiss }) {
       className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
     >
       <CircleAlert size={18} aria-hidden="true" />
-      <p className="min-w-32 flex-1">{children}</p>
+      <p className="min-w-0 flex-1 break-words">{children}</p>
       {retry && (
-        <button className="font-semibold underline" type="button" onClick={retry}>
+        <button className="min-h-10 font-semibold underline" type="button" onClick={retry}>
           Retry
         </button>
       )}
@@ -71,7 +71,11 @@ export function Notification({ children, dismiss }) {
     >
       <CheckCircle2 size={18} className="shrink-0 text-emerald-400" aria-hidden="true" />
       {children}
-      <button aria-label="Dismiss message" onClick={dismiss}>
+      <button
+        className="grid size-8 shrink-0 place-items-center"
+        aria-label="Dismiss message"
+        onClick={dismiss}
+      >
         <X size={16} />
       </button>
     </div>

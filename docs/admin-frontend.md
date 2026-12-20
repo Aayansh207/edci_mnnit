@@ -39,6 +39,34 @@ creates a sample audit event in the same tab as each saved correction.
 HR cannot open this page. In the live viewer, access is rechecked on focus,
 when the tab becomes visible and every minute while visible.
 
+## Check the staff workflows without credentials
+
+Stay in the same preview tab while moving between sections. Use the sidebar
+to reset the samples before repeating these checks.
+
+1. Open Orbit Labs under **Companies**. Deactivate it, check its linked
+   opening, then refresh the dashboard. The live opening count changes from
+   four to three. Activate the company again.
+2. Filter **Openings** by company, type and work mode. Edit Frontend Developer,
+   set maximum backlogs to zero and save. Inspect the changes, cancel, then
+   confirm. Pause, resume and close the opening. Only SUPER_ADMIN can archive.
+3. In **Applications**, select Aarav Mehta, Arjun Das and Rohan Shah. Choose
+   Verify. Rohan is skipped, Aarav succeeds and Arjun has pending eligibility.
+   Choose **Retry failed only** and check that only Arjun appears. Open his
+   application to try the simulated expired résumé and a manager override.
+4. Under **Interviews**, schedule a round for Rohan Shah. The sample picker
+   uses two records per page so you can try pagination. Use a future IST time
+   and an HTTPS URL. Switch to in-person, enter a venue and save. Record
+   feedback with a rating of zero. Switch to HR and check that feedback is
+   hidden. Cancel the round and check that no meeting link remains.
+5. Use **Sample data** to test slow, empty, offline and rejected saves.
+   Try the filters and dialogs using Tab, arrow keys, Enter and Escape.
+   At narrow widths use the navigation drawer and scroll within wide tables.
+
+Preview data is fictional. Check signed-in access, actual delivery of private
+files, concurrent updates, database persistence and student visibility against
+a disposable backend before release.
+
 ## Routes and shared components
 
 | Route | Purpose |
@@ -73,10 +101,8 @@ Normal routes use the existing Clerk setup. Set the team's development
 in the ignored `.env.local`. The regular `npm run dev` predev step also
 reads `DATABASE_URL` from the environment or `.env`.
 
-The provisional staff values in Clerk public metadata are `HR`, `ADMIN`
-and `SUPER_ADMIN`. Only Student and Startup are self-selectable during
-signup. Use **Preview role** in development to switch roles within a tab.
-The provisional navigation and actions are as follows.
+Use **Preview role** in development to switch between staff roles within a
+tab. The protected workspace uses the role resolved for the signed-in account.
 
 | Role | Sample access |
 | --- | --- |
@@ -84,8 +110,8 @@ The provisional navigation and actions are as follows.
 | ADMIN | HR actions plus student corrections, audit review, companies, opening edits and publication, final selection and internal feedback |
 | SUPER_ADMIN | ADMIN actions plus archiving |
 
-Switching roles clears open forms. The protected layout takes its role from
-Clerk. The backend must check every request and omit restricted fields. Confirm the access matrix with the auth team before integration.
+Switching roles clears open forms. Authorization is enforced by the API.
+The Companies section remains manager-only. HR can use company filters.
 
 Use `requestJson` from `src/lib/api-client.js` for same-origin API requests.
 It prefixes paths with `/api/`, includes session cookies and exposes HTTP
@@ -100,17 +126,14 @@ this adapter. `use-workspace-data.js` manages loading, saving and retry state.
 For integration, `requestPage(path, {page, pageSize, filters}, signal)` expects
 a one-based page with `items`, `total`, `page` and `pageSize`. Pass that result
 as `page` with `onPageChange` to `DataTable` to avoid slicing a page twice.
-`sendJson(path, method, fields, signal)` supports JSON writes. Adapt these
-provisional shapes to the agreed endpoints. Network errors use status 0
-and cancelled requests propagate the original abort error.
+`sendJson(path, method, fields, signal)` supports JSON writes. Network failures use status 0.
+Cancelled requests propagate the original abort error. A valid Retry-After
+header on a 429 response sets `ApiError.retryAt` for timed retries.
 
-- Replace sample reads and writes with authorized queries and mutations.
-  Keep real student data and internal feedback out of session storage.
-- Request dashboard counts, activity, paginated filters, eligibility reasons,
-  authorized resume URLs and application history from the server.
-- Render server-provided actions and validation errors. Map every bulk result
-  by application ID. The sample transitions in `sample-review.js` and
-  `sample-service.js` illustrate UI states only.
-- Agree on interview time zones, feedback permissions and scheduling rules.
-  The sample form uses browser-local time.
-- Confirm audit log and notification scope before adding those routes.
+The dashboard uses the API’s UTC volume buckets. Opening deadlines are
+inclusive IST dates. Interview start and end fields use IST even on devices
+in another time zone. The interview API receives ISO instants.
+
+Live staff records, signed résumé URLs and internal feedback stay out of
+preview storage. The audit viewer shows only permitted changes. Staff
+notification management and server-side table sorting still need team decisions.

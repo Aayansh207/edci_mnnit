@@ -5,7 +5,7 @@ export class ApiError extends Error {
    * @param {string} message
    * @param {number} status
    * @param {Record<string, string>} [fields]
-   * @param {{ code?: string, details?: unknown }} [meta]
+   * @param {{ code?: string, details?: unknown, retryAt?: number }} [meta]
    */
   constructor(message, status, fields = {}, meta = {}) {
     super(message);
@@ -14,7 +14,16 @@ export class ApiError extends Error {
     this.fields = fields;
     this.code = meta.code;
     this.details = meta.details;
+    this.retryAt = meta.retryAt;
   }
+}
+
+// Retry-After can contain a delay in seconds or an absolute HTTP date.
+export function retryDeadline(header, now = Date.now()) {
+  if (!header?.trim()) return undefined;
+  const raw = header.trim();
+  const value = /^\d+$/.test(raw) ? now + Number(raw) * 1000 : Date.parse(raw);
+  return Number.isFinite(value) && value > now ? value : undefined;
 }
 
 function appendFieldMessage(fields, key, message) {
@@ -120,15 +129,22 @@ export async function requestJson(path, options = {}) {
   if (!response.ok || data?.success === false || data === null) {
     const fallback =
       response.status === 401 ? "Session expired. Sign in again." : "Unable to complete the request.";
+    if (response.status >= 500 && path.startsWith("v1/admin/")) {
+      const message = data
+        ? "The recruitment service is temporarily unavailable. Check the record before repeating a change."
+        : fallback;
+      throw new ApiError(message, response.status);
+    }
     const code = data?.error?.code ?? data?.code;
     const details = data?.error?.details ?? data?.details;
     const fields = normalizeFieldErrors(details, data?.errors ?? data?.error?.fields);
-    throw new ApiError(
-      data?.error?.message || data?.message || fallback,
-      response.status,
-      fields,
-      { code, details }
-    );
+    const retryAt =
+      response.status === 429 ? retryDeadline(response.headers.get("Retry-After")) : undefined;
+    const wait = retryAt
+      ? " Retry after " + Math.max(1, Math.ceil((retryAt - Date.now()) / 1000)) + " seconds."
+      : "";
+    const message = data?.error?.message || data?.message || fallback;
+    throw new ApiError(message + wait, response.status, fields, { code, details, retryAt });
   }
   return data;
 }

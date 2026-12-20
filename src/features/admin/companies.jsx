@@ -44,8 +44,8 @@ function CompanyDetail({ id }) {
       : createCompanySchema.parse(values);
     if (!Object.keys(fields).length) return "Change at least one company field before saving.";
     if (preview) {
-      if (await saveSample({ ...fields, active: company?.active ?? true }, "Company saved."))
-        setEditing(false);
+      const saved = await saveSample({ ...fields, active: company?.active ?? true }, "Company saved.");
+      if (saved && company) setEditing(false);
       return;
     }
     setSaving(true);
