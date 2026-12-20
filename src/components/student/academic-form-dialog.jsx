@@ -61,14 +61,26 @@ export default function AcademicFormDialog({ record, onClose, onSaved }) {
   }
 
   function handleChange(key, value) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    if (fieldErrors[key]) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
-    }
+    const nextForm = { ...form, [key]: value };
+    setForm(nextForm);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      if (key === "gradeScale" || key === "percentageOrCgpa") {
+        delete next.percentageOrCgpa;
+        const scoreRaw = (nextForm.percentageOrCgpa ?? "").trim();
+        const scale = (nextForm.gradeScale ?? "").trim();
+        if (scoreRaw !== "" && scale !== "") {
+          const score = Number(scoreRaw);
+          if (Number.isFinite(score) && scale === "CGPA_10" && (score < 0 || score > 10)) {
+            next.percentageOrCgpa = "Score must be between 0 and 10 when grade scale is CGPA.";
+          } else if (Number.isFinite(score) && scale === "PERCENT_100" && (score < 0 || score > 100)) {
+            next.percentageOrCgpa = "Score must be between 0 and 100 when grade scale is Percentage.";
+          }
+        }
+      }
+      return next;
+    });
     if (formError) setFormError("");
   }
 
