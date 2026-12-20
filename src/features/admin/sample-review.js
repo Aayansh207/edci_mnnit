@@ -8,6 +8,7 @@ const actions = {
   Shortlisted: ["Move to interview", "Reject", "Hold"],
   "On hold": ["Verify", "Reject", "Flag for review"],
   Interview: ["Select", "Reject"],
+  "Interview completed": ["Select", "Reject", "Hold"],
   Rejected: [],
   Selected: [],
 };

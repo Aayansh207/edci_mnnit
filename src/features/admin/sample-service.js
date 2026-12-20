@@ -1,3 +1,4 @@
+import { changeInterview, presentInterviews } from "./sample-interviews.js";
 import { permissionsFor } from "./permissions.js";
 import { sampleCompanies } from "./company-data.js";
 import { sampleData, withSampleProfiles } from "./sample-data.js";
@@ -39,6 +40,7 @@ function present(records) {
     companies: sampleCompanies(records.companies, openings),
     openings,
     applications,
+    interviews: presentInterviews(records.interviews, applications),
     openingStatuses: Object.keys(sampleActions),
   };
 }
@@ -67,6 +69,7 @@ function changeRecord(records, { section, id, fields }) {
 
 function applyChange(records, command) {
   if (command.type === "reset") return { next: sampleData() };
+  if (["schedule", "interviewFeedback"].includes(command.type)) return changeInterview(records, command);
   if (command.type === "correctStudent") return correctSampleStudent(records, command);
   if (command.type === "override") {
     const eligibility = { ELIGIBLE: "Eligible", INELIGIBLE: "Ineligible", NEEDS_REVIEW: "Pending" }[

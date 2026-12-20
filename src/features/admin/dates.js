@@ -17,3 +17,9 @@ export function istDay(value = new Date()) {
   const date = new Date(value);
   return new Date(date.getTime() + 330 * 60000).toISOString().slice(0, 10);
 }
+
+// A datetime-local input has no offset. Treat its wall clock as institute time.
+export function istInput(value) {
+  if (!value) return "";
+  return new Date(new Date(value).getTime() + 330 * 60000).toISOString().slice(0, 16);
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAdminRequest } from "./use-admin-request";
+import { activeInterview } from "./interview-data";
 import { acceptingOpening } from "./company-data";
 import { Building2, BriefcaseBusiness, Files, CalendarDays } from "lucide-react";
 import Link from "next/link";
@@ -14,8 +15,8 @@ function PreviewOverview() {
   const { base, data, permissions } = useAdmin();
   const { companies, openings, applications, interviews } = data;
   const scheduled = interviews
-    .filter((item) => item.status === "Scheduled")
-    .sort((a, b) => a.time.localeCompare(b.time));
+    .filter(activeInterview)
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
   const metrics = [
     [
       "companies",
@@ -57,12 +58,12 @@ function PreviewOverview() {
       days={days}
       max={max}
       upcoming={scheduled
-        .filter((item) => new Date(item.time) >= new Date())
+        .filter((item) => new Date(item.scheduledAt) >= new Date())
         .slice(0, 3)
         .map((item) => ({
           id: item.id,
-          time: item.time,
-          round: item.round,
+          time: item.scheduledAt,
+          round: item.title,
           name: applications.find((app) => app.id === item.applicationId)?.name,
         }))}
       recent={applications.slice(0, 5)}
@@ -184,7 +185,7 @@ function OverviewContent({ base, permissions, metrics, days, max, upcoming, rece
           <h2>Interview schedule</h2>
           {!upcoming.length && <p className="py-6 text-slate-500">No interviews scheduled.</p>}
           {upcoming.map((item) => {
-            const date = new Date(item.time.length === 16 ? item.time + ":00+05:30" : item.time);
+            const date = new Date(item.time);
             return (
               <Link
                 key={item.id}
