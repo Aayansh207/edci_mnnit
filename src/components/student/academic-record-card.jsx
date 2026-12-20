@@ -64,7 +64,7 @@ export default function AcademicRecordCard({ record, onEdit }) {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-sm sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-sm tabular-nums sm:grid-cols-4">
         <div>
           <dt className="text-xs text-slate-500">Passing year</dt>
           <dd className="mt-0.5 font-semibold text-slate-900">
