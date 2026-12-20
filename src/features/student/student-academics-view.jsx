@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, UserCheck } from "lucide-react";
+import { ArrowRight, Plus, RefreshCw, UserCheck } from "lucide-react";
 import { ApiError, requestJson } from "@/lib/api-client";
 import {
   EmptyState,
@@ -174,14 +174,24 @@ export default function StudentAcademicsView() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setDialogRecord(null)}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
-        >
-          <Plus size={16} aria-hidden="true" />
-          Add record
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={loadAll}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => setDialogRecord(null)}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            <Plus size={16} aria-hidden="true" />
+            Add record
+          </button>
+        </div>
       </div>
 
       <ProfileCompletionCard completion={completion} />
