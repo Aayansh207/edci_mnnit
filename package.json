@@ -25,6 +25,7 @@
     "smoke": "node scripts/smoke.mjs",
     "generate": "prisma generate --config prisma7.config.ts",
     "migrate": "prisma migrate deploy --config prisma7.config.ts",
+    "postmigrate": "node scripts/branches.mjs prisma/branches.mnnit.json --if-empty --apply",
     "predb:seed": "npm run generate",
     "db:seed": "node prisma/seed.js",
     "predb:seed:preview": "npm run generate",

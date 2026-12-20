@@ -735,6 +735,13 @@ async function run() {
     assert.equal(res.status, 200);
     assert.equal(res.json.data.interview.status, "RESCHEDULED");
 
+    const upcomingRequest = () => makeJsonRequest("/api/v1/student/interviews?upcoming=true&pageSize=3");
+    setClerkUser(studentAClerk);
+    res = await readResponse(await studentInterviewsRoute.GET(upcomingRequest()));
+    assert.equal(res.json.data.total, 1);
+    assert.equal(res.json.data.items[0].id, interview.id);
+    setClerkUser(adminClerk);
+
     // Complete interview
     res = await readResponse(
       await adminInterviewIdRoute.PATCH(
@@ -785,6 +792,9 @@ async function run() {
     assert.equal(res.status, 200);
     assert.equal(res.json.data.items.length, 1);
     assert.equal(res.json.data.items[0].feedbacks, undefined);
+
+    res = await readResponse(await studentInterviewsRoute.GET(upcomingRequest()));
+    assert.equal(res.json.data.total, 0);
 
     // Student B cannot see Student A's interview
     setClerkUser(studentBClerk);

@@ -121,6 +121,7 @@ export const listAdminInterviewsQuerySchema = z.object({
 });
 
 export const listStudentInterviewsQuerySchema = z.object({
+  upcoming: z.enum(["true", "false"]).optional().transform((value) => value === "true"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
   status: z.enum(INTERVIEW_STATUSES).optional(),

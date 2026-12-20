@@ -20,17 +20,19 @@ npm run migrate
 npm run dev
 ```
 
-Visit http://localhost:3000. In another terminal run `npm run smoke`. Prisma generation runs before dev and build. Use the branch import below before creating a student. Apply committed migrations again after pulling new ones. Never run migration reset on shared data.
+Visit http://localhost:3000. In another terminal run `npm run smoke`. Prisma generation runs before dev and build. Apply committed migrations again after pulling new ones. Never run migration reset on shared data.
 
 ## Institute branches and file storage
 
-Prepare a JSON array of approved records with unique codes. This example is for disposable tests only.
+Native and Docker migrations populate an empty branch table from `prisma/branches.mnnit.json`. Existing catalogues are left unchanged, including disabled branches. Run `npm run db:seed:preview` to review additions and name changes before using `npm run db:seed` on an existing catalogue.
+
+For a custom import, prepare a JSON array with unique codes. This example is for disposable tests only.
 
 ```json
 [{"code":"TEST","name":"Test Branch"}]
 ```
 
-Run `npm run branches:import -- /path/to/approved.json` to preview, then repeat with `--apply` to save. Existing active records with matching names are preserved. Conflicting names and disabled codes stop the transaction. No official branch list ships here. Never import the test row into a shared database.
+Run `npm run branches:import -- /path/to/approved.json` to preview, then repeat with `--apply` to save. Existing active records with matching names are preserved. Conflicting names and disabled codes stop the transaction. Never import the test row into a shared database.
 
 Cloudinary is the default for native development and Compose. Copy the cloud name, API key and API secret from your Cloudinary product environment into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in the ignored `.env`. Set `STORAGE_SIGNED_URL_SECRET` once using `openssl rand -hex 32`. Restart the app or recreate the web container after configuration changes. Missing Cloudinary settings return 503 for file operations. The app never falls back to writing a private file locally on provider failure.
 

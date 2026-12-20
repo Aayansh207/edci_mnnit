@@ -24,7 +24,6 @@ import {
   formatIstTimeRange,
   getInterviewStatusTone,
   getReadyResumes,
-  isActiveInterview,
 } from "@/features/student/recruitment-utils";
 
 const INITIAL_WIDGET = { loading: true, error: "", data: null };
@@ -168,7 +167,7 @@ export default function StudentDashboardView() {
     try {
       const page = await requestPage(
         "v1/student/interviews",
-        { page: 1, pageSize: 20, filters: {} },
+        { page: 1, pageSize: 3, filters: { upcoming: true } },
         signal
       );
       setInterviewsState({ loading: false, error: "", data: page });
@@ -248,7 +247,7 @@ export default function StudentDashboardView() {
   const completedSteps = checklist.filter((item) => item.done).length;
 
   const activeInterviews = Array.isArray(interviewsState.data?.items)
-    ? interviewsState.data.items.filter(isActiveInterview)
+    ? interviewsState.data.items
     : [];
   const recentApplications = Array.isArray(applicationsState.data?.items)
     ? applicationsState.data.items
@@ -269,10 +268,10 @@ export default function StudentDashboardView() {
         />
         <KpiCard
           label="Live openings"
-          value={openingsState.data?.total ?? 0}
+          value={openingsState.data?.profileRequired ? "Set up profile" : openingsState.data?.total ?? 0}
           icon={BriefcaseBusiness}
           iconBox="bg-emerald-50 text-emerald-700"
-          href="/student/openings"
+          href={openingsState.data?.profileRequired ? "/student/profile" : "/student/openings"}
           loading={openingsState.loading}
           error={openingsState.error}
           onRetry={() => loadOpenings()}
@@ -289,7 +288,7 @@ export default function StudentDashboardView() {
         />
         <KpiCard
           label="Upcoming interviews"
-          value={activeInterviews.length}
+          value={interviewsState.data?.total ?? 0}
           icon={CalendarDays}
           iconBox="bg-amber-50 text-amber-600"
           href="/student/interviews"
@@ -400,7 +399,7 @@ export default function StudentDashboardView() {
               </p>
             ) : (
               <ul className="space-y-3">
-                {activeInterviews.slice(0, 3).map((interview) => {
+                {activeInterviews.map((interview) => {
                   const opening = interview.application?.opening;
                   const joinable = canJoinInterview(interview);
                   return (
@@ -486,10 +485,10 @@ export default function StudentDashboardView() {
             <p className="mt-2 text-sm text-slate-500">
               You haven&apos;t applied to any openings yet.{" "}
               <Link
-                href="/student/openings"
+                href={applicationsState.data?.profileRequired ? "/student/profile" : "/student/openings"}
                 className="font-semibold text-indigo-600 hover:underline"
               >
-                Browse openings
+                {applicationsState.data?.profileRequired ? "Create your profile" : "Browse openings"}
               </Link>
             </p>
           ) : (

@@ -10,6 +10,7 @@ COPY prisma ./prisma
 COPY prisma7.config.ts ./
 
 FROM dependencies AS migrate
+COPY scripts/branches.mjs scripts/
 USER node
 CMD ["npm", "run", "migrate"]
 

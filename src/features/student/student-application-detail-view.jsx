@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ProfileRequired from "@/components/student/profile-required";
 import {
   ArrowUpRight,
   Building2,
@@ -34,14 +35,14 @@ import {
 export default function StudentApplicationDetailView({ applicationId }) {
   const [application, setApplication] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
   const load = useCallback(
     async (signal) => {
       setLoading(true);
-      setError("");
+      setError(null);
       try {
         const res = await requestJson(`v1/student/applications/${applicationId}`, {
           signal,
@@ -49,7 +50,7 @@ export default function StudentApplicationDetailView({ applicationId }) {
         setApplication(res.data?.application || null);
       } catch (err) {
         if (err?.name === "AbortError") return;
-        setError(err?.message || "Could not load application details.");
+        setError(err);
       } finally {
         if (!signal?.aborted) {
           setLoading(false);
@@ -72,7 +73,8 @@ export default function StudentApplicationDetailView({ applicationId }) {
   }
 
   if (loading) return <LoadingRecords />;
-  if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
+  if (error?.details?.profileRequired) return <ProfileRequired action="applying for openings" />;
+  if (error) return <ErrorNotice retry={() => load()}>{error.message}</ErrorNotice>;
   if (!application) {
     return (
       <ErrorNotice retry={() => load()}>Application not found.</ErrorNotice>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, RefreshCw, Trash2, UserCheck } from "lucide-react";
+import ProfileRequired from "@/components/student/profile-required";
+import { RefreshCw, Trash2 } from "lucide-react";
 import { ApiError, requestJson } from "@/lib/api-client";
 import { Dialog } from "@/components/shared/recruitment-ui";
 import {
@@ -43,22 +43,17 @@ export default function StudentResumesView() {
       const list = Array.isArray(response?.data?.resumes)
         ? response.data.resumes
         : [];
+      setMissingProfile(response.data.profileRequired === true);
       setResumes(list);
     } catch (error) {
       if (reqId !== requestIdRef.current) return;
-      if (error instanceof ApiError && error.status === 404) {
-        setMissingProfile(true);
-        setResumes([]);
+      const message = error instanceof ApiError
+        ? error.message
+        : "Could not load your résumés. Please retry.";
+      if (silent) {
+        setActionError(message);
       } else {
-        const message =
-          error instanceof ApiError
-            ? error.message
-            : "Could not load your résumés. Please retry.";
-        if (silent) {
-          setActionError(message);
-        } else {
-          setLoadError(message);
-        }
+        setLoadError(message);
       }
     } finally {
       if (!silent && reqId === requestIdRef.current) {
@@ -156,30 +151,7 @@ export default function StudentResumesView() {
           </p>
         </div>
 
-        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-          <div className="flex items-start gap-3">
-            <UserCheck
-              size={22}
-              className="mt-0.5 shrink-0 text-amber-700"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-base font-semibold text-amber-950">
-                Create your student profile first
-              </h2>
-              <p className="mt-1 text-sm text-amber-900">
-                You need a saved student profile before uploading résumés.
-              </p>
-              <Link
-                href="/student/profile"
-                className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                Go to profile
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </section>
+        <ProfileRequired action="uploading résumés" />
       </div>
     );
   }

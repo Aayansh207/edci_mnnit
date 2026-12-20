@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import ProfileRequired from "@/components/student/profile-required";
 import { UserButton } from "@clerk/nextjs";
 import {
   ArrowUpRight,
@@ -64,12 +65,12 @@ function OpportunitiesTab({ notify }) {
           },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setError(err?.message || "Could not load openings.");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [pageNumber, search, employmentType, workMode, eligibilityFilter]
@@ -92,6 +93,8 @@ function OpportunitiesTab({ notify }) {
     notify(`Applied to ${openingTitle}.`);
     await load();
   }
+
+  if (!loading && !error && pageData?.profileRequired) return <ProfileRequired />;
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white">
@@ -237,6 +240,10 @@ function OpportunitiesTab({ notify }) {
                       >
                         <ApplicationStatusBadge status={row.application.status} />
                       </Link>
+                    ) : row.eligibility?.status !== "INELIGIBLE" && row.eligibility?.snapshot?.student?.academicRecordId === null ? (
+                      <Link href="/student/academics" className="font-semibold text-indigo-700 hover:underline">
+                        Add academic records
+                      </Link>
                     ) : row.eligibility?.status === "INELIGIBLE" ? (
                       <span className="max-w-44 truncate text-xs text-rose-700" title={row.eligibility?.reasons?.[0] || "Not eligible"}>
                         {row.eligibility?.reasons?.[0] || "Not eligible"}
@@ -283,12 +290,12 @@ function ApplicationsTab({ notify, fail }) {
           { page: pageNumber, pageSize: 8, filters: {} },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setError(err?.message || "Could not load applications.");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [pageNumber]
@@ -450,14 +457,16 @@ function InterviewsTab() {
           { page: pageNumber, pageSize: 8, filters: {} },
           signal
         );
-        setPageData(result);
+        if (!signal?.aborted) setPageData(result);
       } catch (err) {
         if (err?.name === "AbortError") return;
         setPageData(null);
         setError(err?.message || "Could not load interviews.");
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [pageNumber]

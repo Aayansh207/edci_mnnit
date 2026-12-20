@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { studentProfile } = await requireStudentContext();
+    const { studentProfile } = await requireStudentContext({ requireProfile: false });
+    if (!studentProfile) return ok({ academics: [], profileRequired: true });
     const academics = await listStudentAcademics(studentProfile.id);
     return ok({ academics });
   } catch (error) {

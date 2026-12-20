@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Plus, RefreshCw, UserCheck } from "lucide-react";
+import ProfileRequired from "@/components/student/profile-required";
+import { Plus, RefreshCw } from "lucide-react";
 import { ApiError, requestJson } from "@/lib/api-client";
 import {
   EmptyState,
@@ -57,19 +57,15 @@ export default function StudentAcademicsView() {
         const list = Array.isArray(academicsRes.value?.data?.academics)
           ? academicsRes.value.data.academics
           : [];
+        setMissingProfile(academicsRes.value.data.profileRequired === true);
         setAcademics(list);
       } else {
         const error = academicsRes.reason;
-        if (error instanceof ApiError && error.status === 404) {
-          setMissingProfile(true);
-          setAcademics([]);
-        } else {
-          setLoadError(
-            error instanceof ApiError
-              ? error.message
-              : "Could not load academic records. Please retry."
-          );
-        }
+        setLoadError(
+          error instanceof ApiError
+            ? error.message
+            : "Could not load academic records. Please retry."
+        );
       }
     } finally {
       if (reqId === requestIdRef.current) {
@@ -116,30 +112,7 @@ export default function StudentAcademicsView() {
           </p>
         </div>
 
-        <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-          <div className="flex items-start gap-3">
-            <UserCheck
-              size={22}
-              className="mt-0.5 shrink-0 text-amber-700"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-base font-semibold text-amber-950">
-                Create your student profile first
-              </h2>
-              <p className="mt-1 text-sm text-amber-900">
-                You need a saved student profile before adding academic records.
-              </p>
-              <Link
-                href="/student/profile"
-                className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                Go to profile
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </section>
+        <ProfileRequired action="adding academic records" />
       </div>
     );
   }
