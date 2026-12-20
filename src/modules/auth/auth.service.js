@@ -130,7 +130,9 @@ export async function requireStudentContext({ requireProfile = true } = {}) {
   });
 
   if (requireProfile && !studentProfile) {
-    throw new NotFoundError("Student profile not found. Please complete your profile first.");
+    throw new NotFoundError("Student profile not found. Please complete your profile first.", {
+      profileRequired: true,
+    });
   }
 
   return { user, studentProfile };
