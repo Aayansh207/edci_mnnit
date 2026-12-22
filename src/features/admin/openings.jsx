@@ -443,6 +443,12 @@ function OpeningRecord({ opening, branches, reload }) {
       {permissions.manageOpenings && !["CLOSED", "ARCHIVED"].includes(opening.status) && (
         <Action onClick={() => setEditing(true)}>Edit opening</Action>
       )}
+      <Link
+        className="text-link inline-flex min-h-10 items-center px-2 text-sm font-medium"
+        href={`${base}/applications?openingId=${encodeURIComponent(opening.id)}&openingTitle=${encodeURIComponent(opening.title)}`}
+      >
+        AI Rank applicants ({opening.applicationsCount ?? 0})
+      </Link>
       {(opening.allowedActions || [])
         .filter(
           ({ action }) => permissions.manageOpenings && (action !== "archive" || permissions.archive),

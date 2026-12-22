@@ -1,0 +1,31 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary scratch outputs & local generated PDF reports
+outputs/
+reports/
+
+# Large raw datasets & trained binary weights / pickles
+data/raw/*.zip
+data/raw/train.json
+models/**/checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.pkl
+!models/ranker/candidate_ranker.pkl
+*.log

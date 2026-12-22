@@ -1,0 +1,730 @@
+{
+  "config": {
+    "data_path": "data/raw/kaggle_ner/train.json",
+    "model_name": "dslim/bert-base-NER",
+    "output_dir": "models/bert_resume_ner_v2",
+    "max_length": 384,
+    "chunk_words": 200,
+    "stride_words": 50,
+    "batch_size": 8,
+    "grad_accum": 2,
+    "epochs": 10,
+    "lr_enc": 3e-05,
+    "lr_clf": 6e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.08,
+    "weight_exp": 0.15,
+    "max_class_weight": 2.5,
+    "label_smoothing": 0.05,
+    "freeze_lower_layers": 0,
+    "patience": 3,
+    "seed": 42,
+    "include_only_skill_docs": 0,
+    "clean_core_ontology": true,
+    "sanity": false
+  },
+  "split_sizes": {
+    "train_docs": 791,
+    "train_chunks": 3190,
+    "val_docs": 99,
+    "test_docs": 98
+  },
+  "history": [
+    {
+      "epoch": 1.0,
+      "train_loss": 1.9789,
+      "val_f1": 0.484,
+      "val_precision": 0.4363,
+      "val_recall": 0.5435,
+      "val_token_acc": 0.8969
+    },
+    {
+      "epoch": 2.0,
+      "train_loss": 1.8397,
+      "val_f1": 0.4901,
+      "val_precision": 0.4888,
+      "val_recall": 0.4914,
+      "val_token_acc": 0.907
+    },
+    {
+      "epoch": 3.0,
+      "train_loss": 1.7256,
+      "val_f1": 0.4836,
+      "val_precision": 0.4218,
+      "val_recall": 0.5667,
+      "val_token_acc": 0.8903
+    },
+    {
+      "epoch": 4.0,
+      "train_loss": 1.6607,
+      "val_f1": 0.4918,
+      "val_precision": 0.446,
+      "val_recall": 0.5481,
+      "val_token_acc": 0.8978
+    },
+    {
+      "epoch": 5.0,
+      "train_loss": 1.603,
+      "val_f1": 0.4938,
+      "val_precision": 0.4527,
+      "val_recall": 0.5432,
+      "val_token_acc": 0.8907
+    },
+    {
+      "epoch": 6.0,
+      "train_loss": 1.5518,
+      "val_f1": 0.4894,
+      "val_precision": 0.4412,
+      "val_recall": 0.5495,
+      "val_token_acc": 0.8921
+    },
+    {
+      "epoch": 7.0,
+      "train_loss": 1.5083,
+      "val_f1": 0.495,
+      "val_precision": 0.4568,
+      "val_recall": 0.5402,
+      "val_token_acc": 0.8925
+    },
+    {
+      "epoch": 8.0,
+      "train_loss": 1.4878,
+      "val_f1": 0.4883,
+      "val_precision": 0.4565,
+      "val_recall": 0.5249,
+      "val_token_acc": 0.8941
+    },
+    {
+      "epoch": 9.0,
+      "train_loss": 1.4653,
+      "val_f1": 0.4923,
+      "val_precision": 0.4522,
+      "val_recall": 0.5402,
+      "val_token_acc": 0.8919
+    },
+    {
+      "epoch": 10.0,
+      "train_loss": 1.4478,
+      "val_f1": 0.4923,
+      "val_precision": 0.4553,
+      "val_recall": 0.5359,
+      "val_token_acc": 0.893
+    }
+  ],
+  "best_val_f1": 0.495,
+  "val_metrics": {
+    "precision": 0.4568,
+    "recall": 0.5402,
+    "f1": 0.495,
+    "token_accuracy": 0.8925,
+    "total_gold_spans": 3012,
+    "total_pred_spans": 3562,
+    "per_entity": {
+      "CERTIFICATION": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "tp": 0,
+        "fp": 7,
+        "fn": 3
+      },
+      "COMPANY": {
+        "precision": 0.2353,
+        "recall": 0.5714,
+        "f1": 0.3333,
+        "support": 21,
+        "tp": 12,
+        "fp": 39,
+        "fn": 9
+      },
+      "DESIGNATION": {
+        "precision": 0.5717,
+        "recall": 0.6586,
+        "f1": 0.6121,
+        "support": 454,
+        "tp": 299,
+        "fp": 224,
+        "fn": 155
+      },
+      "EDUCATION": {
+        "precision": 0.5289,
+        "recall": 0.6154,
+        "f1": 0.5689,
+        "support": 208,
+        "tp": 128,
+        "fp": 114,
+        "fn": 80
+      },
+      "EMAIL": {
+        "precision": 0.8875,
+        "recall": 0.9595,
+        "f1": 0.9221,
+        "support": 74,
+        "tp": 71,
+        "fp": 9,
+        "fn": 3
+      },
+      "EXPERIENCE": {
+        "precision": 0.5878,
+        "recall": 0.717,
+        "f1": 0.646,
+        "support": 364,
+        "tp": 261,
+        "fp": 183,
+        "fn": 103
+      },
+      "LANGUAGE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 10,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10
+      },
+      "LOCATION": {
+        "precision": 0.5124,
+        "recall": 0.6185,
+        "f1": 0.5605,
+        "support": 401,
+        "tp": 248,
+        "fp": 236,
+        "fn": 153
+      },
+      "PERSON": {
+        "precision": 0.6142,
+        "recall": 0.69,
+        "f1": 0.6499,
+        "support": 300,
+        "tp": 207,
+        "fp": 130,
+        "fn": 93
+      },
+      "SKILL": {
+        "precision": 0.2897,
+        "recall": 0.3407,
+        "f1": 0.3132,
+        "support": 1177,
+        "tp": 401,
+        "fp": 983,
+        "fn": 776
+      }
+    }
+  },
+  "test_metrics": {
+    "precision": 0.4476,
+    "recall": 0.5515,
+    "f1": 0.4942,
+    "token_accuracy": 0.8947,
+    "total_gold_spans": 2843,
+    "total_pred_spans": 3503,
+    "per_entity": {
+      "CERTIFICATION": {
+        "precision": 0.4286,
+        "recall": 0.375,
+        "f1": 0.4,
+        "support": 8,
+        "tp": 3,
+        "fp": 4,
+        "fn": 5
+      },
+      "COMPANY": {
+        "precision": 0.1957,
+        "recall": 0.4091,
+        "f1": 0.2647,
+        "support": 22,
+        "tp": 9,
+        "fp": 37,
+        "fn": 13
+      },
+      "DESIGNATION": {
+        "precision": 0.5458,
+        "recall": 0.7078,
+        "f1": 0.6163,
+        "support": 421,
+        "tp": 298,
+        "fp": 248,
+        "fn": 123
+      },
+      "EDUCATION": {
+        "precision": 0.4652,
+        "recall": 0.5753,
+        "f1": 0.5144,
+        "support": 186,
+        "tp": 107,
+        "fp": 123,
+        "fn": 79
+      },
+      "EMAIL": {
+        "precision": 0.8454,
+        "recall": 0.988,
+        "f1": 0.9111,
+        "support": 83,
+        "tp": 82,
+        "fp": 15,
+        "fn": 1
+      },
+      "EXPERIENCE": {
+        "precision": 0.5492,
+        "recall": 0.7595,
+        "f1": 0.6375,
+        "support": 316,
+        "tp": 240,
+        "fp": 197,
+        "fn": 76
+      },
+      "LANGUAGE": {
+        "precision": 0.3636,
+        "recall": 0.4444,
+        "f1": 0.4,
+        "support": 18,
+        "tp": 8,
+        "fp": 14,
+        "fn": 10
+      },
+      "LOCATION": {
+        "precision": 0.5286,
+        "recall": 0.5911,
+        "f1": 0.5581,
+        "support": 406,
+        "tp": 240,
+        "fp": 214,
+        "fn": 166
+      },
+      "PERSON": {
+        "precision": 0.6386,
+        "recall": 0.7707,
+        "f1": 0.6985,
+        "support": 266,
+        "tp": 205,
+        "fp": 116,
+        "fn": 61
+      },
+      "SKILL": {
+        "precision": 0.28,
+        "recall": 0.3366,
+        "f1": 0.3057,
+        "support": 1117,
+        "tp": 376,
+        "fp": 967,
+        "fn": 741
+      }
+    }
+  },
+  "error_analysis": {
+    "top_type_confusions": [
+      {
+        "gold": "DESIGNATION",
+        "pred": "SKILL",
+        "count": 12
+      },
+      {
+        "gold": "LOCATION",
+        "pred": "PERSON",
+        "count": 11
+      },
+      {
+        "gold": "EXPERIENCE",
+        "pred": "EDUCATION",
+        "count": 10
+      },
+      {
+        "gold": "LOCATION",
+        "pred": "EDUCATION",
+        "count": 10
+      },
+      {
+        "gold": "SKILL",
+        "pred": "DESIGNATION",
+        "count": 8
+      },
+      {
+        "gold": "EDUCATION",
+        "pred": "EXPERIENCE",
+        "count": 8
+      },
+      {
+        "gold": "EDUCATION",
+        "pred": "PERSON",
+        "count": 7
+      },
+      {
+        "gold": "DESIGNATION",
+        "pred": "PERSON",
+        "count": 7
+      },
+      {
+        "gold": "PERSON",
+        "pred": "LOCATION",
+        "count": 7
+      },
+      {
+        "gold": "EDUCATION",
+        "pred": "SKILL",
+        "count": 6
+      },
+      {
+        "gold": "PERSON",
+        "pred": "EDUCATION",
+        "count": 5
+      },
+      {
+        "gold": "PERSON",
+        "pred": "SKILL",
+        "count": 5
+      },
+      {
+        "gold": "EDUCATION",
+        "pred": "DESIGNATION",
+        "count": 5
+      },
+      {
+        "gold": "PERSON",
+        "pred": "DESIGNATION",
+        "count": 3
+      },
+      {
+        "gold": "DESIGNATION",
+        "pred": "EDUCATION",
+        "count": 3
+      }
+    ],
+    "top_false_positives": [
+      {
+        "pred": "COMPANY",
+        "text": "Infosys",
+        "count": 7
+      },
+      {
+        "pred": "DESIGNATION",
+        "text": "Consultant SAP ABAP",
+        "count": 6
+      },
+      {
+        "pred": "LOCATION",
+        "text": "San Jose, CA",
+        "count": 6
+      },
+      {
+        "pred": "LOCATION",
+        "text": "SUNY",
+        "count": 5
+      },
+      {
+        "pred": "LOCATION",
+        "text": "Bangalore Urban, Karnataka",
+        "count": 4
+      },
+      {
+        "pred": "COMPANY",
+        "text": "Microsoft",
+        "count": 4
+      },
+      {
+        "pred": "DESIGNATION",
+        "text": "Network Engineer",
+        "count": 4
+      },
+      {
+        "pred": "COMPANY",
+        "text": "Oracle",
+        "count": 4
+      },
+      {
+        "pred": "LOCATION",
+        "text": "Somewhere,",
+        "count": 4
+      },
+      {
+        "pred": "SKILL",
+        "text": "Programming",
+        "count": 3
+      },
+      {
+        "pred": "SKILL",
+        "text": "Agile",
+        "count": 3
+      },
+      {
+        "pred": "SKILL",
+        "text": "SDLC",
+        "count": 3
+      },
+      {
+        "pred": "SKILL",
+        "text": "business",
+        "count": 3
+      },
+      {
+        "pred": "SKILL",
+        "text": "graphic design",
+        "count": 3
+      },
+      {
+        "pred": "EXPERIENCE",
+        "text": "2007",
+        "count": 3
+      }
+    ],
+    "top_false_negatives": [
+      {
+        "gold": "LOCATION",
+        "text": "7248 Sycamore Trail",
+        "count": 3
+      },
+      {
+        "gold": "SKILL",
+        "text": "web development",
+        "count": 3
+      },
+      {
+        "gold": "SKILL",
+        "text": "MVC",
+        "count": 3
+      },
+      {
+        "gold": "DESIGNATION",
+        "text": "Developer",
+        "count": 3
+      },
+      {
+        "gold": "SKILL",
+        "text": "Counseling & Psychological Services,",
+        "count": 3
+      },
+      {
+        "gold": "SKILL",
+        "text": "HTML5",
+        "count": 3
+      },
+      {
+        "gold": "SKILL",
+        "text": "Diary management",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "creative",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "customer service",
+        "count": 2
+      },
+      {
+        "gold": "LOCATION",
+        "text": "Chennai, Tamil Nadu",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "communication",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "interpersonal",
+        "count": 2
+      },
+      {
+        "gold": "EXPERIENCE",
+        "text": "May 2018 to Present",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "HAY Job Evaluation Methodology,",
+        "count": 2
+      },
+      {
+        "gold": "SKILL",
+        "text": "Leadership",
+        "count": 2
+      }
+    ],
+    "sample_mismatches": [
+      {
+        "kind": "FP",
+        "text": "Director",
+        "gold": "O",
+        "pred": "DESIGNATION"
+      },
+      {
+        "kind": "FP",
+        "text": "Almost",
+        "gold": "O",
+        "pred": "EXPERIENCE"
+      },
+      {
+        "kind": "FP",
+        "text": "manager",
+        "gold": "O",
+        "pred": "DESIGNATION"
+      },
+      {
+        "kind": "FP",
+        "text": "circulation",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "3.6 years of experience",
+        "gold": "O",
+        "pred": "EXPERIENCE"
+      },
+      {
+        "kind": "FP",
+        "text": "developing automation code",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "(Web and Mobile applications)",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "test automation",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "development of automation framework",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Test management",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "C# programming",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "development of",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Automation scripts.",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Debugging skills",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "test cases for the system",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "User stories,",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "UAT scenarios/sessions.",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "performance testing",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "automating the applications",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Protractor",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Quick learner,",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Self-motivated",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "problem solving",
+        "gold": "O",
+        "pred": "SKILL"
+      },
+      {
+        "kind": "FP",
+        "text": "Pune, Maharashtra -",
+        "gold": "O",
+        "pred": "LOCATION"
+      },
+      {
+        "kind": "FP",
+        "text": "hyderbad, Telangana",
+        "gold": "O",
+        "pred": "LOCATION"
+      },
+      {
+        "kind": "FP",
+        "text": "Bangalore Urban, Karnataka",
+        "gold": "O",
+        "pred": "LOCATION"
+      },
+      {
+        "kind": "TYPE_CONFUSION",
+        "text": "Consultant Neudesic",
+        "gold": "COMPANY",
+        "pred": "DESIGNATION"
+      },
+      {
+        "kind": "FP",
+        "text": "Test Automation Engineer.",
+        "gold": "O",
+        "pred": "DESIGNATION"
+      },
+      {
+        "kind": "FP",
+        "text": "Software Test Automation Engineer",
+        "gold": "O",
+        "pred": "DESIGNATION"
+      },
+      {
+        "kind": "FP",
+        "text": "December 2014 to October 2017",
+        "gold": "O",
+        "pred": "EXPERIENCE"
+      }
+    ]
+  }
+}
