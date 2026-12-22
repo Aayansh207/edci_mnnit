@@ -90,6 +90,11 @@ export async function transitionAdminOpening(id, action, signal) {
   return res.data.opening;
 }
 
+export async function rankAdminOpening(id, payload = {}, signal) {
+  const res = await sendJson(`v1/admin/openings/${encodeURIComponent(id)}/rank`, "POST", payload, signal);
+  return res.data;
+}
+
 export function fetchAdminApplicationsPage(query, signal) {
   return requestPage("v1/admin/applications", query, signal);
 }

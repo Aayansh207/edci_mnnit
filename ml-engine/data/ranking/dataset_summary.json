@@ -1,0 +1,45 @@
+{
+  "seed": 42,
+  "semantic_threshold": 0.42,
+  "num_jds_total": 120,
+  "candidates_per_jd": 20,
+  "train_jds": 96,
+  "test_jds": 24,
+  "train_pairs": 1920,
+  "test_pairs": 480,
+  "domains": [
+    "ml_genai",
+    "python_backend",
+    "frontend_web",
+    "fullstack_js",
+    "data_engineering",
+    "cloud_devops",
+    "data_analytics",
+    "java_enterprise",
+    "cybersecurity",
+    "mechanical_cad"
+  ],
+  "feature_names": [
+    "req_exact_match_ratio",
+    "req_hybrid_coverage",
+    "req_semantic_mean_sim",
+    "pref_exact_match_ratio",
+    "pref_hybrid_coverage",
+    "skill_precision_focus",
+    "experience_ratio",
+    "meets_min_experience",
+    "experience_gap_norm",
+    "education_level_ratio",
+    "education_field_sim",
+    "designation_title_sim",
+    "profile_jd_semantic_sim",
+    "certification_match_ratio",
+    "location_compatibility"
+  ],
+  "files": [
+    "jds.json",
+    "train_pairs.jsonl",
+    "test_pairs.jsonl",
+    "dataset_summary.json"
+  ]
+}

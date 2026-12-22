@@ -1,0 +1,5396 @@
+[
+  {
+    "jd_id": "jd_000_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Machine Learning Engineer",
+      "company": "Company_0",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "PyTorch",
+          "RAG",
+          "Python",
+          "Docker",
+          "Qdrant",
+          "Transformers",
+          "FastAPI",
+          "SQL"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "TypeScript",
+          "LightGBM",
+          "React"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Machine Learning Engineer solutions using PyTorch, RAG, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_001_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_1",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Git",
+          "Python",
+          "REST APIs",
+          "FastAPI",
+          "Redis",
+          "Docker"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Terraform"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using Git, Python, REST APIs."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_002_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "UI Engineer",
+      "company": "Company_2",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "React",
+          "TypeScript",
+          "SASS",
+          "HTML",
+          "CSS"
+        ],
+        "preferred": [
+          "Jest",
+          "GraphQL",
+          "Agile Scrum"
+        ]
+      },
+      "certifications": [
+        "Meta Front-End Developer Certificate"
+      ],
+      "responsibilities": [
+        "Design and build production UI Engineer solutions using React, TypeScript, SASS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_003_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "MERN Stack Developer",
+      "company": "Company_3",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "JavaScript",
+          "Node.js",
+          "MongoDB",
+          "Express.js",
+          "React"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Tailwind CSS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production MERN Stack Developer solutions using JavaScript, Node.js, MongoDB."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_004_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Analytics & ETL Engineer",
+      "company": "Company_4",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Docker",
+          "Airflow",
+          "Snowflake",
+          "PostgreSQL",
+          "Python",
+          "Apache Spark"
+        ],
+        "preferred": [
+          "Terraform",
+          "Scala",
+          "Kubernetes",
+          "CI/CD"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Analytics & ETL Engineer solutions using Docker, Airflow, Snowflake."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_005_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Site Reliability Engineer",
+      "company": "Company_5",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Docker",
+          "Terraform",
+          "Linux",
+          "CI/CD",
+          "Python"
+        ],
+        "preferred": [
+          "Security Compliance",
+          "Go"
+        ]
+      },
+      "certifications": [
+        "AWS Solutions Architect Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Site Reliability Engineer solutions using Docker, Terraform, Linux."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_006_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Business Intelligence Analyst",
+      "company": "Company_6",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Data Visualization",
+          "SQL",
+          "Statistics",
+          "Power BI",
+          "Pandas"
+        ],
+        "preferred": [
+          "Scikit-learn",
+          "dbt"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Business Intelligence Analyst solutions using Data Visualization, SQL, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_007_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Spring Boot Microservices Engineer",
+      "company": "Company_7",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Spring Boot",
+          "Microservices",
+          "REST APIs",
+          "Java",
+          "SQL",
+          "Docker",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "React",
+          "Kubernetes",
+          "AWS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Spring Boot Microservices Engineer solutions using Spring Boot, Microservices, REST APIs."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_008_cybersecurity",
+    "split": "test",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_8",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Linux",
+          "Network Security",
+          "Vulnerability Assessment",
+          "SIEM",
+          "Python",
+          "IAM"
+        ],
+        "preferred": [
+          "Cloud Computing",
+          "Kubernetes",
+          "Docker"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using Linux, Network Security, Vulnerability Assessment."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_009_mechanical_cad",
+    "split": "test",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "Mechanical Design Engineer",
+      "company": "Company_9",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "AutoCAD",
+          "GD&T",
+          "ANSYS",
+          "CAD",
+          "Thermodynamics"
+        ],
+        "preferred": [
+          "Python",
+          "CNC Machining",
+          "Robotics",
+          "Six Sigma"
+        ]
+      },
+      "certifications": [
+        "CSWP Certified SolidWorks Professional"
+      ],
+      "responsibilities": [
+        "Design and build production Mechanical Design Engineer solutions using AutoCAD, GD&T, ANSYS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_010_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_10",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Docker",
+          "SQL",
+          "Transformers",
+          "PyTorch",
+          "RAG",
+          "FastAPI",
+          "Qdrant",
+          "Python"
+        ],
+        "preferred": [
+          "AWS",
+          "React"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using Docker, SQL, Transformers."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_011_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "API Platform Engineer",
+      "company": "Company_11",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Docker",
+          "Git",
+          "Python",
+          "Redis",
+          "FastAPI",
+          "PostgreSQL",
+          "REST APIs"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Kubernetes",
+          "AWS",
+          "CI/CD"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production API Platform Engineer solutions using Docker, Git, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_012_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Designer & Developer",
+      "company": "Company_12",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "SASS",
+          "CSS",
+          "JavaScript",
+          "TypeScript",
+          "HTML",
+          "Responsive Design"
+        ],
+        "preferred": [
+          "Jest",
+          "REST APIs"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Frontend Web Designer & Developer solutions using SASS, CSS, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_013_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_13",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "JavaScript",
+          "Express.js",
+          "React",
+          "Node.js",
+          "MongoDB",
+          "SQL",
+          "TypeScript"
+        ],
+        "preferred": [
+          "Tailwind CSS",
+          "GraphQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using JavaScript, Express.js, React."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_014_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_14",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "PostgreSQL",
+          "Snowflake",
+          "Airflow",
+          "SQL",
+          "Apache Spark"
+        ],
+        "preferred": [
+          "Power BI",
+          "Terraform",
+          "Scala",
+          "CI/CD"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using PostgreSQL, Snowflake, Airflow."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_015_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "DevOps Engineer",
+      "company": "Company_15",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Docker",
+          "Kubernetes",
+          "CI/CD",
+          "Python",
+          "AWS"
+        ],
+        "preferred": [
+          "Go",
+          "Grafana",
+          "Security Compliance",
+          "Helm"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production DevOps Engineer solutions using Docker, Kubernetes, CI/CD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_016_data_analytics",
+    "split": "test",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Product Analyst",
+      "company": "Company_16",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Pandas",
+          "Python",
+          "Statistics",
+          "Data Visualization",
+          "SQL",
+          "Excel"
+        ],
+        "preferred": [
+          "dbt",
+          "Looker",
+          "Git"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Product Analyst solutions using Pandas, Python, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_017_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_17",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Microservices",
+          "Docker",
+          "SQL",
+          "REST APIs",
+          "Java",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "CI/CD",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "Oracle Certified Professional Java SE"
+      ],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using Microservices, Docker, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_018_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Application Security Analyst",
+      "company": "Company_18",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "IAM",
+          "Vulnerability Assessment",
+          "Linux",
+          "Python",
+          "Network Security",
+          "SIEM"
+        ],
+        "preferred": [
+          "Docker",
+          "Terraform",
+          "Kubernetes",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [
+        "CompTIA Security+"
+      ],
+      "responsibilities": [
+        "Design and build production Application Security Analyst solutions using IAM, Vulnerability Assessment, Linux."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_019_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_19",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "AutoCAD",
+          "ANSYS",
+          "SolidWorks",
+          "CAD",
+          "GD&T"
+        ],
+        "preferred": [
+          "CNC Machining",
+          "Six Sigma",
+          "Robotics",
+          "Python"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using AutoCAD, ANSYS, SolidWorks."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_020_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_20",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "PyTorch",
+          "Transformers",
+          "FastAPI",
+          "SQL",
+          "Docker",
+          "RAG",
+          "Python"
+        ],
+        "preferred": [
+          "LightGBM",
+          "React",
+          "AWS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using PyTorch, Transformers, FastAPI."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_021_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_21",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "FastAPI",
+          "Docker",
+          "Redis",
+          "PostgreSQL",
+          "Git"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using FastAPI, Docker, Redis."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_022_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Developer",
+      "company": "Company_22",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "CSS",
+          "TypeScript",
+          "SASS",
+          "Responsive Design",
+          "JavaScript",
+          "HTML",
+          "React"
+        ],
+        "preferred": [
+          "Jest",
+          "REST APIs",
+          "GraphQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Frontend Web Developer solutions using CSS, TypeScript, SASS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_023_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack Developer",
+      "company": "Company_23",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Express.js",
+          "Node.js",
+          "JavaScript",
+          "MongoDB",
+          "React",
+          "SQL",
+          "TypeScript"
+        ],
+        "preferred": [
+          "Redis",
+          "GraphQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Full-Stack Developer solutions using Express.js, Node.js, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_024_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Data Engineer",
+      "company": "Company_24",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Airflow",
+          "Docker",
+          "Python",
+          "PostgreSQL",
+          "Snowflake",
+          "Apache Spark",
+          "SQL"
+        ],
+        "preferred": [
+          "Power BI",
+          "CI/CD",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Data Engineer solutions using Airflow, Docker, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_025_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "DevOps Engineer",
+      "company": "Company_25",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "CI/CD",
+          "Python",
+          "Terraform",
+          "Linux",
+          "AWS"
+        ],
+        "preferred": [
+          "Helm",
+          "Grafana",
+          "PostgreSQL",
+          "Security Compliance"
+        ]
+      },
+      "certifications": [
+        "AWS Solutions Architect Associate"
+      ],
+      "responsibilities": [
+        "Design and build production DevOps Engineer solutions using CI/CD, Python, Terraform."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_026_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Business Intelligence Analyst",
+      "company": "Company_26",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Data Visualization",
+          "Power BI",
+          "Pandas",
+          "Python",
+          "SQL",
+          "Statistics",
+          "Excel"
+        ],
+        "preferred": [
+          "dbt",
+          "Scikit-learn",
+          "Git",
+          "Snowflake"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Business Intelligence Analyst solutions using Data Visualization, Power BI, Pandas."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_027_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Java Backend Developer",
+      "company": "Company_27",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Microservices",
+          "Docker",
+          "SQL",
+          "Spring Boot",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "React",
+          "Kubernetes",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "Oracle Certified Professional Java SE"
+      ],
+      "responsibilities": [
+        "Design and build production Java Backend Developer solutions using Microservices, Docker, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_028_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Application Security Analyst",
+      "company": "Company_28",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Network Security",
+          "Linux",
+          "Python",
+          "IAM",
+          "SIEM"
+        ],
+        "preferred": [
+          "Docker",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Application Security Analyst solutions using Network Security, Linux, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_029_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_29",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "GD&T",
+          "CAD",
+          "SolidWorks",
+          "AutoCAD",
+          "Thermodynamics"
+        ],
+        "preferred": [
+          "Six Sigma",
+          "CNC Machining",
+          "Python",
+          "Robotics"
+        ]
+      },
+      "certifications": [
+        "CSWP Certified SolidWorks Professional"
+      ],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using GD&T, CAD, SolidWorks."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_030_ml_genai",
+    "split": "test",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Machine Learning Engineer",
+      "company": "Company_30",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "PyTorch",
+          "Transformers",
+          "Qdrant",
+          "FastAPI",
+          "RAG",
+          "Docker",
+          "SQL",
+          "Python"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "LightGBM",
+          "AWS",
+          "TypeScript"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production Machine Learning Engineer solutions using PyTorch, Transformers, Qdrant."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_031_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Backend Software Engineer",
+      "company": "Company_31",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Django",
+          "Python",
+          "Git",
+          "PostgreSQL",
+          "Redis",
+          "Docker",
+          "FastAPI",
+          "REST APIs"
+        ],
+        "preferred": [
+          "Terraform",
+          "Kubernetes",
+          "CI/CD",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Backend Software Engineer solutions using Django, Python, Git."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_032_frontend_web",
+    "split": "test",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "UI Engineer",
+      "company": "Company_32",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "React",
+          "HTML",
+          "JavaScript",
+          "Responsive Design",
+          "SASS"
+        ],
+        "preferred": [
+          "Agile Scrum",
+          "GraphQL",
+          "Accessibility"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production UI Engineer solutions using React, HTML, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_033_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_33",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Node.js",
+          "React",
+          "TypeScript",
+          "SQL",
+          "JavaScript",
+          "MongoDB"
+        ],
+        "preferred": [
+          "CI/CD",
+          "Redis",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using Node.js, React, TypeScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_034_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Analytics & ETL Engineer",
+      "company": "Company_34",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Snowflake",
+          "SQL",
+          "Python",
+          "Apache Spark",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "preferred": [
+          "Scala",
+          "Kubernetes",
+          "CI/CD"
+        ]
+      },
+      "certifications": [
+        "Databricks Certified Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Analytics & ETL Engineer solutions using Snowflake, SQL, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_035_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "DevOps Engineer",
+      "company": "Company_35",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "AWS",
+          "Kubernetes",
+          "Python",
+          "Linux",
+          "CI/CD",
+          "Docker",
+          "Terraform"
+        ],
+        "preferred": [
+          "Go",
+          "Helm",
+          "Security Compliance"
+        ]
+      },
+      "certifications": [
+        "CKA Certified Kubernetes Administrator"
+      ],
+      "responsibilities": [
+        "Design and build production DevOps Engineer solutions using AWS, Kubernetes, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_036_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Product Analyst",
+      "company": "Company_36",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Pandas",
+          "Data Visualization",
+          "SQL",
+          "Power BI",
+          "Statistics"
+        ],
+        "preferred": [
+          "Looker",
+          "Snowflake"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Product Analyst solutions using Pandas, Data Visualization, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_037_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_37",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "PostgreSQL",
+          "Java",
+          "SQL",
+          "REST APIs",
+          "Spring Boot",
+          "Microservices"
+        ],
+        "preferred": [
+          "React",
+          "AWS",
+          "Oracle"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using PostgreSQL, Java, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_038_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Security Engineer",
+      "company": "Company_38",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Network Security",
+          "Python",
+          "SIEM",
+          "IAM",
+          "Linux",
+          "Vulnerability Assessment"
+        ],
+        "preferred": [
+          "Terraform",
+          "Kubernetes",
+          "Docker"
+        ]
+      },
+      "certifications": [
+        "Certified Ethical Hacker"
+      ],
+      "responsibilities": [
+        "Design and build production Security Engineer solutions using Network Security, Python, SIEM."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_039_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_39",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Thermodynamics",
+          "SolidWorks",
+          "AutoCAD",
+          "GD&T",
+          "CAD",
+          "ANSYS"
+        ],
+        "preferred": [
+          "CNC Machining",
+          "Python"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using Thermodynamics, SolidWorks, AutoCAD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_040_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Applied AI Scientist",
+      "company": "Company_40",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Docker",
+          "FastAPI",
+          "Python",
+          "PyTorch",
+          "Qdrant"
+        ],
+        "preferred": [
+          "AWS",
+          "Kubernetes",
+          "LightGBM",
+          "React"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production Applied AI Scientist solutions using Docker, FastAPI, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_041_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_41",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "FastAPI",
+          "Redis",
+          "Django",
+          "Docker",
+          "REST APIs",
+          "Python"
+        ],
+        "preferred": [
+          "Terraform",
+          "Kubernetes",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using FastAPI, Redis, Django."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_042_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Designer & Developer",
+      "company": "Company_42",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "HTML",
+          "CSS",
+          "Responsive Design",
+          "TypeScript",
+          "SASS"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Agile Scrum",
+          "Accessibility",
+          "Jest"
+        ]
+      },
+      "certifications": [
+        "Meta Front-End Developer Certificate"
+      ],
+      "responsibilities": [
+        "Design and build production Frontend Web Designer & Developer solutions using HTML, CSS, Responsive Design."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_043_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_43",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "React",
+          "SQL",
+          "JavaScript",
+          "Node.js",
+          "MongoDB",
+          "TypeScript",
+          "Express.js"
+        ],
+        "preferred": [
+          "AWS",
+          "CI/CD",
+          "Redis",
+          "GraphQL"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using React, SQL, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_044_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Data Engineer",
+      "company": "Company_44",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Docker",
+          "PostgreSQL",
+          "Python",
+          "SQL",
+          "Apache Spark"
+        ],
+        "preferred": [
+          "Power BI",
+          "Kubernetes",
+          "Scala"
+        ]
+      },
+      "certifications": [
+        "Google Professional Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Data Engineer solutions using Docker, PostgreSQL, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_045_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Cloud Infrastructure Engineer",
+      "company": "Company_45",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Kubernetes",
+          "Linux",
+          "Docker",
+          "CI/CD"
+        ],
+        "preferred": [
+          "Helm",
+          "Go"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Cloud Infrastructure Engineer solutions using Python, Kubernetes, Linux."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_046_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Data Analyst",
+      "company": "Company_46",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Python",
+          "SQL",
+          "Statistics",
+          "Power BI",
+          "Data Visualization"
+        ],
+        "preferred": [
+          "Scikit-learn",
+          "dbt",
+          "Git"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Data Analyst solutions using Python, SQL, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_047_java_enterprise",
+    "split": "test",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Spring Boot Microservices Engineer",
+      "company": "Company_47",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Spring Boot",
+          "PostgreSQL",
+          "SQL",
+          "REST APIs",
+          "Java",
+          "Microservices",
+          "Docker"
+        ],
+        "preferred": [
+          "Oracle",
+          "Kubernetes",
+          "CI/CD"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Spring Boot Microservices Engineer solutions using Spring Boot, PostgreSQL, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_048_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Application Security Analyst",
+      "company": "Company_48",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Network Security",
+          "SIEM",
+          "IAM",
+          "Linux",
+          "Vulnerability Assessment",
+          "Python"
+        ],
+        "preferred": [
+          "Docker",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [
+        "CompTIA Security+"
+      ],
+      "responsibilities": [
+        "Design and build production Application Security Analyst solutions using Network Security, SIEM, IAM."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_049_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAD & Product Engineer",
+      "company": "Company_49",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "GD&T",
+          "Thermodynamics",
+          "SolidWorks",
+          "ANSYS",
+          "AutoCAD",
+          "CAD"
+        ],
+        "preferred": [
+          "Robotics",
+          "Six Sigma",
+          "Python",
+          "CNC Machining"
+        ]
+      },
+      "certifications": [
+        "CSWP Certified SolidWorks Professional"
+      ],
+      "responsibilities": [
+        "Design and build production CAD & Product Engineer solutions using GD&T, Thermodynamics, SolidWorks."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_050_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Machine Learning Engineer",
+      "company": "Company_50",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Transformers",
+          "SQL",
+          "Docker",
+          "Qdrant",
+          "Python"
+        ],
+        "preferred": [
+          "React",
+          "LightGBM"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Machine Learning Engineer solutions using Transformers, SQL, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_051_python_backend",
+    "split": "test",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Backend Software Engineer",
+      "company": "Company_51",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Git",
+          "Python",
+          "REST APIs",
+          "FastAPI",
+          "Redis",
+          "PostgreSQL",
+          "Docker"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "GraphQL",
+          "AWS",
+          "Terraform"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Backend Software Engineer solutions using Git, Python, REST APIs."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_052_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "UI Engineer",
+      "company": "Company_52",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "SASS",
+          "TypeScript",
+          "JavaScript",
+          "CSS",
+          "React"
+        ],
+        "preferred": [
+          "REST APIs",
+          "Agile Scrum",
+          "GraphQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production UI Engineer solutions using SASS, TypeScript, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_053_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_53",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Node.js",
+          "React",
+          "JavaScript",
+          "TypeScript",
+          "SQL",
+          "MongoDB"
+        ],
+        "preferred": [
+          "Tailwind CSS",
+          "AWS",
+          "Redis"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using Node.js, React, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_054_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_54",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Airflow",
+          "Snowflake",
+          "Docker",
+          "Python",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "Power BI",
+          "CI/CD",
+          "Terraform",
+          "Scala"
+        ]
+      },
+      "certifications": [
+        "Google Professional Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using Airflow, Snowflake, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_055_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Site Reliability Engineer",
+      "company": "Company_55",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "AWS",
+          "CI/CD",
+          "Docker",
+          "Python",
+          "Terraform"
+        ],
+        "preferred": [
+          "Grafana",
+          "Security Compliance"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Site Reliability Engineer solutions using AWS, CI/CD, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_056_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Product Analyst",
+      "company": "Company_56",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Power BI",
+          "SQL",
+          "Pandas",
+          "Excel",
+          "Python",
+          "Data Visualization"
+        ],
+        "preferred": [
+          "Looker",
+          "dbt",
+          "Git"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Product Analyst solutions using Power BI, SQL, Pandas."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_057_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_57",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Java",
+          "PostgreSQL",
+          "SQL",
+          "Spring Boot",
+          "Docker",
+          "Microservices"
+        ],
+        "preferred": [
+          "React",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using Java, PostgreSQL, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_058_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_58",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "IAM",
+          "SIEM",
+          "Python",
+          "Linux",
+          "Vulnerability Assessment",
+          "Network Security"
+        ],
+        "preferred": [
+          "Cloud Computing",
+          "Terraform",
+          "Docker",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using IAM, SIEM, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_059_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "Mechanical Design Engineer",
+      "company": "Company_59",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "CAD",
+          "Thermodynamics",
+          "ANSYS",
+          "GD&T",
+          "AutoCAD"
+        ],
+        "preferred": [
+          "Six Sigma",
+          "Robotics",
+          "Python"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Mechanical Design Engineer solutions using CAD, Thermodynamics, ANSYS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_060_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Applied AI Scientist",
+      "company": "Company_60",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Qdrant",
+          "Transformers",
+          "PyTorch",
+          "RAG",
+          "FastAPI",
+          "Python"
+        ],
+        "preferred": [
+          "TypeScript",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Applied AI Scientist solutions using Qdrant, Transformers, PyTorch."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_061_python_backend",
+    "split": "test",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "API Platform Engineer",
+      "company": "Company_61",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Redis",
+          "Git",
+          "Python",
+          "PostgreSQL",
+          "Docker",
+          "Django",
+          "REST APIs"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "GraphQL",
+          "CI/CD",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production API Platform Engineer solutions using Redis, Git, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_062_frontend_web",
+    "split": "test",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Designer & Developer",
+      "company": "Company_62",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "JavaScript",
+          "CSS",
+          "HTML",
+          "Responsive Design",
+          "SASS"
+        ],
+        "preferred": [
+          "Agile Scrum",
+          "GraphQL",
+          "Accessibility",
+          "REST APIs"
+        ]
+      },
+      "certifications": [
+        "Meta Front-End Developer Certificate"
+      ],
+      "responsibilities": [
+        "Design and build production Frontend Web Designer & Developer solutions using JavaScript, CSS, HTML."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_063_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_63",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "React",
+          "TypeScript",
+          "Node.js",
+          "Express.js",
+          "JavaScript",
+          "MongoDB"
+        ],
+        "preferred": [
+          "AWS",
+          "CI/CD",
+          "Tailwind CSS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using React, TypeScript, Node.js."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_064_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Data Engineer",
+      "company": "Company_64",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "PostgreSQL",
+          "Apache Spark",
+          "Docker",
+          "Python",
+          "Airflow",
+          "Snowflake"
+        ],
+        "preferred": [
+          "Scala",
+          "CI/CD",
+          "Power BI"
+        ]
+      },
+      "certifications": [
+        "Google Professional Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Data Engineer solutions using PostgreSQL, Apache Spark, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_065_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "DevOps Engineer",
+      "company": "Company_65",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Kubernetes",
+          "Python",
+          "AWS",
+          "Linux",
+          "CI/CD",
+          "Terraform"
+        ],
+        "preferred": [
+          "Security Compliance",
+          "PostgreSQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production DevOps Engineer solutions using Kubernetes, Python, AWS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_066_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Data Analyst",
+      "company": "Company_66",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "SQL",
+          "Power BI",
+          "Statistics",
+          "Python",
+          "Data Visualization",
+          "Excel",
+          "Pandas"
+        ],
+        "preferred": [
+          "Looker",
+          "Scikit-learn",
+          "Git"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Data Analyst solutions using SQL, Power BI, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_067_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Spring Boot Microservices Engineer",
+      "company": "Company_67",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Spring Boot",
+          "Docker",
+          "Java",
+          "REST APIs",
+          "SQL",
+          "PostgreSQL",
+          "Microservices"
+        ],
+        "preferred": [
+          "AWS",
+          "Kubernetes",
+          "CI/CD"
+        ]
+      },
+      "certifications": [
+        "Oracle Certified Professional Java SE"
+      ],
+      "responsibilities": [
+        "Design and build production Spring Boot Microservices Engineer solutions using Spring Boot, Docker, Java."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_068_cybersecurity",
+    "split": "test",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_68",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Linux",
+          "IAM",
+          "Vulnerability Assessment",
+          "Python",
+          "SIEM",
+          "Network Security"
+        ],
+        "preferred": [
+          "Docker",
+          "Cloud Computing",
+          "Terraform"
+        ]
+      },
+      "certifications": [
+        "Certified Ethical Hacker"
+      ],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using Linux, IAM, Vulnerability Assessment."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_069_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_69",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "GD&T",
+          "CAD",
+          "Thermodynamics",
+          "ANSYS",
+          "AutoCAD"
+        ],
+        "preferred": [
+          "CNC Machining",
+          "Robotics"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using GD&T, CAD, Thermodynamics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_070_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_70",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Qdrant",
+          "FastAPI",
+          "Docker",
+          "PyTorch",
+          "Python",
+          "RAG"
+        ],
+        "preferred": [
+          "TypeScript",
+          "React",
+          "LightGBM",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using Qdrant, FastAPI, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_071_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_71",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Redis",
+          "FastAPI",
+          "Docker",
+          "Python",
+          "REST APIs",
+          "Django",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "AWS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using Redis, FastAPI, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_072_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "UI Engineer",
+      "company": "Company_72",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "CSS",
+          "TypeScript",
+          "HTML",
+          "Responsive Design",
+          "SASS",
+          "JavaScript"
+        ],
+        "preferred": [
+          "GraphQL",
+          "Jest",
+          "Agile Scrum",
+          "Accessibility"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production UI Engineer solutions using CSS, TypeScript, HTML."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_073_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack Developer",
+      "company": "Company_73",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "SQL",
+          "JavaScript",
+          "React",
+          "TypeScript",
+          "Express.js"
+        ],
+        "preferred": [
+          "AWS",
+          "Redis",
+          "Tailwind CSS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack Developer solutions using SQL, JavaScript, React."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_074_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Data Engineer",
+      "company": "Company_74",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Docker",
+          "SQL",
+          "Snowflake",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "CI/CD",
+          "Scala"
+        ]
+      },
+      "certifications": [
+        "Databricks Certified Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Data Engineer solutions using Python, Docker, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_075_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Site Reliability Engineer",
+      "company": "Company_75",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Linux",
+          "Python",
+          "Kubernetes",
+          "AWS",
+          "CI/CD",
+          "Docker"
+        ],
+        "preferred": [
+          "Grafana",
+          "Helm",
+          "Security Compliance",
+          "Go"
+        ]
+      },
+      "certifications": [
+        "AWS Solutions Architect Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Site Reliability Engineer solutions using Linux, Python, Kubernetes."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_076_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Business Intelligence Analyst",
+      "company": "Company_76",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Data Visualization",
+          "Pandas",
+          "Statistics",
+          "Power BI",
+          "SQL",
+          "Excel"
+        ],
+        "preferred": [
+          "dbt",
+          "Git",
+          "Looker",
+          "Snowflake"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Business Intelligence Analyst solutions using Python, Data Visualization, Pandas."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_077_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_77",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Microservices",
+          "Docker",
+          "PostgreSQL",
+          "SQL",
+          "Spring Boot",
+          "Java"
+        ],
+        "preferred": [
+          "AWS",
+          "Oracle",
+          "CI/CD",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using Microservices, Docker, PostgreSQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_078_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Security Engineer",
+      "company": "Company_78",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Python",
+          "Vulnerability Assessment",
+          "Network Security",
+          "IAM",
+          "Linux"
+        ],
+        "preferred": [
+          "Cloud Computing",
+          "Docker",
+          "Terraform"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Security Engineer solutions using Python, Vulnerability Assessment, Network Security."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_079_mechanical_cad",
+    "split": "test",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "Mechanical Design Engineer",
+      "company": "Company_79",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Thermodynamics",
+          "GD&T",
+          "AutoCAD",
+          "CAD",
+          "ANSYS",
+          "SolidWorks"
+        ],
+        "preferred": [
+          "Python",
+          "Six Sigma",
+          "Robotics"
+        ]
+      },
+      "certifications": [
+        "CSWP Certified SolidWorks Professional"
+      ],
+      "responsibilities": [
+        "Design and build production Mechanical Design Engineer solutions using Thermodynamics, GD&T, AutoCAD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_080_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_80",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Docker",
+          "Qdrant",
+          "PyTorch",
+          "RAG"
+        ],
+        "preferred": [
+          "TypeScript",
+          "LightGBM",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using Python, Docker, Qdrant."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_081_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "API Platform Engineer",
+      "company": "Company_81",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Git",
+          "PostgreSQL",
+          "Django",
+          "Docker",
+          "FastAPI"
+        ],
+        "preferred": [
+          "CI/CD",
+          "GraphQL",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production API Platform Engineer solutions using Git, PostgreSQL, Django."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_082_frontend_web",
+    "split": "test",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Designer & Developer",
+      "company": "Company_82",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "React",
+          "CSS",
+          "Responsive Design",
+          "TypeScript",
+          "SASS",
+          "JavaScript"
+        ],
+        "preferred": [
+          "Agile Scrum",
+          "GraphQL",
+          "REST APIs",
+          "Accessibility"
+        ]
+      },
+      "certifications": [
+        "Meta Front-End Developer Certificate"
+      ],
+      "responsibilities": [
+        "Design and build production Frontend Web Designer & Developer solutions using React, CSS, Responsive Design."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_083_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "MERN Stack Developer",
+      "company": "Company_83",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "SQL",
+          "JavaScript",
+          "MongoDB",
+          "Node.js",
+          "TypeScript",
+          "Express.js"
+        ],
+        "preferred": [
+          "CI/CD",
+          "GraphQL",
+          "Tailwind CSS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production MERN Stack Developer solutions using SQL, JavaScript, MongoDB."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_084_data_engineering",
+    "split": "test",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_84",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Snowflake",
+          "SQL",
+          "Apache Spark",
+          "Docker"
+        ],
+        "preferred": [
+          "Terraform",
+          "Kubernetes",
+          "Power BI",
+          "Scala"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using Python, Snowflake, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_085_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Site Reliability Engineer",
+      "company": "Company_85",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Kubernetes",
+          "CI/CD",
+          "Linux",
+          "Terraform",
+          "AWS"
+        ],
+        "preferred": [
+          "Helm",
+          "PostgreSQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Site Reliability Engineer solutions using Python, Kubernetes, CI/CD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_086_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Product Analyst",
+      "company": "Company_86",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Power BI",
+          "SQL",
+          "Statistics",
+          "Data Visualization",
+          "Excel",
+          "Python",
+          "Pandas"
+        ],
+        "preferred": [
+          "dbt",
+          "Snowflake"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Product Analyst solutions using Power BI, SQL, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_087_java_enterprise",
+    "split": "test",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Java Backend Developer",
+      "company": "Company_87",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "REST APIs",
+          "Microservices",
+          "PostgreSQL",
+          "SQL",
+          "Java"
+        ],
+        "preferred": [
+          "CI/CD",
+          "Kubernetes",
+          "React"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Java Backend Developer solutions using REST APIs, Microservices, PostgreSQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_088_cybersecurity",
+    "split": "test",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_88",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "IAM",
+          "Python",
+          "SIEM",
+          "Linux",
+          "Network Security"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "Terraform",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using IAM, Python, SIEM."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_089_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_89",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "AutoCAD",
+          "Thermodynamics",
+          "GD&T",
+          "CAD",
+          "ANSYS",
+          "SolidWorks"
+        ],
+        "preferred": [
+          "Python",
+          "Robotics",
+          "CNC Machining",
+          "Six Sigma"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using AutoCAD, Thermodynamics, GD&T."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_090_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_90",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Docker",
+          "SQL",
+          "Transformers",
+          "Qdrant",
+          "FastAPI"
+        ],
+        "preferred": [
+          "AWS",
+          "TypeScript"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using Docker, SQL, Transformers."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_091_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_91",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Git",
+          "REST APIs",
+          "Redis",
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "FastAPI",
+          "Docker"
+        ],
+        "preferred": [
+          "GraphQL",
+          "AWS",
+          "Terraform"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using Git, REST APIs, Redis."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_092_frontend_web",
+    "split": "test",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Designer & Developer",
+      "company": "Company_92",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Responsive Design",
+          "CSS",
+          "SASS",
+          "TypeScript",
+          "HTML"
+        ],
+        "preferred": [
+          "Jest",
+          "REST APIs"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Frontend Web Designer & Developer solutions using Responsive Design, CSS, SASS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_093_fullstack_js",
+    "split": "test",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_93",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "MongoDB",
+          "JavaScript",
+          "Node.js",
+          "SQL",
+          "Express.js"
+        ],
+        "preferred": [
+          "Redis",
+          "Tailwind CSS",
+          "AWS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using MongoDB, JavaScript, Node.js."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_094_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_94",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "PostgreSQL",
+          "Snowflake",
+          "Airflow",
+          "SQL",
+          "Python",
+          "Docker",
+          "Apache Spark"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "Terraform",
+          "Scala",
+          "Power BI"
+        ]
+      },
+      "certifications": [
+        "Databricks Certified Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using PostgreSQL, Snowflake, Airflow."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_095_cloud_devops",
+    "split": "test",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Cloud Infrastructure Engineer",
+      "company": "Company_95",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Docker",
+          "CI/CD",
+          "Kubernetes",
+          "Linux",
+          "AWS"
+        ],
+        "preferred": [
+          "Security Compliance",
+          "Grafana",
+          "Helm",
+          "Go"
+        ]
+      },
+      "certifications": [
+        "CKA Certified Kubernetes Administrator"
+      ],
+      "responsibilities": [
+        "Design and build production Cloud Infrastructure Engineer solutions using Docker, CI/CD, Kubernetes."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_096_data_analytics",
+    "split": "test",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Business Intelligence Analyst",
+      "company": "Company_96",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Excel",
+          "Statistics",
+          "Power BI",
+          "Pandas",
+          "Python"
+        ],
+        "preferred": [
+          "Git",
+          "Looker",
+          "Scikit-learn",
+          "Snowflake"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Business Intelligence Analyst solutions using Excel, Statistics, Power BI."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_097_java_enterprise",
+    "split": "test",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Spring Boot Microservices Engineer",
+      "company": "Company_97",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "REST APIs",
+          "PostgreSQL",
+          "Microservices",
+          "Docker",
+          "SQL",
+          "Spring Boot"
+        ],
+        "preferred": [
+          "React",
+          "CI/CD",
+          "Oracle",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [
+        "Oracle Certified Professional Java SE"
+      ],
+      "responsibilities": [
+        "Design and build production Spring Boot Microservices Engineer solutions using REST APIs, PostgreSQL, Microservices."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_098_cybersecurity",
+    "split": "test",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_98",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Vulnerability Assessment",
+          "IAM",
+          "Network Security",
+          "Linux",
+          "Python",
+          "SIEM"
+        ],
+        "preferred": [
+          "Docker",
+          "Terraform"
+        ]
+      },
+      "certifications": [
+        "Certified Ethical Hacker"
+      ],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using Vulnerability Assessment, IAM, Network Security."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_099_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAE Simulation Engineer",
+      "company": "Company_99",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Thermodynamics",
+          "ANSYS",
+          "CAD",
+          "GD&T",
+          "AutoCAD",
+          "SolidWorks"
+        ],
+        "preferred": [
+          "CNC Machining",
+          "Robotics"
+        ]
+      },
+      "certifications": [
+        "CSWP Certified SolidWorks Professional"
+      ],
+      "responsibilities": [
+        "Design and build production CAE Simulation Engineer solutions using Thermodynamics, ANSYS, CAD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_100_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "ML & GenAI Engineer",
+      "company": "Company_100",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "RAG",
+          "PyTorch",
+          "Docker",
+          "Qdrant",
+          "SQL",
+          "Python",
+          "Transformers"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "LightGBM",
+          "React"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Machine Learning Specialty"
+      ],
+      "responsibilities": [
+        "Design and build production ML & GenAI Engineer solutions using RAG, PyTorch, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_101_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_101",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "FastAPI",
+          "PostgreSQL",
+          "Django",
+          "Redis",
+          "Python",
+          "Git",
+          "REST APIs"
+        ],
+        "preferred": [
+          "Terraform",
+          "GraphQL",
+          "AWS",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using FastAPI, PostgreSQL, Django."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_102_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "UI Engineer",
+      "company": "Company_102",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "HTML",
+          "Responsive Design",
+          "JavaScript",
+          "CSS",
+          "SASS"
+        ],
+        "preferred": [
+          "REST APIs",
+          "Jest"
+        ]
+      },
+      "certifications": [
+        "Meta Front-End Developer Certificate"
+      ],
+      "responsibilities": [
+        "Design and build production UI Engineer solutions using HTML, Responsive Design, JavaScript."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_103_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack Developer",
+      "company": "Company_103",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "React",
+          "JavaScript",
+          "MongoDB",
+          "Express.js",
+          "SQL",
+          "Node.js"
+        ],
+        "preferred": [
+          "AWS",
+          "Redis",
+          "Tailwind CSS",
+          "GraphQL"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack Developer solutions using React, JavaScript, MongoDB."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_104_data_engineering",
+    "split": "train",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_104",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Airflow",
+          "Snowflake",
+          "Python",
+          "PostgreSQL",
+          "Apache Spark"
+        ],
+        "preferred": [
+          "Power BI",
+          "Terraform"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using Airflow, Snowflake, Python."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_105_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "Cloud Infrastructure Engineer",
+      "company": "Company_105",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "Docker",
+          "Terraform",
+          "AWS",
+          "Linux",
+          "Kubernetes"
+        ],
+        "preferred": [
+          "PostgreSQL",
+          "Security Compliance",
+          "Go",
+          "Grafana"
+        ]
+      },
+      "certifications": [
+        "AWS Solutions Architect Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Cloud Infrastructure Engineer solutions using Docker, Terraform, AWS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_106_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Data Analyst",
+      "company": "Company_106",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Data Visualization",
+          "Pandas",
+          "Statistics",
+          "Python",
+          "Power BI"
+        ],
+        "preferred": [
+          "Scikit-learn",
+          "Git",
+          "dbt"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Data Analyst solutions using Data Visualization, Pandas, Statistics."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_107_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_107",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Java",
+          "Docker",
+          "Spring Boot",
+          "SQL",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "AWS",
+          "Kubernetes"
+        ]
+      },
+      "certifications": [
+        "Oracle Certified Professional Java SE"
+      ],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using Java, Docker, Spring Boot."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_108_cybersecurity",
+    "split": "test",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "Security Engineer",
+      "company": "Company_108",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "SIEM",
+          "Linux",
+          "Vulnerability Assessment",
+          "IAM",
+          "Network Security",
+          "Python"
+        ],
+        "preferred": [
+          "Kubernetes",
+          "Docker",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [
+        "CompTIA Security+"
+      ],
+      "responsibilities": [
+        "Design and build production Security Engineer solutions using SIEM, Linux, Vulnerability Assessment."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_109_mechanical_cad",
+    "split": "test",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAD & Product Engineer",
+      "company": "Company_109",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "CAD",
+          "SolidWorks",
+          "GD&T",
+          "ANSYS",
+          "AutoCAD"
+        ],
+        "preferred": [
+          "CNC Machining",
+          "Six Sigma"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAD & Product Engineer solutions using CAD, SolidWorks, GD&T."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_110_ml_genai",
+    "split": "train",
+    "domain": "ml_genai",
+    "jd_profile": {
+      "job_title": "Machine Learning Engineer",
+      "company": "Company_110",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 2,
+        "maximum_years": 5,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "SQL",
+          "PyTorch",
+          "FastAPI",
+          "Transformers",
+          "Qdrant"
+        ],
+        "preferred": [
+          "LightGBM",
+          "AWS"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Machine Learning Engineer solutions using SQL, PyTorch, FastAPI."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_111_python_backend",
+    "split": "train",
+    "domain": "python_backend",
+    "jd_profile": {
+      "job_title": "Python Backend Developer",
+      "company": "Company_111",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "FastAPI",
+          "REST APIs",
+          "Docker",
+          "Python",
+          "Django",
+          "Git",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "preferred": [
+          "AWS",
+          "GraphQL",
+          "CI/CD"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Developer Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Python Backend Developer solutions using FastAPI, REST APIs, Docker."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_112_frontend_web",
+    "split": "train",
+    "domain": "frontend_web",
+    "jd_profile": {
+      "job_title": "Frontend Web Developer",
+      "company": "Company_112",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "React",
+          "Responsive Design",
+          "CSS",
+          "HTML",
+          "SASS",
+          "TypeScript"
+        ],
+        "preferred": [
+          "Agile Scrum",
+          "GraphQL"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Frontend Web Developer solutions using React, Responsive Design, CSS."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_113_fullstack_js",
+    "split": "train",
+    "domain": "fullstack_js",
+    "jd_profile": {
+      "job_title": "Full-Stack JavaScript Engineer",
+      "company": "Company_113",
+      "location": {
+        "city": "Bengaluru, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "MongoDB",
+          "JavaScript",
+          "React",
+          "Node.js",
+          "TypeScript",
+          "SQL"
+        ],
+        "preferred": [
+          "Redis",
+          "Tailwind CSS"
+        ]
+      },
+      "certifications": [
+        "AWS Certified Cloud Practitioner"
+      ],
+      "responsibilities": [
+        "Design and build production Full-Stack JavaScript Engineer solutions using MongoDB, JavaScript, React."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_114_data_engineering",
+    "split": "test",
+    "domain": "data_engineering",
+    "jd_profile": {
+      "job_title": "Big Data Platform Engineer",
+      "company": "Company_114",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Airflow",
+          "Python",
+          "SQL",
+          "Apache Spark",
+          "PostgreSQL"
+        ],
+        "preferred": [
+          "CI/CD",
+          "Power BI",
+          "Kubernetes",
+          "Scala"
+        ]
+      },
+      "certifications": [
+        "Databricks Certified Data Engineer"
+      ],
+      "responsibilities": [
+        "Design and build production Big Data Platform Engineer solutions using Airflow, Python, SQL."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_115_cloud_devops",
+    "split": "train",
+    "domain": "cloud_devops",
+    "jd_profile": {
+      "job_title": "DevOps Engineer",
+      "company": "Company_115",
+      "location": {
+        "city": "Mumbai, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Master's degree preferred or required"
+      ],
+      "education_level": 3,
+      "education_level_label": "Master's",
+      "skills": {
+        "required": [
+          "Linux",
+          "Docker",
+          "CI/CD",
+          "Terraform",
+          "Kubernetes"
+        ],
+        "preferred": [
+          "Helm",
+          "PostgreSQL"
+        ]
+      },
+      "certifications": [
+        "CKA Certified Kubernetes Administrator"
+      ],
+      "responsibilities": [
+        "Design and build production DevOps Engineer solutions using Linux, Docker, CI/CD."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_116_data_analytics",
+    "split": "train",
+    "domain": "data_analytics",
+    "jd_profile": {
+      "job_title": "Data Analyst",
+      "company": "Company_116",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 0,
+        "maximum_years": 2,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Bachelor's or Master's degree"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Data Visualization",
+          "Python",
+          "Excel",
+          "Pandas",
+          "Statistics",
+          "Power BI",
+          "SQL"
+        ],
+        "preferred": [
+          "Git",
+          "Snowflake",
+          "dbt",
+          "Scikit-learn"
+        ]
+      },
+      "certifications": [
+        "Microsoft Power BI Data Analyst Associate"
+      ],
+      "responsibilities": [
+        "Design and build production Data Analyst solutions using Data Visualization, Python, Excel."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_117_java_enterprise",
+    "split": "train",
+    "domain": "java_enterprise",
+    "jd_profile": {
+      "job_title": "Senior Java Engineer",
+      "company": "Company_117",
+      "location": {
+        "city": "Pune, India",
+        "work_mode": "Remote"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 1,
+        "maximum_years": 4,
+        "experience_level": "Entry-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "SQL",
+          "Microservices",
+          "REST APIs",
+          "Java",
+          "Docker"
+        ],
+        "preferred": [
+          "React",
+          "Oracle"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production Senior Java Engineer solutions using SQL, Microservices, REST APIs."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_118_cybersecurity",
+    "split": "train",
+    "domain": "cybersecurity",
+    "jd_profile": {
+      "job_title": "SOC & Cloud Security Engineer",
+      "company": "Company_118",
+      "location": {
+        "city": "Delhi NCR, India",
+        "work_mode": "Hybrid"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 5,
+        "maximum_years": 8,
+        "experience_level": "Senior"
+      },
+      "education": [
+        "Bachelor's degree in relevant field"
+      ],
+      "education_level": 2,
+      "education_level_label": "Bachelor's",
+      "skills": {
+        "required": [
+          "Python",
+          "Vulnerability Assessment",
+          "SIEM",
+          "Linux",
+          "Network Security"
+        ],
+        "preferred": [
+          "Docker",
+          "Kubernetes",
+          "Cloud Computing"
+        ]
+      },
+      "certifications": [
+        "CompTIA Security+"
+      ],
+      "responsibilities": [
+        "Design and build production SOC & Cloud Security Engineer solutions using Python, Vulnerability Assessment, SIEM."
+      ],
+      "salary": null
+    }
+  },
+  {
+    "jd_id": "jd_119_mechanical_cad",
+    "split": "train",
+    "domain": "mechanical_cad",
+    "jd_profile": {
+      "job_title": "CAD & Product Engineer",
+      "company": "Company_119",
+      "location": {
+        "city": "Hyderabad, India",
+        "work_mode": "On-site"
+      },
+      "employment_type": "Full-time",
+      "experience": {
+        "minimum_years": 3,
+        "maximum_years": 6,
+        "experience_level": "Mid-level"
+      },
+      "education": [
+        "Diploma or Bachelor's degree"
+      ],
+      "education_level": 1,
+      "education_level_label": "Diploma / Associate",
+      "skills": {
+        "required": [
+          "SolidWorks",
+          "GD&T",
+          "AutoCAD",
+          "CAD",
+          "Thermodynamics",
+          "ANSYS"
+        ],
+        "preferred": [
+          "Robotics",
+          "Python",
+          "Six Sigma",
+          "CNC Machining"
+        ]
+      },
+      "certifications": [],
+      "responsibilities": [
+        "Design and build production CAD & Product Engineer solutions using SolidWorks, GD&T, AutoCAD."
+      ],
+      "salary": null
+    }
+  }
+]

@@ -1,0 +1,23 @@
+Machine Learning & GenAI Engineer
+Company: ApexAI Labs
+Location: Bengaluru, India (Hybrid)
+Employment Type: Full-time
+Compensation: INR 18-28 LPA
+
+About the Role:
+We are looking for a Machine Learning Engineer to build production LLM, RAG, and NLP pipelines.
+
+Responsibilities:
+- Build scalable RAG and NLP microservices with FastAPI and PyTorch.
+- Optimize vector search pipelines with Qdrant and Docker.
+
+Required Qualifications:
+- 2+ years of hands-on experience in Python, PyTorch, and Hugging Face Transformers
+- Strong experience building REST APIs with FastAPI or Flask
+- Solid understanding of Vector Databases (Qdrant or Pinecone) and SQL
+- Bachelor's or Master's degree in Computer Science or related field
+
+Preferred / Nice to Have:
+- Experience with Docker, Kubernetes, and LightGBM / XGBoost
+- Familiarity with React or TypeScript for internal dashboards
+- AWS Certified Machine Learning specialty is a plus

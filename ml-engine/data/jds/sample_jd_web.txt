@@ -1,0 +1,15 @@
+Frontend Web Designer & Developer
+
+Required Qualifications:
+- 3+ years of experience in web design and front-end development
+- Strong proficiency in HTML, CSS, JavaScript, TypeScript, jQuery, and SASS
+- Experience with Adobe Photoshop, Adobe Illustrator, and Adobe XD
+- Understanding of cross-browser compatibility and responsive design standards
+- Bachelor's degree in Computer Science, Design, or related field
+
+Preferred Skills:
+- Agile Scrum methodology
+- JSON and REST API integration
+- Salesforce CRM experience
+
+Location: Chicago, IL

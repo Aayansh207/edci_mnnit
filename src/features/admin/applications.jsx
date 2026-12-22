@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Action, Badge, DataTable, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice, LoadingRecords } from "@/components/shared/request-states";
 import { useAdmin } from "./workspace";
 import { Missing } from "./records";
 import { PaginatedSearchSelect } from "./paginated-select";
 import { ApplicationProfile, Eligibility } from "./application-profile";
+import { OpeningRankPanel } from "./opening-rank-panel";
 import {
   fetchAdminApplication,
   fetchAdminApplicationsPage,
@@ -39,8 +40,18 @@ function PreviewApplications({ params }) {
   const { base, data } = useAdmin();
   const [values, setValues] = useState({});
   const [selection, setSelection] = useState([]);
+  const [rankOpeningId, setRankOpeningId] = useState("");
   const { pageNumber, setPageNumber, sort, changeSort } = useTablePage();
   const rows = data.applications;
+  useEffect(() => {
+    const openingParam = new URLSearchParams(window.location.search).get("openingId");
+    if (!openingParam) return;
+    const match = (data?.openings ?? []).find((o) => o.id === openingParam);
+    if (match) {
+      setRankOpeningId(match.id);
+      setValues((prev) => ({ ...prev, opening: match.title }));
+    }
+  }, [data]);
   if (params?.id) {
     const app = rows.find((item) => item.id === params.id);
     return app ? (
@@ -70,6 +81,10 @@ function PreviewApplications({ params }) {
     setSelection([]);
     setPageNumber(1);
     setValues(updateFilter(values, key, value));
+    if (key === "opening") {
+      const match = (data?.openings ?? []).find((o) => o.title === value);
+      setRankOpeningId(match?.id ?? "");
+    }
   }
   const checkbox = (
     <input
@@ -88,12 +103,21 @@ function PreviewApplications({ params }) {
           onClick={() => {
             setSelection([]);
             setValues({});
+            setRankOpeningId("");
             setPageNumber(1);
           }}
         >
           Clear filters
         </Action>
       </div>
+      <OpeningRankPanel
+        openingId={rankOpeningId}
+        openingTitle={values.opening || ""}
+        onOpeningChange={(nextId, nextTitle) => {
+          setRankOpeningId(nextId);
+          filter("opening", nextTitle || "");
+        }}
+      />
       <section className="panel">
         <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
           <Field
@@ -232,6 +256,16 @@ function LiveApplications({ params }) {
   const [selection, setSelection] = useState([]);
   const id = params?.id;
 
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const openingId = sp.get("openingId");
+    const openingTitle = sp.get("openingTitle") || "";
+    if (openingId) {
+      setFilters((prev) => ({ ...prev, openingId }));
+      if (openingTitle) setFilterLabels((prev) => ({ ...prev, opening: openingTitle }));
+    }
+  }, []);
+
   const fetchCompanyFilterOptions = useCallback(
     ({ page, pageSize, search }, signal) =>
       fetchAdminCompaniesPage({ page, pageSize, filters: { search } }, signal),
@@ -293,6 +327,15 @@ function LiveApplications({ params }) {
       )}
       {invalid && <ErrorNotice>End date must be on or after the start date.</ErrorNotice>}
       {error && <ErrorNotice retry={retry}>{error.message}</ErrorNotice>}
+      <OpeningRankPanel
+        openingId={filters.openingId || ""}
+        openingTitle={filterLabels.opening || ""}
+        onOpeningChange={(nextId, nextTitle) => {
+          setFilterLabels((prev) => ({ ...prev, opening: nextTitle || "" }));
+          setFilter("openingId", nextId);
+        }}
+        onReviewComplete={retry}
+      />
       <section className="panel">
         <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
           <Field
