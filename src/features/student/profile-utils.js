@@ -1,41 +1,105 @@
+export const OTHER_BRANCH_VALUE = "__other__";
+
 export const FIELD_LABELS = {
   enrollmentNumber: "Enrollment number",
   fullName: "Full name",
   phone: "Phone number",
+  secondaryEmail: "Secondary email",
+  course: "Course",
   branchId: "Branch",
+  customBranch: "Custom branch",
   batchYear: "Batch year",
   currentSemester: "Current semester",
   academics: "Academic record",
 };
 
+export const BACKEND_PROFILE_KEYS = [
+  "enrollmentNumber",
+  "fullName",
+  "phone",
+  "branchId",
+  "batchYear",
+  "currentSemester",
+];
+
+export const LOCAL_PREVIEW_KEYS = ["secondaryEmail", "course", "customBranch"];
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHONE_CHARS_REGEX = /^[0-9+\-\s]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const EMPTY_PROFILE_FORM = {
   enrollmentNumber: "",
   fullName: "",
   phone: "",
+  secondaryEmail: "",
+  course: "",
   branchId: "",
+  customBranch: "",
   batchYear: "",
   currentSemester: "",
 };
 
 /**
- * Converts a backend StudentProfile object into controlled string form values.
- * Blank fields stay "" so empty inputs are never confused with 0.
+ * Converts a backend StudentProfile object (plus optional locally stored preview fields)
+ * into controlled string form values. Blank fields stay "" so empty inputs are never confused with 0.
  */
-export function profileToForm(profile) {
-  if (!profile) return { ...EMPTY_PROFILE_FORM };
+export function profileToForm(profile, localExtras = null) {
+  const extras = localExtras && typeof localExtras === "object" ? localExtras : {};
+  const backendCustomBranch =
+    profile?.customBranch == null ? "" : String(profile.customBranch);
+  const customBranch =
+    backendCustomBranch || (extras.customBranch == null ? "" : String(extras.customBranch));
+  const rawBranchId = profile?.branchId == null ? "" : String(profile.branchId);
+  const branchId = customBranch ? OTHER_BRANCH_VALUE : rawBranchId;
+
+  if (!profile) {
+    return {
+      ...EMPTY_PROFILE_FORM,
+      secondaryEmail: extras.secondaryEmail == null ? "" : String(extras.secondaryEmail),
+      course: extras.course == null ? "" : String(extras.course),
+      customBranch,
+      branchId: customBranch ? OTHER_BRANCH_VALUE : "",
+    };
+  }
+
   return {
     enrollmentNumber:
       profile.enrollmentNumber == null ? "" : String(profile.enrollmentNumber),
     fullName: profile.fullName == null ? "" : String(profile.fullName),
     phone: profile.phone == null ? "" : String(profile.phone),
-    branchId: profile.branchId == null ? "" : String(profile.branchId),
+    secondaryEmail:
+      profile.secondaryEmail != null
+        ? String(profile.secondaryEmail)
+        : extras.secondaryEmail == null
+          ? ""
+          : String(extras.secondaryEmail),
+    course:
+      profile.course != null
+        ? String(profile.course)
+        : extras.course == null
+          ? ""
+          : String(extras.course),
+    branchId,
+    customBranch,
     batchYear: profile.batchYear == null ? "" : String(profile.batchYear),
     currentSemester:
       profile.currentSemester == null ? "" : String(profile.currentSemester),
+  };
+}
+
+/**
+ * Extracts preview-only fields (pending backend contract) from a form object.
+ */
+export function extractLocalExtras(form) {
+  return {
+    secondaryEmail: (form.secondaryEmail ?? "").trim(),
+    course: (form.course ?? "").trim(),
+    customBranch:
+      form.branchId === OTHER_BRANCH_VALUE
+        ? (form.customBranch ?? "").trim()
+        : "",
   };
 }
 
@@ -59,18 +123,24 @@ export function getChangedProfileKeys(form, baseline) {
 }
 
 /**
- * Builds the PATCH payload.
- * - First-time creation sends all 6 mandatory fields.
- * - Subsequent edits send only changed fields.
+ * Builds the PATCH payload containing only currently supported backend fields.
+ * - First-time creation sends the mandatory backend fields (excluding custom branch placeholder).
+ * - Subsequent edits send only changed backend fields.
+ * - Pending contract fields (secondaryEmail, course, customBranch) are excluded from the API payload.
  */
 export function buildProfilePayload(form, baseline, isCreate) {
   const keys = isCreate
-    ? Object.keys(EMPTY_PROFILE_FORM)
-    : getChangedProfileKeys(form, baseline);
+    ? BACKEND_PROFILE_KEYS
+    : getChangedProfileKeys(form, baseline).filter((key) =>
+        BACKEND_PROFILE_KEYS.includes(key)
+      );
 
   const payload = {};
   for (const key of keys) {
     const raw = (form[key] ?? "").trim();
+    if (key === "branchId" && raw === OTHER_BRANCH_VALUE) {
+      continue;
+    }
     if (key === "batchYear" || key === "currentSemester") {
       payload[key] = parseStrictInt(raw);
     } else {
@@ -81,7 +151,8 @@ export function buildProfilePayload(form, baseline, isCreate) {
 }
 
 /**
- * Client-side validation mirroring src/modules/students/students.validation.js.
+ * Client-side validation mirroring src/modules/students/students.validation.js
+ * plus S1 preview fields (secondaryEmail, course, customBranch).
  */
 export function validateProfileForm(form, isCreate, baseline) {
   const keys = isCreate
@@ -89,6 +160,7 @@ export function validateProfileForm(form, isCreate, baseline) {
     : getChangedProfileKeys(form, baseline);
 
   const errors = {};
+  const isOtherBranch = (form.branchId ?? "").trim() === OTHER_BRANCH_VALUE;
 
   for (const key of keys) {
     const value = (form[key] ?? "").trim();
@@ -121,9 +193,37 @@ export function validateProfileForm(form, isCreate, baseline) {
       }
     }
 
+    if (key === "secondaryEmail") {
+      if (value && !EMAIL_REGEX.test(value)) {
+        errors.secondaryEmail = "Enter a valid secondary email address.";
+      } else if (value.length > 160) {
+        errors.secondaryEmail =
+          "Secondary email must be at most 160 characters.";
+      }
+    }
+
+    if (key === "course") {
+      if (value.length > 120) {
+        errors.course = "Course must be at most 120 characters.";
+      }
+    }
+
     if (key === "branchId") {
-      if (!value || !UUID_REGEX.test(value)) {
+      if (value === OTHER_BRANCH_VALUE) {
+        const custom = (form.customBranch ?? "").trim();
+        if (custom.length < 2) {
+          errors.customBranch = "Please specify your branch name.";
+        }
+      } else if (!value || !UUID_REGEX.test(value)) {
         errors.branchId = "Please select an active branch.";
+      }
+    }
+
+    if (key === "customBranch" && isOtherBranch) {
+      if (value.length < 2) {
+        errors.customBranch = "Branch name must be at least 2 characters.";
+      } else if (value.length > 120) {
+        errors.customBranch = "Branch name must be at most 120 characters.";
       }
     }
 
@@ -155,9 +255,13 @@ export function validateProfileForm(form, isCreate, baseline) {
  * Academic completion always comes from the server response.
  */
 export function computeLiveCompletion(form, serverCompletion) {
-  const keys = Object.keys(EMPTY_PROFILE_FORM);
   const fieldErrors = validateProfileForm(form, true, EMPTY_PROFILE_FORM);
-  const missingFields = keys.filter((key) => Boolean(fieldErrors[key]));
+  const missingFields = BACKEND_PROFILE_KEYS.filter((key) => {
+    if (key === "branchId" && form.branchId === OTHER_BRANCH_VALUE) {
+      return Boolean(fieldErrors.customBranch);
+    }
+    return Boolean(fieldErrors[key]);
+  });
 
   const hasAcademics = Array.isArray(serverCompletion?.missingFields)
     ? !serverCompletion.missingFields.includes("academics")
@@ -166,7 +270,7 @@ export function computeLiveCompletion(form, serverCompletion) {
     missingFields.push("academics");
   }
 
-  const totalChecks = keys.length + 1;
+  const totalChecks = BACKEND_PROFILE_KEYS.length + 1;
   const passedChecks = totalChecks - missingFields.length;
   const percentage = Math.round((passedChecks / totalChecks) * 100);
 
