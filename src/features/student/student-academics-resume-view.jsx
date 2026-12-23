@@ -12,9 +12,11 @@ import {
 import ProfileRequired from "@/components/student/profile-required";
 import ProfileCompletionCard from "@/components/student/profile-completion-card";
 import ResumeUploadPanel from "@/components/student/resume-upload-panel";
+import ExtractionReviewPanel from "@/components/student/extraction-review-panel";
 import AcademicRecordCard from "@/components/student/academic-record-card";
 import AcademicFormDialog from "@/components/student/academic-form-dialog";
 import { formatFileSize, formatUploadDate } from "@/features/student/resumes-utils";
+import { extractAcademicDraftFromFile } from "@/features/student/resume-extraction";
 
 export default function StudentAcademicsResumeView() {
   const [academics, setAcademics] = useState([]);
@@ -25,6 +27,8 @@ export default function StudentAcademicsResumeView() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [dialogRecord, setDialogRecord] = useState(undefined);
+  const [extractionDraft, setExtractionDraft] = useState(null);
+  const [extracting, setExtracting] = useState(false);
   const [notice, setNotice] = useState("");
 
   const requestIdRef = useRef(0);
@@ -126,6 +130,29 @@ export default function StudentAcademicsResumeView() {
     loadCompletion();
   }
 
+  async function handleExtractDraft(file) {
+    if (!file || extracting) return;
+    setExtracting(true);
+    try {
+      const draft = await extractAcademicDraftFromFile(file);
+      setExtractionDraft({
+        fileName: file.name || "selected.pdf",
+        draft,
+      });
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  function handleDraftSaved(savedRecord) {
+    if (savedRecord) {
+      setAcademics((prev) => [savedRecord, ...prev]);
+    }
+    setExtractionDraft(null);
+    setNotice("Confirmed academic record saved. Temporary draft discarded.");
+    loadCompletion();
+  }
+
   if (loading) {
     return <LoadingRecords />;
   }
@@ -212,7 +239,18 @@ export default function StudentAcademicsResumeView() {
         <ResumeUploadPanel
           hasExistingResumes={hasExistingResumes}
           onUploaded={handleResumeUploaded}
+          onExtractDraft={handleExtractDraft}
+          extracting={extracting}
         />
+
+        {extractionDraft && (
+          <ExtractionReviewPanel
+            draft={extractionDraft.draft}
+            fileName={extractionDraft.fileName}
+            onCancel={() => setExtractionDraft(null)}
+            onSaved={handleDraftSaved}
+          />
+        )}
       </div>
 
       {/* Step 2: Editable academic summary & records */}
