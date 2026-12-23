@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   CheckCircle2,
+  FileSearch,
   FileUp,
   RefreshCw,
   Upload,
@@ -22,7 +23,12 @@ const STAGE_LABELS = {
   error: "Upload did not finish. Review the message below.",
 };
 
-export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
+export default function ResumeUploadPanel({
+  onUploaded,
+  hasExistingResumes,
+  onExtractDraft,
+  extracting = false,
+}) {
   const [title, setTitle] = useState("");
   const [file, setFile] = useState(null);
   const [makeDefault, setMakeDefault] = useState(!hasExistingResumes);
@@ -395,9 +401,30 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
             </button>
           )}
 
+          {typeof onExtractDraft === "function" && (
+            <button
+              type="button"
+              onClick={() => onExtractDraft(file)}
+              disabled={isBusy || extracting || !file}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {extracting ? (
+                <>
+                  <RefreshCw size={15} className="animate-spin" />
+                  Reading PDF...
+                </>
+              ) : (
+                <>
+                  <FileSearch size={15} aria-hidden="true" />
+                  Extract academic draft
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="submit"
-            disabled={isBusy || !file}
+            disabled={isBusy || extracting || !file}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isBusy ? (
