@@ -7,15 +7,16 @@ import {
 } from "../resumes.validation.js";
 
 describe("PB-04: resume validation schemas", () => {
-  it("accepts a valid PDF resume within 5 MiB", () => {
+  it("accepts a valid PDF resume up to exactly 1 MiB", () => {
     const parsed = createResumeSchema.parse({
       title: "SDE Resume",
       originalName: "prabhat_cv.pdf",
       mimeType: "application/pdf",
-      sizeBytes: 1024 * 500,
+      sizeBytes: MAX_RESUME_SIZE_BYTES,
       isDefault: true,
     });
 
+    assert.equal(MAX_RESUME_SIZE_BYTES, 1048576);
     assert.equal(parsed.isDefault, true);
     assert.equal(parsed.mimeType, "application/pdf");
   });
