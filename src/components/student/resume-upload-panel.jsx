@@ -15,10 +15,10 @@ import {
 } from "@/features/student/resumes-utils";
 
 const STAGE_LABELS = {
-  selecting: "Select a PDF resume (max 5 MB).",
+  selecting: "Select a PDF résumé (max 1 MB).",
   uploading: "Uploading PDF securely...",
-  finalizing: "Verifying PDF and finalizing resume...",
-  success: "resume uploaded and ready for applications.",
+  finalizing: "Verifying PDF and finalizing résumé...",
+  success: "Résumé uploaded and ready for applications.",
   error: "Upload did not finish. Review the message below.",
 };
 
@@ -53,22 +53,34 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
 
   function handleFileChange(event) {
     const selected = event.target.files?.[0] ?? null;
-    setFile(selected);
     setPendingUpload(null);
     setErrorMessage("");
     setStage("selecting");
-    if (fieldErrors.file) {
-      setFieldErrors((prev) => {
-        const next = { ...prev };
-        delete next.file;
-        return next;
-      });
+
+    if (!selected) {
+      setFile(null);
+      return;
     }
-    if (selected && !title.trim()) {
-      const suggested = selected.name.replace(/\.pdf$/i, "").slice(0, 100);
-      if (suggested.length >= 2) {
-        setTitle(suggested);
-      }
+
+    const suggested = selected.name.replace(/\.pdf$/i, "").slice(0, 100);
+    const nextTitle = title.trim() || (suggested.length >= 2 ? suggested : "Résumé");
+    const fileErrors = validateResumeSelection({ title: nextTitle, file: selected });
+
+    if (fileErrors.file) {
+      setFile(null);
+      setFieldErrors((prev) => ({ ...prev, file: fileErrors.file }));
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    setFile(selected);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.file;
+      return next;
+    });
+    if (!title.trim() && suggested.length >= 2) {
+      setTitle(suggested);
     }
   }
 
@@ -165,7 +177,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
 
       if (uploadResponse.status !== 204 && !uploadResponse.ok) {
         let serverMessage =
-          "File upload failed. Ensure the file is a readable, unencrypted PDF under 5 MB.";
+          "File upload failed. Ensure the file is a readable, unencrypted PDF under 1 MB.";
         try {
           const text = await uploadResponse.text();
           const parsed = text ? JSON.parse(text) : null;
@@ -206,10 +218,10 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Upload a new resume
+            {hasExistingResumes ? "Update résumé" : "Add résumé"}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            PDF only (application/pdf), unencrypted, readable, maximum 5 MB.
+            PDF only (application/pdf), unencrypted, readable, maximum 1 MB.
           </p>
         </div>
 
@@ -338,7 +350,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
               <span className="truncate">
                 {file
                   ? `${file.name} (${formatFileSize(file.size)})`
-                  : "Choose PDF file (max 5 MB)"}
+                  : "Choose PDF file (max 1 MB)"}
               </span>
               <input
                 ref={fileInputRef}
@@ -396,7 +408,7 @@ export default function ResumeUploadPanel({ onUploaded, hasExistingResumes }) {
             ) : (
               <>
                 <Upload size={15} />
-                Upload PDF
+                {hasExistingResumes ? "Update résumé" : "Add résumé"}
               </>
             )}
           </button>
