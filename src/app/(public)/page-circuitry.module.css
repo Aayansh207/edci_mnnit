@@ -1,0 +1,108 @@
+.board {
+  --circuit: #6c91b3;
+  --cyan: #0789af;
+  --blue: #485bd4;
+  --gold: #c87519;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 32% 85% at 7% 51%, #1bc7e31f, transparent),
+    radial-gradient(ellipse 33% 80% at 90% 62%, #5c77ff20, transparent),
+    var(--public-paper);
+}
+
+:global(.dark) .board {
+  --circuit: #67829e;
+  --cyan: #39ddf9;
+  --blue: #868cff;
+  --gold: #ffb749;
+}
+
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, var(--circuit) 1px, transparent 1.4px),
+    linear-gradient(var(--circuit) 1px, transparent 1px),
+    linear-gradient(90deg, var(--circuit) 1px, transparent 1px);
+  background-size: 72px 72px, 36px 36px, 36px 36px;
+  background-position: center;
+  opacity: .19;
+  mask-image: radial-gradient(ellipse 55% 75%, transparent 18%, black 100%);
+}
+
+.left,
+.right {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 40%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mask-image: linear-gradient(90deg, black 15%, #000d 31%, #0002 51%, transparent 71%);
+}
+
+.left { left: 0; }
+
+.right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.traces {
+  color: var(--circuit);
+  opacity: .55;
+  stroke-width: 1;
+}
+
+.cyan { color: var(--cyan); }
+.blue { color: var(--blue); }
+.gold { color: var(--gold); }
+
+.glow {
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .left { left: -2%; }
+  .right { right: -2%; }
+
+  .left,
+  .right {
+    mask-image: linear-gradient(90deg, black 15%, #000a 33%, #0001 49%, transparent 60%);
+  }
+}
+
+@media (max-width: 767px) {
+  .board::before {
+    background-size: 56px 56px, 28px 28px, 28px 28px;
+    mask-image: radial-gradient(ellipse 65% 48%, transparent 25%, black 100%);
+  }
+
+  .left,
+  .right {
+    width: min(72%, 21rem);
+    height: auto;
+    stroke-width: 1.75;
+  }
+
+  .left {
+    top: 5.8rem;
+    transform: translateY(-50%);
+    mask-image: radial-gradient(ellipse 100% 38% at 0 50%, black 12%, transparent 88%);
+  }
+
+  .right {
+    top: auto;
+    bottom: 1.5rem;
+    transform: translateY(21%) scaleX(-1);
+    mask-image: radial-gradient(ellipse 100% 29% at 0 79%, black 15%, transparent 81%);
+  }
+}

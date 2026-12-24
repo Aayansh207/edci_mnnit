@@ -5,41 +5,12 @@ import {
   Calendar,
   CheckCircle2,
   Compass,
-  GraduationCap,
-  Layers,
   Rocket,
-  ShieldCheck,
   Users,
 } from "lucide-react";
-import HomeReveals from "@/components/layout/home-reveals";
+import HomeHeroArt from "./home-hero-art";
+import ui from "@/components/layout/public.module.css";
 import styles from "./home.module.css";
-
-const ECOSYSTEM_PILLARS = [
-  {
-    label: "Unified Platform",
-    value: "3-in-1 Hub",
-    description: "Student recruitment, startup engagement & EDC operations",
-    icon: Layers,
-  },
-  {
-    label: "For MNNIT Students",
-    value: "Verified Drives",
-    description: "Transparent eligibility checks & real-time status tracking",
-    icon: GraduationCap,
-  },
-  {
-    label: "Venture Support",
-    value: "Ideation to Scale",
-    description: "Structured mentorship, pitch reviews & incubation pathways",
-    icon: Rocket,
-  },
-  {
-    label: "Trusted Process",
-    value: "EDC Curated",
-    description: "Every opening and application vetted by EDC MNNIT",
-    icon: ShieldCheck,
-  },
-];
 
 const CORE_PROGRAMS = [
   {
@@ -91,112 +62,85 @@ const PORTAL_STEPS = [
 
 export default function HomePage() {
   return (
-    <div id="public-home" className={styles.page + " bg-white text-zinc-900 dark:bg-black dark:text-white"}>
-      <HomeReveals />
-      <section
-        aria-labelledby="home-heading"
-        className={styles.hero + " border-b border-violet-100 dark:border-violet-950"}
-      >
-        <div className={styles.art} aria-hidden="true">
-          <div className={styles.orbit}>
-            <div className={styles.orbitCore} />
-            <div className={styles.orbitTracks}>
-              <div className={styles.orbitLine} />
-              <div className={styles.orbitLine} />
-              <div className={styles.orbitLine} />
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-7 sm:py-28 lg:px-8 lg:py-32">
-          <p className="mb-5 text-sm font-bold tracking-wide text-violet-800 dark:text-violet-200">
-            Entrepreneurship Development Cell
+    <div id="public-home">
+      <section aria-labelledby="home-heading" className={styles.hero}>
+        <div className={styles.heroInner}>
+          <p className={ui.badge}>
+            <span>
+              Entrepreneurship Development Cell{" "}
+              <span className={styles.institute}>· MNNIT Allahabad</span>
+            </span>
           </p>
           <h1 id="home-heading" className={styles.heroTitle}>
-            Innovation and entrepreneurship <span className={styles.heroAccent}>at MNNIT</span>
+            Innovation and<br />
+            entrepreneurship{" "}
+            <span className={ui.titleAccent}>at MNNIT</span>
           </h1>
-          <p className="mt-6 max-w-[47ch] text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
-            Explore campus recruitment opportunities, get support for a startup,
-            and connect with mentors and industry partners at MNNIT Allahabad.
+          <p className={styles.heroIntro}>
+            <span className={styles.desktopIntro}>
+              Explore campus recruitment opportunities, get support for a startup, and<br />
+              connect with mentors and industry partners at MNNIT Allahabad.
+            </span>
+            <span className={styles.mobileIntro}>
+              Explore campus openings, get startup support and connect with mentors at MNNIT Allahabad.
+            </span>
           </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/sign-up"
-              className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-violet-800 px-5 text-sm font-bold text-white transition-colors hover:bg-violet-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700 dark:bg-violet-200 dark:text-violet-950 dark:hover:bg-violet-100 dark:focus-visible:outline-violet-200"
-            >
+          <div className={styles.heroActions}>
+            <Link href="/sign-up" className={ui.primary}>
               Get Started
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link
-              href="/programs"
-              className="inline-flex min-h-12 items-center rounded-lg border border-violet-300 bg-white/70 px-5 text-sm font-bold text-violet-950 transition-colors hover:border-violet-500 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700 dark:border-violet-400/50 dark:bg-violet-950/30 dark:text-white dark:hover:bg-violet-950/70 dark:focus-visible:outline-violet-200"
-            >
-              Explore Programs
-            </Link>
+            <Link href="/programs" className={ui.secondary}>Explore Programs</Link>
           </div>
         </div>
+
+        <HomeHeroArt />
       </section>
 
-      <ul
-        data-home-reveal
-        aria-label="What the EDCI portal offers"
-        className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:grid-cols-2 sm:px-7 lg:grid-cols-4 lg:px-8"
-      >
-        {ECOSYSTEM_PILLARS.map(({ label, value, description, icon: Icon }) => (
-          <li key={label} className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
-            <div className="flex items-center gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {label}
-            </div>
-            <p className="mt-2 text-xl font-extrabold tracking-tight">{value}</p>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{description}</p>
-          </li>
-        ))}
-      </ul>
-
-      <section className="border-y border-zinc-200 bg-zinc-50/70 py-20 dark:border-zinc-900 dark:bg-zinc-950/50">
-        <div data-home-reveal className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-7 lg:grid-cols-2 lg:px-8">
+      <section className={`${ui.band} border-y py-20`}>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-7 lg:grid-cols-2 lg:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
-              About EDCI MNNIT
-            </p>
-            <h2 className={styles.sectionTitle + " mt-3"}>
-              Bridging Campus Talent with Real-World Ventures
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <div data-public-reveal="section">
+              <p className={`${ui.accent} text-xs font-semibold uppercase tracking-widest`}>
+                About EDCI MNNIT
+              </p>
+              <h2 className={ui.sectionTitle + " mt-3"}>
+                Bridging Campus Talent with Real-World Ventures
+              </h2>
+            </div>
+            <p data-public-reveal="section" className={`${ui.muted} mt-5 text-base leading-relaxed`}>
               Modelled after premier institute innovation ecosystems, EDCI at
               MNNIT Allahabad brings together student builders, early-stage
               startups, alumni mentors, and recruiters under a single structured
               digital platform.
             </p>
-            <ul className="mt-6 space-y-3 text-sm text-zinc-700 dark:text-zinc-300">
+            <ul data-public-reveal="section" className={`${styles.cardCopy} ${ui.muted} mt-6 space-y-3`}>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
+                <CheckCircle2 className={`${ui.accent} mt-0.5 h-4 w-4 shrink-0`} />
                 <span>
                   Centralized academic profiles, resume management, and
                   transparent eligibility verification.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
+                <CheckCircle2 className={`${ui.accent} mt-0.5 h-4 w-4 shrink-0`} />
                 <span>
                   Curated internship and full-time roles vetted by the EDC
                   administrative team.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
+                <CheckCircle2 className={`${ui.accent} mt-0.5 h-4 w-4 shrink-0`} />
                 <span>
                   Hands-on workshops, speaker sessions, and startup incubation
                   support throughout the year.
                 </span>
               </li>
             </ul>
-            <div className="mt-8">
+            <div data-public-reveal="section" className="mt-8">
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-purple-700 transition hover:text-purple-900 dark:text-purple-300 dark:hover:text-purple-200"
+                className={`${ui.link} inline-flex items-center gap-2 text-sm font-semibold`}
               >
                 Learn more about our mission
                 <ArrowRight className="h-4 w-4" />
@@ -205,37 +149,37 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-black">
-              <Compass className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-white">
+            <div data-public-reveal="card" className={`${ui.card} p-6`}>
+              <Compass className={`${ui.accent} h-6 w-6`} />
+              <h3 className="mt-4 text-lg">
                 Our Vision
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className={`${styles.cardCopy} ${ui.muted} mt-2`}>
                 Cultivate an entrepreneurial mindset across MNNIT where ideas
                 evolve into sustainable, technology-driven enterprises.
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-black">
-              <Users className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-              <h3 className="mt-4 text-lg font-semibold text-zinc-900 dark:text-white">
+            <div data-public-reveal="card" className={`${ui.card} p-6`}>
+              <Users className={`${ui.accent} h-6 w-6`} />
+              <h3 className="mt-4 text-lg">
                 Ecosystem Network
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className={`${styles.cardCopy} ${ui.muted} mt-2`}>
                 Connect directly with alumni founders, domain mentors, and
                 hiring startups aligned with your skills.
               </p>
             </div>
-            <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50 via-white to-white p-6 dark:border-purple-900/40 dark:from-purple-950/30 dark:via-zinc-950 dark:to-black sm:col-span-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+            <div data-public-reveal="card" className={`${ui.callout} p-6 sm:col-span-2`}>
+              <p className={`${ui.accent} text-xs font-semibold uppercase tracking-wider`}>
                 Student Recruitment &amp; Engagement Portal
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <p className={`${styles.cardCopy} ${ui.muted} mt-2`}>
                 Already a registered MNNIT student? Sign in to complete your
                 profile, upload your resume, and check active openings.
               </p>
               <Link
                 href="/sign-in"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-950 underline-offset-4 hover:underline dark:text-white"
+                className={`${ui.link} mt-4 inline-flex items-center gap-1.5 text-sm font-medium`}
               >
                 Go to Student Sign In
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -245,19 +189,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section data-home-reveal className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
+        <div data-public-reveal="section" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
+            <p className={`${ui.accent} text-xs font-semibold uppercase tracking-widest`}>
               What We Offer
             </p>
-            <h2 className={styles.sectionTitle + " mt-2"}>
+            <h2 className={ui.sectionTitle + " mt-2"}>
               Programs &amp; Initiatives
             </h2>
           </div>
           <Link
             href="/programs"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+            className={`${ui.link} inline-flex items-center gap-1.5 text-sm font-medium`}
           >
             View all programs
             <ArrowRight className="h-4 w-4" />
@@ -269,19 +213,20 @@ export default function HomePage() {
             <Link
               key={title}
               href={href}
-              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-6 transition-colors hover:border-violet-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:border-zinc-800 dark:bg-zinc-950"
+              data-public-reveal="card"
+              className={`${ui.card} group flex flex-col justify-between p-6`}
             >
               <div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
+                <div className={`${ui.accent} flex items-center gap-2 text-sm font-semibold`}>
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {tag}
                 </div>
-                <h3 className="mt-4 text-xl font-bold tracking-tight">{title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <h3 className="mt-4 text-xl">{title}</h3>
+                <p className={`${styles.cardCopy} ${ui.muted} mt-3`}>
                   {description}
                 </p>
               </div>
-              <span className="mt-5 text-violet-800 group-hover:text-violet-600 dark:text-violet-300">
+              <span className={`${ui.accent} mt-5 group-hover:translate-x-1 transition-transform motion-reduce:transition-none`}>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </Link>
@@ -289,28 +234,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-zinc-200 bg-zinc-50/70 py-20 dark:border-zinc-900 dark:bg-zinc-950/60">
-        <div data-home-reveal className="mx-auto max-w-7xl px-5 sm:px-7 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
+      <section className={`${ui.band} border-t py-20`}>
+        <div className="mx-auto max-w-7xl px-5 sm:px-7 lg:px-8">
+          <div data-public-reveal="section" className="max-w-2xl">
+            <p className={`${ui.accent} text-xs font-semibold uppercase tracking-widest`}>
               How It Works
             </p>
-            <h2 className={styles.sectionTitle + " mt-2"}>
+            <h2 className={ui.sectionTitle + " mt-2"}>
               From Campus Profile to Interview
             </h2>
-            <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
+            <p className={`${ui.muted} mt-3 text-sm sm:text-base`}>
               A clear, three-step workflow built for MNNIT students.
             </p>
           </div>
 
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {PORTAL_STEPS.map(({ title, description, step }) => (
-              <li key={step} className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-black">
-                <span className="text-sm font-bold tabular-nums text-violet-800 dark:text-violet-300">
+              <li key={step} data-public-reveal="card" className={`${ui.card} p-6`}>
+                <span className={`${ui.accent} text-sm font-bold tabular-nums`}>
                   {step}
                 </span>
-                <h3 className="mt-3 text-lg font-bold tracking-tight">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <h3 className="mt-3 text-lg">{title}</h3>
+                <p className={`${styles.cardCopy} ${ui.muted} mt-2`}>
                   {description}
                 </p>
               </li>
@@ -319,14 +264,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section data-home-reveal className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-purple-200 bg-gradient-to-r from-purple-50 via-white to-zinc-50 p-8 dark:border-purple-500/30 dark:from-purple-950/60 dark:via-zinc-950 dark:to-black sm:p-12">
+      <section data-public-reveal="section" className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
+        <div className={`${ui.callout} p-8 sm:p-12`}>
           <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
             <div className="max-w-2xl">
-              <h2 className={styles.sectionTitle}>
+              <h2 className={ui.sectionTitle}>
                 Ready to join the EDCI MNNIT ecosystem?
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
+              <p className={`${ui.muted} mt-3 text-sm leading-relaxed sm:text-base`}>
                 Create your student account to access upcoming opportunities,
                 or get in touch with the EDC team for collaborations and
                 enquiries.
@@ -335,14 +280,14 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/sign-up"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+                className={ui.primary}
               >
                 Apply Now
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex h-11 items-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-900 transition hover:border-zinc-500 hover:bg-zinc-100 dark:border-zinc-700 dark:text-white dark:hover:border-zinc-500 dark:hover:bg-zinc-900"
+                className={ui.secondary}
               >
                 Contact Us
               </Link>
