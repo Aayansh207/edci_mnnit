@@ -5,6 +5,11 @@ export function formatEnumLabel(value, fallback = "—") {
   return String(value).replaceAll("_", " ");
 }
 
+export function statusLabel(value) {
+  const label = formatEnumLabel(value).toLowerCase();
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 export function getEligibilityTone(status) {
   if (status === "ELIGIBLE") return "green";
   if (status === "NEEDS_REVIEW") return "amber";

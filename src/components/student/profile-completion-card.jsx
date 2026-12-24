@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { ACADEMICS_PATH } from "@/features/student/navigation";
 import { Badge } from "@/components/shared/recruitment-ui";
 import { FIELD_LABELS } from "@/features/student/profile-utils";
 
@@ -79,7 +80,7 @@ export default function ProfileCompletionCard({ completion }) {
 
           {missingAcademics && (
             <Link
-              href="/student/academics"
+              href={ACADEMICS_PATH}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline"
             >
               Add academic record

@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { FileText, Loader2, Upload } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { requestJson, sendJson } from "@/lib/api-client";
 import { Action, Badge, Dialog, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice } from "@/components/shared/request-states";
@@ -12,7 +11,7 @@ import {
   getReadyResumes,
   pickDefaultResumeId,
 } from "@/features/student/recruitment-utils";
-import { EligibilityBadge } from "./eligibility-badge";
+import ResumeUploadPanel from "./resume-upload-panel";
 
 export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
   const [resumes, setResumes] = useState([]);
@@ -89,7 +88,6 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
             <p className="font-semibold text-slate-900">
               {opening?.company?.name || "Company"}
             </p>
-            {eligibilityStatus && <EligibilityBadge status={eligibilityStatus} />}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {formatEnumLabel(opening?.employmentType)} · {formatEnumLabel(opening?.workMode)}
@@ -107,7 +105,7 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
                 : "bg-amber-50 text-amber-900"
             }`}
           >
-            <strong className="font-semibold">Eligibility notes:</strong>
+            <strong className="font-semibold">Application requirements</strong>
             <ul className="mt-1 list-disc space-y-0.5 pl-4">
               {eligibilityReasons.map((reason, idx) => (
                 <li key={idx}>{reason}</li>
@@ -118,36 +116,32 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
 
         {submitError && <ErrorNotice dismiss={() => setSubmitError("")}>{submitError}</ErrorNotice>}
 
-        <form onSubmit={handleSubmit} className="space-y-4 border-t border-slate-100 pt-4">
+        <div className="space-y-4 border-t border-slate-100 pt-4">
+          <p className="text-sm leading-relaxed">
+            This application needs a saved PDF. Uploading here stores a copy for recruitment, even if you cancel later.
+            Importing academics does not attach a file.
+          </p>
           {loadingResumes ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-4 text-xs text-slate-600"
-            >
-              <Loader2 size={16} className="animate-spin text-indigo-600" />
-              Loading your ready PDF resumes…
+            <div role="status" className="flex items-center gap-2">
+              <Loader2 size={16} className="animate-spin" /> Checking attachments…
             </div>
           ) : resumeError ? (
             <ErrorNotice retry={() => loadResumes()}>{resumeError}</ErrorNotice>
-          ) : resumes.length === 0 ? (
-            <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-              <p className="font-medium">No ready PDF resume found.</p>
-              <p className="text-xs text-amber-800">
-                Upload a PDF resume in your account before submitting this application.
-              </p>
-              <Link
-                href="/student/resumes"
-                onClick={handleClose}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:underline"
-              >
-                <Upload size={14} />
-                Go to resumes
-              </Link>
-            </div>
           ) : (
+            <details open={resumes.length === 0} className="text-sm">
+              <summary className="cursor-pointer font-semibold text-indigo-700">Upload an application PDF</summary>
+              <ResumeUploadPanel hasExistingResumes={resumes.length > 0} onUploaded={(saved) => {
+                setResumes((items) => [saved, ...items.filter((r) => r.id !== saved.id)]);
+                setResumeId(saved.id);
+              }} />
+            </details>
+          )}
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {resumes.length > 0 && (
             <>
               <Field
-                label="Select resume to submit"
+                label="Résumé for this application"
                 options={resumes.map((r) => ({
                   value: r.id,
                   label: r.isDefault ? `${r.title} (Default)` : r.title,

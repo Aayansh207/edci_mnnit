@@ -21,10 +21,8 @@ import {
   Notification,
 } from "@/components/shared/request-states";
 import { ApplyOpeningDialog } from "@/components/student/apply-opening-dialog";
-import {
-  ApplicationStatusBadge,
-  EligibilityBadge,
-} from "@/components/student/eligibility-badge";
+import { openingState } from "./opening-state";
+import { ACADEMICS_PATH } from "./navigation";
 import {
   formatEnumLabel,
   formatIstDateTime,
@@ -79,7 +77,7 @@ export default function StudentOpeningDetailView({ openingId }) {
           setEligibility(loadedOpening?.eligibility || null);
           setEligibilityError(
             eligibilityResult.reason?.message ||
-              "Could not refresh live eligibility status."
+              "Could not check if you can apply. Please retry."
           );
         }
       } finally {
@@ -106,14 +104,7 @@ export default function StudentOpeningDetailView({ openingId }) {
   const eligibilityStatus = effectiveEligibility?.status;
   const eligibilityReasons = effectiveEligibility?.reasons || [];
   const existingApplication = opening.application || appliedApp;
-  const isAccepting =
-    effectiveEligibility?.isAcceptingApplications ??
-    (opening.status === "PUBLISHED" &&
-      new Date(opening.deadline).getTime() > Date.now());
-  const canApply =
-    !existingApplication &&
-    isAccepting &&
-    eligibilityStatus !== "INELIGIBLE";
+  const state = openingState({ ...opening, application: existingApplication, eligibility: effectiveEligibility });
 
   const semesterRange =
     opening.minSemester != null && opening.maxSemester != null
@@ -163,9 +154,7 @@ export default function StudentOpeningDetailView({ openingId }) {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="blue">{formatEnumLabel(opening.employmentType)}</Badge>
               <Badge tone="gray">{formatEnumLabel(opening.workMode)}</Badge>
-              {effectiveEligibility && (
-                <EligibilityBadge status={eligibilityStatus} />
-              )}
+              <Badge tone={state.tone}>{state.label}</Badge>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               {opening.title}
@@ -203,21 +192,18 @@ export default function StudentOpeningDetailView({ openingId }) {
                 href={`/student/applications/${existingApplication.id}`}
                 className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
               >
-                <ApplicationStatusBadge status={existingApplication.status} />
                 View application
                 <ArrowUpRight size={15} />
               </Link>
-            ) : canApply && effectiveEligibility?.snapshot?.student?.academicRecordId === null ? (
-              <Link href="/student/academics" className="font-semibold text-indigo-700 hover:underline">
+            ) : state.action === "academics" ? (
+              <Link href={ACADEMICS_PATH} className="font-semibold text-indigo-700 hover:underline">
                 Add academic records to apply
               </Link>
-            ) : canApply ? (
+            ) : state.action === "apply" ? (
               <Action onClick={() => setApplyOpen(true)}>Apply now</Action>
             ) : (
               <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
-                {!isAccepting
-                  ? "Applications closed"
-                  : "Not eligible to apply"}
+                {state.reason}
               </span>
             )}
           </div>
@@ -233,11 +219,8 @@ export default function StudentOpeningDetailView({ openingId }) {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900">
-            Eligibility evaluation
+            Role requirements
           </h2>
-          {effectiveEligibility && (
-            <EligibilityBadge status={eligibilityStatus} />
-          )}
         </div>
 
         {eligibilityError && (
@@ -246,26 +229,10 @@ export default function StudentOpeningDetailView({ openingId }) {
           </div>
         )}
 
-        {eligibilityReasons.length > 0 ? (
-          <ul
-            className={`mt-4 list-disc space-y-1.5 rounded-xl p-4 pl-8 text-sm ${
-              eligibilityStatus === "INELIGIBLE"
-                ? "bg-rose-50 text-rose-900"
-                : eligibilityStatus === "NEEDS_REVIEW"
-                  ? "bg-amber-50 text-amber-900"
-                  : "bg-emerald-50 text-emerald-900"
-            }`}
-          >
-            {eligibilityReasons.map((reason, index) => (
-              <li key={index}>{reason}</li>
-            ))}
+        {eligibilityStatus === "NEEDS_REVIEW" && eligibilityReasons.length > 0 && (
+          <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-amber-800">
+            {eligibilityReasons.map((reason) => <li key={reason}>{reason}</li>)}
           </ul>
-        ) : (
-          <p className="mt-3 text-sm text-slate-600">
-            {eligibilityStatus === "ELIGIBLE"
-              ? "You meet all listed eligibility criteria for this opening."
-              : "No additional eligibility notes were returned by the server."}
-          </p>
         )}
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

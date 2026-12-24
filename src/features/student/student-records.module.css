@@ -1,0 +1,119 @@
+.records {
+  container-type: inline-size;
+  background: var(--public-card);
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+}
+
+.records table {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.records thead {
+  background: var(--quiet);
+  color: var(--public-muted);
+}
+
+.records th {
+  font-weight: 600;
+}
+
+.records :is(th, td) {
+  padding-inline: 1rem;
+}
+
+@container (width > 52rem) {
+  .records td:first-child {
+    min-width: 9rem;
+  }
+
+  .records td:last-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .records td:last-child > div {
+    flex-wrap: nowrap;
+  }
+}
+
+@container (max-width: 52rem) {
+  .records table,
+  .records tbody {
+    display: block;
+  }
+
+  .records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .records tr {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.125rem;
+  }
+
+  .records tbody tr td {
+    display: block;
+    min-width: 0;
+    width: auto;
+    padding: 0;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .records td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--public-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .records td > span {
+    white-space: normal;
+  }
+
+  .records td:first-child {
+    font-size: 1rem;
+  }
+}
+
+.importPanel {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--public-card);
+}
+
+.importPanel > svg { color: var(--public-accent); }
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  background: var(--public-ink);
+  color: var(--public-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.65rem 1.125rem;
+  border-radius: 2rem;
+}
+
+.primary:hover { opacity: 0.85; }
+.primary:disabled { cursor: default; opacity: 0.5; }
+
+@media (max-width: 46rem) {
+  .importPanel { flex-direction: column; gap: 0.875rem; }
+  .importPanel > div, .importPanel select { width: 100%; }
+}

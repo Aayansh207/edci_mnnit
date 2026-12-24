@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { requestJson, sendJson } from "@/lib/api-client";
+import styles from "./student-records.module.css";
 import { Action, Badge } from "@/components/shared/recruitment-ui";
 import {
   EmptyState,
@@ -113,11 +114,9 @@ export default function StudentNotificationsView() {
       if (filter === "unread") {
         setTotal((prev) => Math.max(0, prev - 1));
       }
-      setUnreadCount((prev) => {
-        const next = Math.max(0, prev - 1);
-        dispatchNotificationsUpdated(next);
-        return next;
-      });
+      const nextUnread = Math.max(0, unreadCount - 1);
+      setUnreadCount(nextUnread);
+      dispatchNotificationsUpdated(nextUnread);
     } catch (err) {
       setActionError(err?.message || "Could not mark notification as read.");
     } finally {
@@ -154,7 +153,7 @@ export default function StudentNotificationsView() {
         <Notification dismiss={() => setFeedback("")}>{feedback}</Notification>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className={styles.records}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="flex flex-wrap items-center gap-2">
             {FILTERS.map((entry) => {
@@ -168,7 +167,7 @@ export default function StudentNotificationsView() {
                     setFilter(entry.key);
                   }}
                   aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                     active
                       ? "bg-indigo-600 text-white"
                       : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -241,7 +240,7 @@ export default function StudentNotificationsView() {
                   <li
                     key={item.id}
                     className={`flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between ${
-                      item.isRead ? "opacity-80" : ""
+                      item.isRead ? "" : "rounded-lg bg-indigo-50/40 px-3"
                     }`}
                   >
                     <div className="flex min-w-0 items-start gap-3">

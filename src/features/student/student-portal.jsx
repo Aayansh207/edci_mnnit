@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import ProfileRequired from "@/components/student/profile-required";
-import { UserButton } from "@clerk/nextjs";
+import styles from "./student-records.module.css";
+import StudentLogout from "@/components/student/student-logout";
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -32,13 +33,51 @@ import {
   formatIstDate,
   formatIstTimeRange,
   getInterviewStatusTone,
+  statusLabel,
 } from "@/features/student/recruitment-utils";
+
+import { openingState } from "./opening-state";
+import { ACADEMICS_PATH } from "./navigation";
+
+function OpeningRow({ row, onApply }) {
+  const state = openingState(row);
+  const href = `/student/openings/${row.id}`;
+  return (
+    <>
+      <td>
+        <Link href={href} className="font-semibold text-slate-900 hover:underline">{row.title}</Link>
+        <p className="mt-1 text-xs text-slate-500">
+          {row.company?.name} · {row.employmentType === "INTERN" ? "Internship" : statusLabel(row.employmentType)}
+          {row.compensation && ` · ${row.compensation}`}
+        </p>
+      </td>
+      <td data-label="Work mode">
+        {statusLabel(row.workMode)}
+        <p className="mt-1 text-xs text-slate-500">{row.location || row.company?.location}</p>
+      </td>
+      <td data-label="Deadline">{formatIstDate(row.deadline)}</td>
+      <td data-label="Status"><Badge tone={state.tone}>{state.label}</Badge></td>
+      <td>
+        <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-indigo-700">
+          <Link href={href} className="inline-flex min-h-10 items-center hover:underline">Details</Link>
+          {state.action === "application" && row.application.id && (
+            <Link href={`/student/applications/${row.application.id}`} className="inline-flex min-h-10 items-center gap-1 hover:underline">
+              Application <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          )}
+          {state.action === "academics" && <Link href={ACADEMICS_PATH}>Add academics</Link>}
+          {state.action === "apply" && <Action onClick={onApply}>Apply</Action>}
+        </div>
+        {state.reason && <p className="max-w-60 whitespace-normal text-xs text-slate-600">{state.reason}</p>}
+      </td>
+    </>
+  );
+}
 
 function OpportunitiesTab({ notify }) {
   const [search, setSearch] = useState("");
   const [employmentType, setEmploymentType] = useState("");
   const [workMode, setWorkMode] = useState("");
-  const [eligibilityFilter, setEligibilityFilter] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -60,7 +99,6 @@ function OpportunitiesTab({ notify }) {
               search: search.trim(),
               employmentType,
               workMode,
-              eligibilityStatus: eligibilityFilter,
             },
           },
           signal
@@ -73,7 +111,7 @@ function OpportunitiesTab({ notify }) {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [pageNumber, search, employmentType, workMode, eligibilityFilter]
+    [pageNumber, search, employmentType, workMode]
   );
 
   useEffect(() => {
@@ -97,8 +135,8 @@ function OpportunitiesTab({ notify }) {
   if (!loading && !error && pageData?.profileRequired) return <ProfileRequired />;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white">
-      <div className="grid gap-4 border-b border-slate-100 p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <section className={styles.records}>
+      <div className="grid gap-4 border-b border-slate-100 p-5 sm:grid-cols-[1.5fr_1fr_1fr]">
         <Field
           label="Search opportunities"
           placeholder="Role, company or location"
@@ -135,20 +173,6 @@ function OpportunitiesTab({ notify }) {
           onChange={(e) => {
             setPageNumber(1);
             setWorkMode(e.target.value);
-          }}
-        />
-        <Field
-          label="Eligibility"
-          options={[
-            { value: "", label: "All statuses" },
-            { value: "ELIGIBLE", label: "Eligible" },
-            { value: "NEEDS_REVIEW", label: "Needs review" },
-            { value: "INELIGIBLE", label: "Ineligible" },
-          ]}
-          value={eligibilityFilter}
-          onChange={(e) => {
-            setPageNumber(1);
-            setEligibilityFilter(e.target.value);
           }}
         />
       </div>
@@ -194,69 +218,11 @@ function OpportunitiesTab({ notify }) {
       ) : (
         pageData && (
           <DataTable
-            headers={["Role", "Company", "Mode", "Deadline", "Eligibility", "Action"]}
+            headers={["Opening", "Work mode", "Deadline (IST)", "Status", "Actions"]}
             page={pageData}
             onPageChange={setPageNumber}
             empty="No published openings match your filters right now."
-            renderRow={(row) => (
-              <>
-                <td>
-                  <Link
-                    href={`/student/openings/${row.id}`}
-                    className="font-semibold text-slate-900 hover:text-indigo-700 hover:underline"
-                  >
-                    {row.title}
-                  </Link>
-                  <p className="text-xs text-slate-500">
-                    {row.employmentType.replaceAll("_", " ")}
-                    {row.compensation ? ` · ${row.compensation}` : ""}
-                  </p>
-                </td>
-                <td>
-                  {row.company?.name || "—"}
-                  <p className="text-xs text-slate-500">{row.location || row.company?.location || ""}</p>
-                </td>
-                <td>{row.workMode}</td>
-                <td>
-                  {formatIstDate(row.deadline)}{" "}
-                  <span className="text-xs text-slate-400">IST</span>
-                </td>
-                <td>
-                  <EligibilityBadge status={row.eligibility?.status} />
-                </td>
-                <td>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/student/openings/${row.id}`}
-                      className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                    >
-                      View Details
-                    </Link>
-                    {row.application ? (
-                      <Link
-                        href={`/student/applications/${row.application.id}`}
-                        className="inline-flex items-center hover:opacity-85"
-                        title="Open application details"
-                      >
-                        <ApplicationStatusBadge status={row.application.status} />
-                      </Link>
-                    ) : row.eligibility?.status !== "INELIGIBLE" && row.eligibility?.snapshot?.student?.academicRecordId === null ? (
-                      <Link href="/student/academics" className="font-semibold text-indigo-700 hover:underline">
-                        Add academic records
-                      </Link>
-                    ) : row.eligibility?.status === "INELIGIBLE" ? (
-                      <span className="max-w-44 truncate text-xs text-rose-700" title={row.eligibility?.reasons?.[0] || "Not eligible"}>
-                        {row.eligibility?.reasons?.[0] || "Not eligible"}
-                      </span>
-                    ) : (
-                      <Action secondary onClick={() => setSelected(row)}>
-                        Apply
-                      </Action>
-                    )}
-                  </div>
-                </td>
-              </>
-            )}
+            renderRow={(row) => <OpeningRow row={row} onApply={() => setSelected(row)} />}
           />
         )
       )}
@@ -327,10 +293,10 @@ function ApplicationsTab({ notify, fail }) {
   if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white">
+    <section className={styles.records}>
       {pageData && (
         <DataTable
-          headers={["Opening", "Company", "Eligibility", "Status", "Submitted", "Actions"]}
+          headers={["Opening", "Eligibility", "Status", "Submitted", "Actions"]}
           page={pageData}
           onPageChange={setPageNumber}
           empty="You have not submitted any recruitment applications yet."
@@ -343,22 +309,22 @@ function ApplicationsTab({ notify, fail }) {
                 >
                   {row.opening?.title || "—"}
                 </Link>
+                <p className="mt-1 text-xs font-normal text-slate-500">{row.opening?.company?.name}</p>
               </td>
-              <td>{row.opening?.company?.name || "—"}</td>
-              <td>
+              <td data-label="Eligibility">
                 <EligibilityBadge status={row.eligibilityStatus} />
               </td>
-              <td>
+              <td data-label="Status">
                 <ApplicationStatusBadge status={row.status} />
               </td>
-              <td>{formatIstDate(row.submittedAt)}</td>
+              <td data-label="Submitted">{formatIstDate(row.submittedAt)}</td>
               <td>
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/student/applications/${row.id}`}
-                    className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                   >
-                    View Details
+                    View details
                   </Link>
                   <Action secondary onClick={() => inspectApplication(row.id)}>
                     Quick view
@@ -482,10 +448,10 @@ function InterviewsTab() {
   if (error) return <ErrorNotice retry={() => load()}>{error}</ErrorNotice>;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white">
+    <section className={styles.records}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
         <p className="text-xs font-medium text-slate-500">
-          All interview times are displayed in IST (Asia/Kolkata).
+          All times in IST
         </p>
         <Action
           secondary
@@ -501,7 +467,7 @@ function InterviewsTab() {
 
       {pageData && (
         <DataTable
-          headers={["Opening", "Round & Instructions", "Time (IST)", "Mode", "Venue / Link", "Status"]}
+          headers={["Opening", "Round and instructions", "Time (IST)", "Location", "Status"]}
           page={pageData}
           onPageChange={setPageNumber}
           empty="No interviews scheduled yet."
@@ -548,11 +514,11 @@ function InterviewsTab() {
                     </p>
                   )}
                 </td>
-                <td className="whitespace-nowrap text-xs text-slate-700">
+                <td data-label="Time" className="text-sm text-slate-700">
                   {formatIstTimeRange(row.scheduledAt, row.endAt)}
                 </td>
-                <td>{row.mode}</td>
-                <td>
+                <td data-label="Location">
+                  <p className="mb-1 text-xs text-slate-500">{statusLabel(row.mode)}</p>
                   {isCancelled ? (
                     <span className="text-xs text-slate-400">Cancelled</span>
                   ) : row.mode === "ONLINE" ? (
@@ -575,9 +541,9 @@ function InterviewsTab() {
                     <span className="text-xs text-slate-700">{row.venue || "—"}</span>
                   )}
                 </td>
-                <td>
+                <td data-label="Status">
                   <Badge tone={getInterviewStatusTone(row.status)}>
-                    {row.status}
+                    {statusLabel(row.status)}
                   </Badge>
                 </td>
               </>
@@ -657,7 +623,7 @@ export default function StudentPortal({ account }) {
               Welcome, {account.name} · {account.email}
             </p>
           </div>
-          <UserButton afterSignOutUrl="/sign-in" />
+          <StudentLogout />
         </div>
       </header>
 

@@ -1,4 +1,5 @@
-import { EMPTY_ACADEMIC_FORM } from "./academics-utils.js";
+import { validateResumeFile } from "./resumes-utils.js";
+import { EMPTY_ACADEMIC_FORM, academicToForm } from "./academics-utils.js";
 
 const QUALIFICATION_PATTERNS = [
   { value: "PG", regex: /\b(m\.?\s*tech|m\.?\s*sc|mba|mca|postgraduate|master(?:'s)?)\b/i },
@@ -71,7 +72,7 @@ export function extractTextFromPdfBytes(bytes) {
 export function parseAcademicDraftFromText(rawText) {
   const text = typeof rawText === "string" ? rawText.replace(/\s+/g, " ").trim() : "";
 
-  const fields = { ...EMPTY_ACADEMIC_FORM };
+  const fields = { ...EMPTY_ACADEMIC_FORM, qualification: "" };
   const sources = Object.fromEntries(
     Object.keys(EMPTY_ACADEMIC_FORM).map((key) => [key, "manual"])
   );
@@ -84,7 +85,7 @@ export function parseAcademicDraftFromText(rawText) {
       scannedLikely: true,
       extractedCount: 0,
       warnings: [
-        "No readable text was found in this PDF. It may be scanned or compressed. Please enter your academic details manually.",
+        "No readable text was found in this PDF. It may be a scanned document. Please enter your academic details manually.",
       ],
     };
   }
@@ -97,7 +98,8 @@ export function parseAcademicDraftFromText(rawText) {
     }
   }
 
-  const instMatch = text.match(INSTITUTION_REGEX);
+  const instMatch = text.match(/\b(Motilal Nehru National Institute of Technology(?:,? Allahabad)?|MNNIT Allahabad)\b/i)
+    || text.match(INSTITUTION_REGEX);
   if (instMatch && instMatch[1]) {
     const cleaned = instMatch[1].trim().replace(/[.,;:\-]+$/, "");
     if (cleaned.length >= 2 && cleaned.length <= 200) {
@@ -184,31 +186,65 @@ export function parseAcademicDraftFromText(rawText) {
   };
 }
 
-/**
- * Temporarily reads a browser File in memory, extracts an academic draft,
- * and discards the buffer and text immediately without logging either.
- */
+// Only structured fields enter React state. Keep the PDF, text and worker local
+// to this import, including when the document is unreadable or password protected.
 export async function extractAcademicDraftFromFile(file) {
-  if (!file || typeof file.arrayBuffer !== "function") {
-    return parseAcademicDraftFromText("");
+  const errors = validateResumeFile(file);
+  if (errors.file) throw new Error(errors.file);
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (String.fromCharCode(...bytes.subarray(0, 5)) !== "%PDF-") {
+    throw new Error("This file is not a PDF. Please choose a valid PDF résumé.");
   }
 
-  try {
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const extractedText = extractTextFromPdfBytes(bytes);
-    return parseAcademicDraftFromText(extractedText);
-  } catch {
-    return {
-      fields: { ...EMPTY_ACADEMIC_FORM },
-      sources: Object.fromEntries(
-        Object.keys(EMPTY_ACADEMIC_FORM).map((key) => [key, "manual"])
-      ),
-      scannedLikely: false,
-      extractedCount: 0,
-      warnings: [
-        "Unable to read this PDF in your browser. Please enter your academic details manually.",
-      ],
-    };
+  // PDF.js ships prebuilt ES modules. Emit the browser files as local assets
+  // so Webpack does not rewrite the library's own module initialization.
+  const moduleUrl = typeof window === "undefined"
+    ? "pdfjs-dist/legacy/build/pdf.mjs"
+    : new URL("pdfjs-dist/legacy/build/pdf.min.mjs", import.meta.url).href;
+  /** @type {typeof import("pdfjs-dist/legacy/build/pdf.mjs")} */
+  const pdf = await import(/* webpackIgnore: true */ moduleUrl);
+  if (typeof window !== "undefined") {
+    pdf.GlobalWorkerOptions.workerSrc = new URL(
+      "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+      import.meta.url
+    ).toString();
   }
+  const task = pdf.getDocument({
+    data: bytes, isEvalSupported: false, useWorkerFetch: false,
+    useWasm: false, verbosity: pdf.VerbosityLevel.ERRORS,
+  });
+  try {
+    const document = await task.promise;
+    const lines = [];
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+      lines.push(content.items.map((part) => "str" in part ? part.str : "").join(" "));
+      page.cleanup();
+    }
+    return parseAcademicDraftFromText(lines.join("\n"));
+  } catch (error) {
+    throw new Error(error?.name === "PasswordException"
+      ? "Choose an unlocked PDF or enter your details manually."
+      : "Unable to read this PDF. Try a different file or enter your details manually.");
+  } finally {
+    await task.destroy();
+  }
+}
+
+// Preserve saved values when a replacement PDF only contains partial information.
+export function reviewAcademicDraft(draft, record) {
+  const fields = { ...draft.fields };
+  const sources = { ...draft.sources };
+  if (record) {
+    const saved = academicToForm(record);
+    for (const key of Object.keys(saved)) {
+      if (sources[key] !== "pdf" && saved[key] !== "") {
+        fields[key] = saved[key];
+        sources[key] = "saved";
+      }
+    }
+  }
+  return { fields, sources };
 }

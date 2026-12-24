@@ -1,16 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, FileSearch, RefreshCw, Save, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, FileSearch, RefreshCw, Save, X } from "lucide-react";
 import { ApiError, sendJson } from "@/lib/api-client";
 import { ErrorNotice } from "@/components/shared/request-states";
 import {
+  academicToForm,
   buildAcademicPayload,
-  EMPTY_ACADEMIC_FORM,
   GRADE_SCALE_OPTIONS,
   QUALIFICATION_OPTIONS,
   validateAcademicForm,
 } from "@/features/student/academics-utils";
+
+import { reviewAcademicDraft } from "@/features/student/resume-extraction";
 
 const FIELD_ORDER = [
   "qualification",
@@ -23,6 +25,7 @@ const FIELD_ORDER = [
 ];
 
 function SourceBadge({ source }) {
+  if (source === "saved") return <span className="text-xs text-slate-500">On file</span>;
   if (source === "pdf") {
     return (
       <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
@@ -55,12 +58,14 @@ function FieldError({ id, message }) {
 
 export default function ExtractionReviewPanel({
   draft,
-  fileName = "",
+  record,
   onCancel,
   onSaved,
 }) {
-  const [form, setForm] = useState({ ...EMPTY_ACADEMIC_FORM, ...(draft?.fields ?? {}) });
-  const [sources, setSources] = useState({ ...(draft?.sources ?? {}) });
+  const [baseline] = useState(() => academicToForm(record));
+  const [initial] = useState(() => reviewAcademicDraft(draft, record));
+  const [form, setForm] = useState(initial.fields);
+  const [sources, setSources] = useState(initial.sources);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -115,7 +120,7 @@ export default function ExtractionReviewPanel({
     setFormError("");
     setFieldErrors({});
 
-    const validationErrors = validateAcademicForm(form, true, EMPTY_ACADEMIC_FORM);
+    const validationErrors = validateAcademicForm(form, true, baseline);
     if (Object.keys(validationErrors).length > 0) {
       setFieldErrors(validationErrors);
       setFormError("Please review and fix the highlighted fields before saving.");
@@ -123,13 +128,20 @@ export default function ExtractionReviewPanel({
       return;
     }
 
-    const payload = buildAcademicPayload(form, EMPTY_ACADEMIC_FORM, true);
+    const payload = buildAcademicPayload(form, baseline, !record);
+    if (!Object.keys(payload).length) {
+      setFormError("Your academic record already matches these details.");
+      return;
+    }
 
     setSaving(true);
     try {
-      const response = await sendJson("v1/student/academics", "POST", payload);
+      const response = record
+        ? await sendJson(`v1/student/academics/${record.id}`, "PATCH", payload)
+        : await sendJson("v1/student/academics", "POST", payload);
       const savedRecord = response?.data?.academic;
-      onSaved(savedRecord);
+      if (!savedRecord?.id) throw new Error("Missing academic record");
+      onSaved(savedRecord, !record);
     } catch (error) {
       if (error instanceof ApiError) {
         const nextFieldErrors = { ...error.fields };
@@ -156,7 +168,7 @@ export default function ExtractionReviewPanel({
   return (
     <section
       aria-label="Review extracted academic details"
-      className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm"
+      className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-start gap-3">
@@ -165,12 +177,11 @@ export default function ExtractionReviewPanel({
           </span>
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Review extracted academic draft
+              {record ? "Review changes to your record" : "Review your academic details"}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {fileName
-                ? `Temporary draft from ${fileName} (${extractedCount} field${extractedCount === 1 ? "" : "s"} detected).`
-                : "Verify every field before saving. Missing values are marked for manual entry."}
+            <p className="mt-1 text-sm text-slate-600">
+              {extractedCount} fields found. Check the details below before saving.
+              {record && ` Updating ${record.institution} (${record.passingYear}).`}
             </p>
           </div>
         </div>
@@ -185,14 +196,6 @@ export default function ExtractionReviewPanel({
           <X size={14} aria-hidden="true" />
           Discard draft
         </button>
-      </div>
-
-      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />
-        <p>
-          <strong>Temporary import:</strong> Only the confirmed academic fields below are saved.
-          The PDF buffer and raw extracted text are discarded immediately and never logged.
-        </p>
       </div>
 
       {warnings.length > 0 && (
@@ -235,6 +238,7 @@ export default function ExtractionReviewPanel({
               aria-invalid={Boolean(fieldErrors.qualification)}
               className={inputClass(Boolean(fieldErrors.qualification))}
             >
+              <option value="">Select qualification</option>
               {QUALIFICATION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -439,7 +443,7 @@ export default function ExtractionReviewPanel({
             ) : (
               <>
                 <Save size={15} />
-                Confirm &amp; save record
+                {record ? "Save changes" : "Save academic record"}
               </>
             )}
           </button>
