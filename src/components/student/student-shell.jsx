@@ -12,6 +12,7 @@ import {
   Files,
   FileText,
   GraduationCap,
+  Home,
   Layers,
   LayoutDashboard,
   Menu,
@@ -88,9 +89,19 @@ function Sidebar({ current }) {
         })}
       </nav>
 
-      <div className="mt-auto border-t border-white/10 px-3 pt-5 text-xs text-slate-400">
-        <p className="font-medium text-slate-200">Student Portal</p>
-        <p className="mt-1">eDCI Recruitment Hub</p>
+      <div className="mt-auto border-t border-white/10 pt-4">
+        <Link
+          href="/"
+          onClick={close}
+          className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+        >
+          <Home size={18} aria-hidden="true" />
+          eDCI Home
+        </Link>
+        <div className="mt-3 px-4 text-xs text-slate-400">
+          <p className="font-medium text-slate-200">Student Portal</p>
+          <p className="mt-1">eDCI Recruitment Hub</p>
+        </div>
       </div>
     </>
   );

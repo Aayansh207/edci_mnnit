@@ -1,4 +1,4 @@
-export const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_RESUME_SIZE_BYTES = 1 * 1024 * 1024; // 1 MB (1,048,576 bytes)
 export const ALLOWED_RESUME_MIME = "application/pdf";
 
 /**
@@ -68,7 +68,7 @@ export function validateResumeSelection({ title, file }) {
   } else if (file.size <= 0) {
     errors.file = "Selected PDF file is empty.";
   } else if (file.size > MAX_RESUME_SIZE_BYTES) {
-    errors.file = "Resume file size cannot exceed 5 MB.";
+    errors.file = "Resume file size cannot exceed 1 MB (1,048,576 bytes).";
   }
 
   return errors;

@@ -1,5 +1,5 @@
-import StudentResumesView from "@/features/student/student-resumes-view";
+import StudentAcademicsResumeView from "@/features/student/student-academics-resume-view";
 
 export default function StudentResumesPage() {
-  return <StudentResumesView />;
+  return <StudentAcademicsResumeView />;
 }

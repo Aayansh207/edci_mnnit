@@ -236,7 +236,7 @@ export default function StudentDashboardView() {
         ? "Unable to verify uploaded resumes right now."
         : isResumeComplete
           ? `${readyResumes.length} ready PDF resume${readyResumes.length === 1 ? "" : "s"} uploaded.`
-          : "Upload and set a default PDF resume (max 5 MB).",
+          : "Upload and set a default PDF résumé (max 1 MB).",
       href: "/student/resumes",
       icon: FileText,
       done: isResumeComplete,
