@@ -1,0 +1,183 @@
+.floating {
+  position: sticky;
+  z-index: 50;
+  top: clamp(0.875rem, 3.7svh, 2.75rem);
+  width: min(93%, clamp(45rem, 71vw, 72rem));
+  height: 0;
+  margin-inline: auto;
+  font-size: clamp(0.8125rem, 1.01vw, 0.9375rem);
+  font-optical-sizing: none;
+  letter-spacing: -0.019em;
+}
+
+.glass {
+  border: 1px solid var(--public-edge);
+  border-radius: 99rem;
+  background: var(--public-glass);
+  box-shadow: 0 0.4em 1.7em var(--public-shadow);
+  backdrop-filter: blur(1.15em) saturate(115%);
+  color: var(--public-ink);
+}
+
+.bar,
+.brand,
+.links,
+.actions,
+.auth {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  position: relative;
+  min-height: 4.05em;
+  justify-content: space-between;
+  padding: 0.4em 1.08em;
+  line-height: 1;
+}
+
+.brand {
+  gap: 0.31em;
+  font-size: 1.62em;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.mark {
+  width: 1.21em;
+  height: 1.34em;
+  color: var(--public-accent);
+}
+
+.links {
+  position: absolute;
+  left: 44.5%;
+  transform: translateX(-50%);
+  gap: clamp(1rem, 2.1vw, 2.1em);
+}
+
+.bar .links a,
+.bar .actions a {
+  position: relative;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--public-muted);
+  white-space: nowrap;
+}
+
+.bar .links a {
+  padding-block: 0.85em;
+}
+
+.bar .links a[aria-current],
+.bar .links a:hover {
+  color: var(--public-ink);
+}
+
+.bar .links a[aria-current] {
+  font-weight: 550;
+}
+
+.links a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 0.13em;
+  left: 46%;
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.55em currentColor;
+}
+
+.actions,
+.auth {
+  gap: 0.7em;
+}
+
+.bar .actions > button {
+  width: 2.6em;
+  height: 2.6em;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--public-muted);
+}
+
+.bar .actions a {
+  height: 2.5em;
+  padding-inline: 0.55em;
+  border-radius: 99rem;
+  font-weight: 500;
+  color: var(--public-ink);
+}
+
+.bar .actions > button:hover,
+.bar .actions a:hover {
+  background: var(--public-edge);
+  color: var(--public-ink);
+}
+
+.bar .actions a[href="/sign-up"] {
+  padding-inline: 0.97em;
+  background: var(--public-ink);
+  color: var(--public-paper);
+  font-weight: 550;
+}
+
+.bar .actions a[href="/sign-up"]:hover {
+  box-shadow: 0 0 1em color-mix(in srgb, var(--public-accent) 42%, transparent);
+}
+
+.drawer {
+  padding: 0.75rem 1rem 1.25rem;
+  background: var(--public-card);
+  border: 1px solid var(--public-edge);
+  max-height: calc(100dvh - 5.5rem);
+  margin-top: 0.5rem;
+  overflow-y: auto;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.5rem 2rem var(--public-shadow);
+}
+
+.drawer a[aria-current],
+.drawer a:hover {
+  background: var(--public-band);
+  color: var(--public-accent);
+}
+
+@media (max-width: 767px) {
+  .floating {
+    top: clamp(0.75rem, 2.35svh, 1.5rem);
+    width: 91%;
+    font-size: clamp(0.8125rem, 3.56vw, 0.9375rem);
+  }
+
+  .links,
+  .auth a[href="/sign-up"] {
+    display: none;
+  }
+
+  .bar {
+    min-height: 3.65em;
+    padding: 0.22em 0.54em 0.22em 1.04em;
+  }
+
+  .brand {
+    font-size: 1.46em;
+  }
+
+  .actions {
+    gap: 0;
+  }
+
+  .bar .actions > button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .bar .actions a {
+    height: 2.75rem;
+    padding-inline: 0.48em;
+  }
+}

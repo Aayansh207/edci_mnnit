@@ -1,0 +1,333 @@
+@import "@fontsource-variable/inter/standard.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+
+/* The palette belongs to the public layout, including its navigation and footer. */
+.site {
+  --public-paper: #f8fbff;
+  --public-ink: #0b1527;
+  --public-muted: #41526d;
+  --public-edge: #223c6029;
+  --public-glass: linear-gradient(115deg, #ffffffed, #ffffffa6 56%, #ffffffed);
+  --public-shadow: #19345412;
+  --public-accent: #1264ac;
+  --public-blue: #245dc2;
+  --public-card: #fff;
+  --public-band: #f0f6fd;
+  --public-title: linear-gradient(115deg, #41526d, #2869bd 34%, #0399bc 57%, #183466 93%);
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  font-family: "Inter Variable", "Segoe UI", sans-serif;
+  letter-spacing: -0.008em;
+  background: var(--public-paper);
+  color: var(--public-ink);
+}
+
+:global(.dark) .site {
+  --public-paper: #060709;
+  --public-ink: #fcfdff;
+  --public-muted: #acb4c1;
+  --public-edge: #eff5ff32;
+  --public-glass: linear-gradient(115deg, #14171adb, #17191e85 56%, #14171adb);
+  --public-shadow: #00000039;
+  --public-accent: #4ad8eb;
+  --public-blue: #84acff;
+  --public-card: #0e1219;
+  --public-band: #090c11;
+  --public-title: linear-gradient(115deg, #acb4c1, #d2e0f2 34%, #66d5f6 57%, #285ed5 93%);
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--public-accent);
+  outline-offset: 4px;
+}
+
+.site h1 {
+  font-optical-sizing: none;
+  font-weight: 700;
+  letter-spacing: -0.052em;
+}
+
+.titleAccent {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  color: var(--public-accent);
+}
+
+@supports (background-clip: text) {
+  .titleAccent {
+    background: var(--public-title);
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.site h2,
+.site h3 {
+  font-family: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+  word-spacing: 0.055em;
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.site h3 {
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.3;
+}
+
+.sectionTitle {
+  max-width: 25ch;
+  font-size: clamp(1.875rem, 1.3rem + 1.5vw, 2.85rem);
+  font-weight: 710;
+}
+
+.innerPage {
+  --grid-line: color-mix(in srgb, var(--public-edge) 24%, transparent);
+  background-image:
+    radial-gradient(ellipse 35rem 22rem at 87% 55%, color-mix(in srgb, var(--public-blue) 8%, transparent), transparent),
+    radial-gradient(ellipse 32rem 28rem at 0 98%, color-mix(in srgb, var(--public-accent) 8%, transparent), transparent),
+    radial-gradient(circle, var(--public-edge) 1px, transparent 1.4px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 72px 72px, 36px 36px, 36px 36px;
+  background-position: center top;
+}
+
+.innerPage .band {
+  background: color-mix(in srgb, var(--public-band) 64%, transparent);
+}
+
+.innerPage .card,
+.innerPage .callout {
+  box-shadow: 0 0.75rem 2rem var(--public-shadow);
+}
+
+.masthead {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(8rem, 11vw, 11rem) 1.25rem clamp(3.25rem, 5vw, 5rem);
+  text-align: center;
+  text-wrap: balance;
+  border-bottom: 1px solid var(--public-edge);
+}
+
+.masthead h1 {
+  margin-top: 0.35em;
+  font-size: clamp(2.5rem, 4.92vw, 5.625rem);
+  line-height: 1.065;
+}
+
+@media (min-width: 768px) {
+  .masthead .titleAccent {
+    /* Give the clipped gradient room for descenders without moving the intro. */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+}
+
+.masthead:only-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60svh;
+  border: 0;
+}
+
+.intro {
+  max-width: min(64vw, 42rem);
+  margin: 1.35rem auto 0;
+  font-size: clamp(0.975rem, 1.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--public-muted);
+}
+
+.intro strong {
+  color: var(--public-ink);
+  font-weight: 600;
+}
+
+.badge,
+.secondary {
+  border: 1px solid var(--public-edge);
+  background: var(--public-glass);
+  backdrop-filter: blur(1.15em) saturate(115%);
+  box-shadow: 0 0.4em 1.7em var(--public-shadow);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.38em 0.94em;
+  border-radius: 99rem;
+  color: var(--public-muted);
+  font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+  line-height: 1.35;
+  letter-spacing: -0.019em;
+}
+
+.badge::before {
+  content: "";
+  width: 0.56em;
+  height: 0.56em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--public-accent);
+  box-shadow: 0 0 0.8em var(--public-accent), 0 0 0 0.21em color-mix(in srgb, var(--public-accent) 10%, transparent);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.58em;
+  min-height: 2.75rem;
+  padding-inline: 1.25em;
+  border-radius: 99rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.019em;
+  transition: box-shadow 180ms, border-color 180ms;
+}
+
+.primary {
+  background: var(--public-ink);
+  color: var(--public-paper);
+  font-weight: 550;
+  box-shadow: 0 0 1.65em color-mix(in srgb, var(--public-ink) 20%, transparent);
+}
+
+.primary:hover {
+  box-shadow: 0 0 1.8em color-mix(in srgb, var(--public-accent) 48%, transparent);
+}
+
+.secondary:hover {
+  border-color: var(--public-accent);
+}
+
+.muted {
+  color: var(--public-muted);
+}
+
+.accent,
+.link {
+  color: var(--public-accent);
+}
+
+.link {
+  transition: color 180ms;
+}
+
+.link:hover {
+  color: var(--public-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.band {
+  border-color: var(--public-edge);
+  background: var(--public-band);
+}
+
+.card,
+.callout {
+  border: 1px solid var(--public-edge);
+  border-radius: 1rem;
+  background: var(--public-card);
+}
+
+.card {
+  transition: border-color 180ms;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--public-accent) 50%, var(--public-edge));
+}
+
+.callout {
+  border-color: color-mix(in srgb, var(--public-accent) 28%, var(--public-edge));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--public-accent) 9%, var(--public-card)), var(--public-card) 72%);
+}
+
+.blue {
+  --public-accent: var(--public-blue);
+}
+
+.icon {
+  color: var(--public-accent);
+  background: color-mix(in srgb, var(--public-accent) 11%, transparent);
+}
+
+@media (max-width: 767px) {
+  .masthead {
+    padding: 7.5rem 1rem 3rem;
+  }
+
+  .masthead h1 {
+    font-size: clamp(1.75rem, 10vw - 0.25rem, 2.7rem);
+    margin-top: 0.56em;
+    line-height: 1.1;
+  }
+
+  .masthead .titleAccent {
+    display: inline;
+  }
+
+  .intro {
+    max-width: 33rem;
+  }
+
+  .primary,
+  .secondary {
+    padding-inline: 1.14em;
+    font-size: clamp(0.8125rem, 3.7vw, 1rem);
+  }
+}
+
+@keyframes reveal-on-scroll {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+    clip-path: inset(50% -12px -12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .masthead [data-public-reveal="title"] { --reveal-delay: 80ms; }
+  .masthead [data-public-reveal="intro"] { --reveal-delay: 160ms; }
+  .masthead [data-public-reveal="actions"] { --reveal-delay: 240ms; }
+
+  .masthead [data-public-reveal],
+  .innerPage [data-public-reveal],
+  .site [data-public-state="revealed"] {
+    animation: reveal-on-scroll 680ms cubic-bezier(0.2, 0.72, 0.24, 1) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .site [data-public-state="waiting"] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .site [data-public-reveal]:focus-within {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .site [data-public-reveal="card"]:nth-child(2) { --reveal-delay: 110ms; }
+  .site [data-public-reveal="card"]:nth-child(3) { --reveal-delay: 220ms; }
+  .site [data-public-reveal="card"]:nth-child(4) { --reveal-delay: 300ms; }
+  .site [data-public-reveal="card"]:nth-child(5) { --reveal-delay: 380ms; }
+}
