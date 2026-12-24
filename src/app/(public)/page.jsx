@@ -9,11 +9,10 @@ import {
   Layers,
   Rocket,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
-import SplitText from "@/components/SplitText";
-import GradientWaves from "@/components/GradientWaves";
+import HomeReveals from "@/components/layout/home-reveals";
+import styles from "./home.module.css";
 
 const ECOSYSTEM_PILLARS = [
   {
@@ -92,71 +91,46 @@ const PORTAL_STEPS = [
 
 export default function HomePage() {
   return (
-    <div className="overflow-x-hidden bg-white text-zinc-900 dark:bg-black dark:text-white">
-      {/* 1. Hero Section (Preserves GradientWaves + SplitText) */}
-      <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden border-b border-zinc-200 dark:border-zinc-900">
-        <div className="absolute inset-0 z-0">
-          <GradientWaves
-            horizonColor="#5227FF"
-            waveColor="#FF9FFC"
-            crestColor="#FFFFFF"
-            speed={0.4}
-            amplitude={2.5}
-            relief={1}
-            lightAngle={120}
-            mouseInteraction
-            swellOnClick
-            lightMode={false}
-            waveScale={0.6}
-            waveRatio={0.9}
-            swell={35}
-            turbulence={20}
-            tilt={64}
-            zoom={1}
-            height={5.5}
-            fogDepth={15}
-            sheen={0}
-            brightness={1}
-            opacity={1}
-            grain={0.2}
-            quality="medium"
-            intro
-            parallaxStrength={0.5}
-            mouseStrength={0.6}
-            paused={false}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/60 to-white dark:from-black/55 dark:via-black/35 dark:to-black" />
+    <div id="public-home" className={styles.page + " bg-white text-zinc-900 dark:bg-black dark:text-white"}>
+      <HomeReveals />
+      <section
+        aria-labelledby="home-heading"
+        className={styles.hero + " border-b border-violet-100 dark:border-violet-950"}
+      >
+        <div className={styles.art} aria-hidden="true">
+          <div className={styles.orbit}>
+            <div className={styles.orbitCore} />
+            <div className={styles.orbitTracks}>
+              <div className={styles.orbitLine} />
+              <div className={styles.orbitLine} />
+              <div className={styles.orbitLine} />
+            </div>
+          </div>
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 py-24 text-center sm:px-6 lg:px-8">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-white/80 px-4 py-1.5 text-xs font-medium tracking-wide text-purple-800 backdrop-blur-md dark:border-purple-400/30 dark:bg-black/60 dark:text-purple-200">
-    
-            <span>EDC &amp; Innovation Hub • MNNIT Allahabad</span>
-          </div>
-
-          <SplitText
-            text="Empowering Innovation & Entrepreneurship at MNNIT"
-            className="max-w-4xl text-4xl font-extrabold tracking-tight text-zinc-950 dark:text-white sm:text-6xl"
-            delay={35}
-          />
-
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
-            The unified campus portal for MNNIT students, startup incubatees,
-            mentors, and industry partners to collaborate, recruit, and build
-            high-impact ventures.
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-7 sm:py-28 lg:px-8 lg:py-32">
+          <p className="mb-5 text-sm font-bold tracking-wide text-violet-800 dark:text-violet-200">
+            Entrepreneurship Development Cell
+          </p>
+          <h1 id="home-heading" className={styles.heroTitle}>
+            Innovation and entrepreneurship <span className={styles.heroAccent}>at MNNIT</span>
+          </h1>
+          <p className="mt-6 max-w-[47ch] text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+            Explore campus recruitment opportunities, get support for a startup,
+            and connect with mentors and industry partners at MNNIT Allahabad.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/sign-up"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-900 px-6 text-sm font-semibold text-white shadow-lg transition hover:bg-zinc-700 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
+              className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-violet-800 px-5 text-sm font-bold text-white transition-colors hover:bg-violet-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700 dark:bg-violet-200 dark:text-violet-950 dark:hover:bg-violet-100 dark:focus-visible:outline-violet-200"
             >
               Get Started
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/programs"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-300 bg-white/80 px-6 text-sm font-semibold text-zinc-900 backdrop-blur-md transition hover:border-purple-500/60 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-black/60 dark:text-white dark:hover:border-purple-400/60 dark:hover:bg-zinc-900"
+              className="inline-flex min-h-12 items-center rounded-lg border border-violet-300 bg-white/70 px-5 text-sm font-bold text-violet-950 transition-colors hover:border-violet-500 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700 dark:border-violet-400/50 dark:bg-violet-950/30 dark:text-white dark:hover:bg-violet-950/70 dark:focus-visible:outline-violet-200"
             >
               Explore Programs
             </Link>
@@ -164,44 +138,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Institutional Pillars - Left to Right Marquee */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-          <div className="animate-marquee-ltr py-2">
-            {[...ECOSYSTEM_PILLARS, ...ECOSYSTEM_PILLARS].map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={`${item.label}-${index}`}
-                  className="mr-5 w-[280px] shrink-0 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 transition hover:border-purple-500/50 dark:border-zinc-800/90 dark:bg-zinc-950/90 dark:hover:border-purple-500/40 sm:w-[310px]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      {item.label}
-                    </span>
-                    <Icon className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <p className="mt-3 text-xl font-bold text-zinc-900 dark:text-white">
-                    {item.value}
-                  </p>
-                  <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
-                    {item.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <ul
+        data-home-reveal
+        aria-label="What the EDCI portal offers"
+        className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:grid-cols-2 sm:px-7 lg:grid-cols-4 lg:px-8"
+      >
+        {ECOSYSTEM_PILLARS.map(({ label, value, description, icon: Icon }) => (
+          <li key={label} className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+            <div className="flex items-center gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {label}
+            </div>
+            <p className="mt-2 text-xl font-extrabold tracking-tight">{value}</p>
+            <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{description}</p>
+          </li>
+        ))}
+      </ul>
 
-      {/* 3. About / Who We Are Section */}
       <section className="border-y border-zinc-200 bg-zinc-50/70 py-20 dark:border-zinc-900 dark:bg-zinc-950/50">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div data-home-reveal className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-7 lg:grid-cols-2 lg:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
               About EDCI MNNIT
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+            <h2 className={styles.sectionTitle + " mt-3"}>
               Bridging Campus Talent with Real-World Ventures
             </h2>
             <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -285,14 +245,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Flagship Programs & Initiatives - Right to Left Marquee */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section data-home-reveal className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
               What We Offer
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+            <h2 className={styles.sectionTitle + " mt-2"}>
               Programs &amp; Initiatives
             </h2>
           </div>
@@ -305,52 +264,38 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-          <div className="animate-marquee-rtl py-2">
-            {[...CORE_PROGRAMS, ...CORE_PROGRAMS].map((program, index) => {
-              const Icon = program.icon;
-              return (
-                <Link
-                  key={`${program.title}-${index}`}
-                  href={program.href}
-                  className="group mr-6 flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-7 transition hover:-translate-y-0.5 hover:border-purple-500/50 dark:border-zinc-800 dark:bg-zinc-950 sm:w-[370px]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                        {program.tag}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 text-xl font-semibold text-zinc-900 group-hover:text-purple-700 dark:text-white dark:group-hover:text-purple-200">
-                      {program.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                      {program.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-purple-700 dark:text-purple-300">
-                    Explore
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {CORE_PROGRAMS.map(({ title, tag, description, href, icon: Icon }) => (
+            <Link
+              key={title}
+              href={href}
+              className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50 p-6 transition-colors hover:border-violet-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:border-zinc-800 dark:bg-zinc-950"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {tag}
+                </div>
+                <h3 className="mt-4 text-xl font-bold tracking-tight">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {description}
+                </p>
+              </div>
+              <span className="mt-5 text-violet-800 group-hover:text-violet-600 dark:text-violet-300">
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 5. How the Student Portal Works - Left to Right Marquee */}
       <section className="border-t border-zinc-200 bg-zinc-50/70 py-20 dark:border-zinc-900 dark:bg-zinc-950/60">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
+        <div data-home-reveal className="mx-auto max-w-7xl px-5 sm:px-7 lg:px-8">
+          <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-purple-600 dark:text-purple-400">
               How It Works
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+            <h2 className={styles.sectionTitle + " mt-2"}>
               From Campus Profile to Interview
             </h2>
             <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
@@ -358,35 +303,27 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-            <div className="animate-marquee-ltr py-2">
-              {[...PORTAL_STEPS, ...PORTAL_STEPS].map((item, index) => (
-                <div
-                  key={`${item.step}-${index}`}
-                  className="mr-6 w-[300px] shrink-0 rounded-2xl border border-zinc-200 bg-white p-7 transition hover:border-purple-500/40 dark:border-zinc-800 dark:bg-black sm:w-[360px]"
-                >
-                  <span className="text-sm font-bold tracking-widest text-purple-600 dark:text-purple-400">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-3 text-lg font-semibold text-zinc-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ol className="mt-10 grid gap-4 md:grid-cols-3">
+            {PORTAL_STEPS.map(({ title, description, step }) => (
+              <li key={step} className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-black">
+                <span className="text-sm font-bold tabular-nums text-violet-800 dark:text-violet-300">
+                  {step}
+                </span>
+                <h3 className="mt-3 text-lg font-bold tracking-tight">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {description}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 6. Final CTA Banner */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section data-home-reveal className="mx-auto max-w-7xl px-5 py-16 sm:px-7 sm:py-20 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-purple-200 bg-gradient-to-r from-purple-50 via-white to-zinc-50 p-8 dark:border-purple-500/30 dark:from-purple-950/60 dark:via-zinc-950 dark:to-black sm:p-12">
           <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">
+              <h2 className={styles.sectionTitle}>
                 Ready to join the EDCI MNNIT ecosystem?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
