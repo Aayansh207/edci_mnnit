@@ -53,8 +53,13 @@ export function validateResumeSelection({ title, file }) {
     errors.title = "Resume title must be at most 100 characters.";
   }
 
+  return { ...errors, ...validateResumeFile(file) };
+}
+
+export function validateResumeFile(file) {
+  const errors = {};
   if (!file) {
-    errors.file = "Please choose a PDF file to upload.";
+    errors.file = "Choose a PDF résumé.";
     return errors;
   }
 

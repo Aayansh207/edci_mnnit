@@ -5,6 +5,11 @@ export function formatEnumLabel(value, fallback = "—") {
   return String(value).replaceAll("_", " ");
 }
 
+export function statusLabel(value) {
+  const label = formatEnumLabel(value).toLowerCase();
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 export function getEligibilityTone(status) {
   if (status === "ELIGIBLE") return "green";
   if (status === "NEEDS_REVIEW") return "amber";
@@ -90,7 +95,7 @@ export function formatIstTimeRange(startAt, endAt) {
 
 export function getReadyResumes(resumes) {
   if (!Array.isArray(resumes)) return [];
-  return resumes.filter((item) => !item.status || item.status === "READY");
+  return resumes.filter((item) => item?.id && item.status === "READY");
 }
 
 export function pickDefaultResumeId(resumes) {

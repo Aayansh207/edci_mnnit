@@ -5,6 +5,7 @@ import { RefreshCw, Save, X } from "lucide-react";
 import { ErrorNotice } from "@/components/shared/request-states";
 import {
   getChangedProfileKeys,
+  orderProfileBranches,
   OTHER_BRANCH_VALUE,
   validateProfileForm,
 } from "@/features/student/profile-utils";
@@ -422,7 +423,7 @@ export default function ProfileEditorDialog({
                 <option value="">
                   {branchesLoading ? "Loading branches..." : "Select branch"}
                 </option>
-                {branches.map((branch) => (
+                {orderProfileBranches(branches).map((branch) => (
                   <option key={branch.id} value={branch.id}>
                     {branch.name} ({branch.code})
                   </option>

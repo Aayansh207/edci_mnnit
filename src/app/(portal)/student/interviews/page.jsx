@@ -8,8 +8,7 @@ export default function StudentInterviewsPage() {
           Interviews
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          View interview rounds, dates, mode, venue or meeting links, and
-          instructions.
+          Review each round, meeting link and in-person venue.
         </p>
       </div>
 

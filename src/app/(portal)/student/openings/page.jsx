@@ -5,10 +5,10 @@ export default function StudentOpeningsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Published openings
+          Openings
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Browse available opportunities and view server-calculated eligibility.
+          Find a role and track the status of your application.
         </p>
       </div>
 

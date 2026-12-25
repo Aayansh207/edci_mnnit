@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/shared/recruitment-ui";
 import {
-  formatEnumLabel,
+  statusLabel,
   getApplicationStatusTone,
   getEligibilityTone,
 } from "@/features/student/recruitment-utils";
@@ -10,7 +10,7 @@ import {
 export function EligibilityBadge({ status }) {
   return (
     <Badge tone={getEligibilityTone(status)}>
-      {formatEnumLabel(status, "NOT EVALUATED")}
+      {statusLabel(status || "NOT EVALUATED")}
     </Badge>
   );
 }
@@ -18,7 +18,7 @@ export function EligibilityBadge({ status }) {
 export function ApplicationStatusBadge({ status }) {
   return (
     <Badge tone={getApplicationStatusTone(status)}>
-      {formatEnumLabel(status, "SUBMITTED")}
+      {statusLabel(status || "SUBMITTED")}
     </Badge>
   );
 }

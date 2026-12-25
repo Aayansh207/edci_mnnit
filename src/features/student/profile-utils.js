@@ -1,5 +1,13 @@
 export const OTHER_BRANCH_VALUE = "__other__";
 
+// Keep the rest of the active catalogue in the order supplied by the API.
+const BRANCH_PRIORITY = new Map([["CSE", 0], ["ECE", 1], ["EE", 2]]);
+
+export function orderProfileBranches(branches) {
+  const priority = (branch) => BRANCH_PRIORITY.get(branch.code) ?? BRANCH_PRIORITY.size;
+  return [...branches].sort((a, b) => priority(a) - priority(b));
+}
+
 export const FIELD_LABELS = {
   enrollmentNumber: "Enrollment number",
   fullName: "Full name",

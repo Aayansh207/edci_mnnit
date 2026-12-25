@@ -1,40 +1,10 @@
-@import "@fontsource-variable/inter/standard.css";
-@import "@fontsource-variable/plus-jakarta-sans/wght.css";
-
-/* The palette belongs to the public layout, including its navigation and footer. */
 .site {
-  --public-paper: #f8fbff;
-  --public-ink: #0b1527;
-  --public-muted: #41526d;
-  --public-edge: #223c6029;
-  --public-glass: linear-gradient(115deg, #ffffffed, #ffffffa6 56%, #ffffffed);
-  --public-shadow: #19345412;
-  --public-accent: #1264ac;
-  --public-blue: #245dc2;
-  --public-card: #fff;
-  --public-band: #f0f6fd;
-  --public-title: linear-gradient(115deg, #41526d, #2869bd 34%, #0399bc 57%, #183466 93%);
+  composes: palette from "./brand.module.css";
   display: flex;
   min-height: 100vh;
   flex-direction: column;
-  font-family: "Inter Variable", "Segoe UI", sans-serif;
-  letter-spacing: -0.008em;
   background: var(--public-paper);
   color: var(--public-ink);
-}
-
-:global(.dark) .site {
-  --public-paper: #060709;
-  --public-ink: #fcfdff;
-  --public-muted: #acb4c1;
-  --public-edge: #eff5ff32;
-  --public-glass: linear-gradient(115deg, #14171adb, #17191e85 56%, #14171adb);
-  --public-shadow: #00000039;
-  --public-accent: #4ad8eb;
-  --public-blue: #84acff;
-  --public-card: #0e1219;
-  --public-band: #090c11;
-  --public-title: linear-gradient(115deg, #acb4c1, #d2e0f2 34%, #66d5f6 57%, #285ed5 93%);
 }
 
 .site :focus-visible {

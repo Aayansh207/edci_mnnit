@@ -8,8 +8,7 @@ export default function StudentNotificationsPage() {
           Notifications
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Stay updated on application verifications, shortlists, and interview
-          schedules.
+          Review updates to your applications and interviews.
         </p>
       </div>
 

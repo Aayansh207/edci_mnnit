@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import {
   CheckCircle2,
-  FileSearch,
   FileUp,
   RefreshCw,
   Upload,
@@ -26,8 +25,6 @@ const STAGE_LABELS = {
 export default function ResumeUploadPanel({
   onUploaded,
   hasExistingResumes,
-  onExtractDraft,
-  extracting = false,
 }) {
   const [title, setTitle] = useState("");
   const [file, setFile] = useState(null);
@@ -224,7 +221,7 @@ export default function ResumeUploadPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            {hasExistingResumes ? "Update résumé" : "Add résumé"}
+            Save application PDF
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             PDF only (application/pdf), unencrypted, readable, maximum 1 MB.
@@ -401,30 +398,9 @@ export default function ResumeUploadPanel({
             </button>
           )}
 
-          {typeof onExtractDraft === "function" && (
-            <button
-              type="button"
-              onClick={() => onExtractDraft(file)}
-              disabled={isBusy || extracting || !file}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {extracting ? (
-                <>
-                  <RefreshCw size={15} className="animate-spin" />
-                  Reading PDF...
-                </>
-              ) : (
-                <>
-                  <FileSearch size={15} aria-hidden="true" />
-                  Extract academic draft
-                </>
-              )}
-            </button>
-          )}
-
           <button
             type="submit"
-            disabled={isBusy || extracting || !file}
+            disabled={isBusy || !file}
             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isBusy ? (
@@ -435,7 +411,7 @@ export default function ResumeUploadPanel({
             ) : (
               <>
                 <Upload size={15} />
-                {hasExistingResumes ? "Update résumé" : "Add résumé"}
+                Save application PDF
               </>
             )}
           </button>

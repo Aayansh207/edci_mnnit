@@ -1,0 +1,240 @@
+.shell {
+  composes: palette from "../layout/brand.module.css";
+  --sidebar-width: 15.25rem;
+  --gutter: clamp(1rem, 3.3vw, 3.25rem);
+  --line: color-mix(in srgb, var(--public-ink) 12%, transparent);
+  --quiet: color-mix(in srgb, var(--public-ink) 4%, transparent);
+  --wash: color-mix(in srgb, var(--public-accent) 9%, transparent);
+  --grid: color-mix(in srgb, var(--public-blue) 8%, transparent);
+  --glass: color-mix(in srgb, var(--public-card) 83%, transparent);
+  color-scheme: light;
+  min-height: 100svh;
+  color: var(--public-ink);
+  background:
+    linear-gradient(180deg, transparent 4rem, var(--public-paper) 27rem),
+    radial-gradient(ellipse 32rem 17rem at 75% 0, var(--wash), transparent),
+    linear-gradient(var(--grid) 1px, transparent 1px) center top / 36px 36px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) center top / 36px 36px,
+    var(--public-paper);
+}
+
+:global(.dark) .shell { color-scheme: dark; }
+
+.shell :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.shell :is(h2, h3) {
+  font-family: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.shell h1 {
+  font-size: clamp(1.9rem, 3.25vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  line-height: 1.12;
+}
+
+.shell :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--public-blue);
+  outline-offset: 3px;
+}
+
+.shell :is(button, a, input, select, textarea, [tabindex]) {
+  scroll-margin-top: 5rem;
+}
+
+.sidebar {
+  display: none;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  border-right: 1px solid var(--line);
+  background: var(--public-band);
+  overflow-y: auto;
+  z-index: 30;
+}
+
+@media (min-width: 1024px) {
+  .shell[data-collapsed="false"] {
+    padding-left: var(--sidebar-width);
+  }
+
+  .shell[data-collapsed="false"] .sidebar {
+    display: block;
+  }
+}
+
+.drawer {
+  margin: 0;
+  padding: 0;
+  background: var(--public-card);
+  width: min(19rem, 88vw);
+  max-height: none;
+  height: 100dvh;
+  overscroll-behavior: contain;
+}
+
+.drawer::backdrop {
+  background: #0a162577;
+  backdrop-filter: blur(3px);
+}
+
+:global(body):has(.drawer[open]) {
+  overflow: hidden;
+}
+
+.navigation {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem 1rem;
+  background: linear-gradient(160deg, var(--wash), transparent 25%), var(--public-band);
+  color: var(--public-ink);
+}
+
+.groupLabel {
+  color: var(--public-muted);
+  margin: 0 0 0.625rem 0.875rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.875rem;
+  border-radius: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  margin-top: 0.25rem;
+  color: var(--public-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+
+.navLink:hover {
+  background: var(--quiet);
+  color: var(--public-ink);
+}
+
+.navLink[aria-current] {
+  background: var(--wash);
+  box-shadow: inset 2px 0 var(--public-accent);
+  color: var(--public-ink);
+  font-weight: 600;
+}
+
+.identity {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0.5rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 4.25rem;
+  padding-inline: max(0.375rem, var(--gutter) - 0.75rem);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+
+.control {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--public-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
+}
+
+.control:hover,
+.control[aria-current] {
+  background: var(--wash);
+  color: var(--public-accent);
+}
+
+.main {
+  position: relative;
+  isolation: isolate;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 3.4vw, 3rem) var(--gutter) 3rem;
+  overflow-wrap: break-word;
+  outline: none;
+}
+
+.brand, .navLink[aria-current] svg { color: var(--public-accent); }
+
+.traces {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: min(52%, 36rem);
+  opacity: 0.45;
+  color: var(--public-accent);
+  pointer-events: none;
+}
+
+/* Use portal colors for the shared forms, dialogs and tables without
+   changing the same controls on the admin or public sites. */
+.shell :is([class~="bg-white"], select, input:not([type="checkbox"]), textarea) {
+  background-color: var(--public-card);
+  color: var(--public-ink);
+}
+
+.shell [class~="bg-slate-50"], .shell [class~="bg-slate-100"] { background-color: var(--quiet); }
+.shell [class~="bg-indigo-50"], .shell [class*="bg-indigo-50/"], .shell [class~="bg-indigo-100"] { background-color: var(--wash); }
+.shell [class*="border-slate-"], .shell [class*="border-indigo-"] { border-color: var(--line); }
+.shell [class*="divide-slate-"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--line); }
+.shell :is([class~="text-slate-950"], [class~="text-slate-900"], [class~="text-slate-800"]) {
+  color: var(--public-ink);
+}
+.shell :is([class~="text-slate-700"], [class~="text-slate-600"], [class~="text-slate-500"], [class~="text-slate-400"]) {
+  color: var(--public-muted);
+}
+.shell [class*="text-indigo-"] { color: var(--public-blue); }
+.shell [class~="bg-indigo-600"] { background: var(--public-ink); color: var(--public-paper); }
+.shell [class~="hover:bg-indigo-700"]:hover { opacity: 0.85; }
+.shell :is([class*="hover:bg-slate-"], [class*="hover:bg-indigo-"]):hover { background-color: var(--wash); }
+.shell [class~="hover:bg-indigo-700"]:hover { background-color: var(--public-ink); }
+.shell [class~="ring-white"] { --tw-ring-color: var(--public-card); }
+.shell [class~="rounded-2xl"] { border-radius: 0.875rem; }
+.shell [class~="shadow-sm"] { box-shadow: none; }
+.shell [class*="whitespace-nowrap"][class*="rounded-full"] {
+  font-weight: 550;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.4rem;
+}
+.shell [class*="hover:text-indigo-"]:hover { color: var(--public-accent); }
+
+:global(.dark) .shell [class*="bg-emerald-50"] { background-color: #0f312a; border-color: #245345; }
+:global(.dark) .shell [class*="text-emerald-"] { color: #71e1bd; }
+:global(.dark) .shell [class*="bg-amber-50"] { background-color: #322719; border-color: #573f24; }
+:global(.dark) .shell [class*="text-amber-"] { color: #ffcc80; }
+:global(.dark) .shell [class*="bg-rose-50"] { background-color: #361d29; border-color: #713449; }
+:global(.dark) .shell [class*="text-rose-"] { color: #ffa7ba; }
+
+@media (max-width: 600px) {
+  .traces { width: 60%; opacity: 0.28; }
+  .header { gap: 0.25rem; }
+  .shell :is(select, input, textarea) { font-size: 1rem; }
+}

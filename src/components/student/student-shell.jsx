@@ -3,38 +3,126 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
 import {
   Bell,
   BriefcaseBusiness,
   CalendarDays,
   ChevronRight,
   Files,
-  FileText,
   GraduationCap,
   Home,
-  Layers,
   LayoutDashboard,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   User,
   X,
 } from "lucide-react";
 import { requestJson } from "@/lib/api-client";
 import { NOTIFICATIONS_UPDATED_EVENT } from "@/features/student/notifications-utils";
+import { ACADEMICS_PATH, studentSection } from "@/features/student/navigation";
+import ThemeToggle from "@/components/theme-toggle";
+import StudentLogout from "./student-logout";
+import styles from "./student-shell.module.css";
 
-const NAV_ITEMS = [
-  { slug: "dashboard", href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { slug: "profile", href: "/student/profile", label: "Profile", icon: User },
-  { slug: "academics", href: "/student/academics", label: "Academics", icon: GraduationCap },
-  { slug: "resumes", href: "/student/resumes", label: "Resumes", icon: FileText },
-  { slug: "openings", href: "/student/openings", label: "Openings", icon: BriefcaseBusiness },
-  { slug: "applications", href: "/student/applications", label: "Applications", icon: Files },
-  { slug: "interviews", href: "/student/interviews", label: "Interviews", icon: CalendarDays },
-  { slug: "notifications", href: "/student/notifications", label: "Notifications", icon: Bell },
+const NAV_GROUPS = [
+  {
+    label: "Workspace",
+    items: [
+      { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/student/profile", label: "Profile", icon: User },
+      { href: ACADEMICS_PATH, label: "Academics & Résumé", icon: GraduationCap },
+    ],
+  },
+  {
+    label: "Recruitment",
+    items: [
+      { href: "/student/openings", label: "Openings", icon: BriefcaseBusiness },
+      { href: "/student/applications", label: "Applications", icon: Files },
+      { href: "/student/interviews", label: "Interviews", icon: CalendarDays },
+    ],
+  },
 ];
 
-function Sidebar({ current }) {
+const SIDEBAR_PREFERENCE = "edci.student.sidebar";
+
+function CircuitLines() {
+  return (
+    <svg className={styles.traces} viewBox="0 0 500 180" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="student-trace" x1="0" x2="1">
+          <stop stopColor="currentColor" stopOpacity="0" />
+          <stop offset="0.55" stopColor="currentColor" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+      <g stroke="url(#student-trace)">
+        <path d="M0 108H107Q113 108 118 103L171 50Q176 45 182 45H283L345 -17" />
+        <path d="M60 124H150L201 73H310L354 29H502" />
+        <path d="M84 150H179L224 105H334L385 54H522" />
+        <path d="M166 180L216 130H383L420 93H505" />
+        <path d="M18 83H102L155 30H241L284 -13" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="171" cy="50" r="3" /><circle cx="354" cy="29" r="3" />
+        <circle cx="334" cy="105" r="3" /><circle cx="418" cy="93" r="3" />
+      </g>
+    </svg>
+  );
+}
+
+function Navigation({ current, user, close }) {
+  const name = user?.fullName || user?.firstName || "Student";
+  return (
+    <div className={styles.navigation}>
+      <div className="flex items-center gap-3 px-2">
+        <svg width="30" height="34" viewBox="0 0 28 32" fill="none" stroke="currentColor"
+          strokeWidth="1.6" strokeLinejoin="round" className={styles.brand} aria-hidden="true">
+          <path d="M14 1 27 9v14l-13 8-13-8V9L14 1Zm0 0L1 16l13 15 13-15L14 1ZM1 9l26 14m0-14L1 23" />
+        </svg>
+        <div>
+          <strong className="text-xl tracking-tight">eDCI</strong>
+          <p className="text-xs text-slate-500">MNNIT Allahabad</p>
+        </div>
+        {close && (
+          <button type="button" aria-label="Close navigation" onClick={close}
+            className="ml-auto grid size-11 place-items-center rounded-lg hover:bg-white/10">
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <nav aria-label="Student portal">
+        {NAV_GROUPS.map(({ label, items }) => (
+          <div key={label} className="mt-9">
+            <p className={styles.groupLabel}>{label}</p>
+            {items.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} onClick={close}
+                aria-current={current === href ? "page" : undefined} className={styles.navLink}>
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className={styles.identity}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-50 font-semibold text-indigo-700" aria-hidden="true">
+          {name.trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-xs text-slate-500">{user?.email}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileNavigation({ current, user, desktopToggle }) {
   const drawer = useRef(null);
+  const trigger = useRef(null);
   const [open, setOpen] = useState(false);
 
   function close() {
@@ -50,104 +138,52 @@ function Sidebar({ current }) {
     return () => desktop.removeEventListener("change", onResize);
   }, []);
 
-  const links = (
-    <>
-      <div className="flex items-center gap-3 px-3">
-        <span className="rounded-xl bg-indigo-500 p-2 text-white">
-          <Layers size={23} />
-        </span>
-        <div>
-          <strong className="text-xl tracking-wide text-white">eDCI</strong>
-          <p className="text-xs text-slate-300">MNNIT Allahabad</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Close navigation"
-          className="ml-auto grid size-10 place-items-center text-white lg:hidden"
-          onClick={close}
-        >
-          <X />
-        </button>
-      </div>
-
-      <nav className="mt-12 space-y-1.5" aria-label="Student portal">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = current === item.slug;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={close}
-              aria-current={active ? "page" : undefined}
-              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/10 aria-[current=page]:bg-indigo-600 aria-[current=page]:text-white"
-            >
-              <Icon size={19} aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-auto border-t border-white/10 pt-4">
-        <Link
-          href="/"
-          onClick={close}
-          className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
-        >
-          <Home size={18} aria-hidden="true" />
-          eDCI Home
-        </Link>
-        <div className="mt-3 px-4 text-xs text-slate-400">
-          <p className="font-medium text-slate-200">Student Portal</p>
-          <p className="mt-1">eDCI Recruitment Hub</p>
-        </div>
-      </div>
-    </>
-  );
+  useEffect(() => {
+    close();
+  }, [current]);
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-auto bg-[#14182f] px-4 py-6 text-white lg:flex">
-        {links}
-      </aside>
-
       <button
+        ref={trigger}
         type="button"
         aria-label="Open navigation"
         aria-expanded={open}
         aria-controls="student-navigation"
-        className="grid size-10 shrink-0 place-items-center text-slate-700 lg:hidden"
+        className={`${styles.control} flex lg:hidden`}
         onClick={() => {
-          drawer.current?.showModal();
+          drawer.current.showModal();
           setOpen(true);
         }}
       >
-        <Menu />
+        <Menu size={20} aria-hidden="true" />
       </button>
-
       <dialog
+        ref={drawer}
         id="student-navigation"
         aria-label="Student navigation"
-        ref={drawer}
-        onClose={() => setOpen(false)}
-        className="m-0 h-dvh max-h-none w-64 bg-[#14182f] p-0 text-white backdrop:bg-slate-950/40"
+        className={styles.drawer}
+        onClose={() => {
+          setOpen(false);
+          const target = trigger.current?.offsetWidth ? trigger : desktopToggle;
+          target.current?.focus({ preventScroll: true });
+        }}
         onClick={(event) => {
           if (event.target === drawer.current) close();
         }}
       >
-        <div className="flex min-h-full flex-col px-4 py-6">{links}</div>
+        <Navigation current={current} user={user} close={close} />
       </dialog>
     </>
   );
 }
 
-export default function StudentShell({ user, children }) {
-  const pathname = usePathname();
-  const current = pathname.split("/")[2] || "dashboard";
+function NotificationBell({ pathname, active }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
+    // The notifications page publishes its own count, including mark-read updates.
+    if (active) return;
     const controller = new AbortController();
 
     async function loadUnreadCount() {
@@ -156,7 +192,7 @@ export default function StudentShell({ user, children }) {
           signal: controller.signal,
         });
         const nextCount = Number(res?.data?.unreadCount);
-        if (Number.isInteger(nextCount) && nextCount >= 0) {
+        if (!controller.signal.aborted && Number.isInteger(nextCount) && nextCount >= 0) {
           setUnreadCount(nextCount);
         }
       } catch (err) {
@@ -166,7 +202,7 @@ export default function StudentShell({ user, children }) {
 
     loadUnreadCount();
     return () => controller.abort();
-  }, [pathname]);
+  }, [active, pathname]);
 
   useEffect(() => {
     function handleNotificationsUpdated(event) {
@@ -185,59 +221,92 @@ export default function StudentShell({ user, children }) {
   const badgeLabel = unreadCount > 99 ? "99+" : String(unreadCount);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] font-sans text-slate-900">
-      <a
-        href="#student-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
-      >
+    <Link
+      href="/student/notifications"
+      aria-label={unreadCount ? `Notifications (${unreadCount} unread)` : "Notifications"}
+      aria-current={active ? "page" : undefined}
+      className={`${styles.control} relative flex`}
+    >
+      <Bell size={19} aria-hidden="true" />
+      {unreadCount > 0 && (
+        <span aria-hidden="true" className="absolute -right-0.5 top-0 inline-flex min-w-[18px] justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-white">
+          {badgeLabel}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export default function StudentShell({ user, children }) {
+  const pathname = usePathname();
+  const current = studentSection(pathname);
+  const label = NAV_GROUPS.flatMap((group) => group.items).find((item) => item.href === current)?.label;
+  const [collapsed, setCollapsed] = useState(false);
+  const desktopToggle = useRef(null);
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(SIDEBAR_PREFERENCE) === "collapsed");
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }, []);
+
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(SIDEBAR_PREFERENCE, collapsed ? "expanded" : "collapsed");
+    } catch {
+      // The control still works in memory.
+    }
+  }
+
+  return (
+    <div className={styles.shell} data-collapsed={collapsed}>
+      <a href="#student-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">
         Skip to content
       </a>
+      <aside id="student-sidebar" className={styles.sidebar}>
+        <Navigation current={current} user={user} />
+      </aside>
 
-      <div className="lg:ml-60">
-        <header className="flex min-h-[76px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-8">
-          <Sidebar current={current} />
+      <header className={styles.header}>
+        <button
+          ref={desktopToggle}
+          type="button"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          aria-controls="student-sidebar"
+          onClick={toggleSidebar}
+          className={`${styles.control} hidden lg:flex`}
+        >
+          <ToggleIcon size={19} aria-hidden="true" />
+        </button>
+        <MobileNavigation current={current} user={user} desktopToggle={desktopToggle} />
+        <div className="hidden items-center gap-2 text-sm text-slate-500 md:flex">
+          Student portal <ChevronRight size={14} aria-hidden="true" />
+          <span className="font-medium text-slate-900">{label || "Notifications"}</span>
+        </div>
+        <span className="text-base font-bold tracking-tight md:hidden">eDCI</span>
 
-          <div className="hidden items-center gap-2 text-sm text-slate-500 sm:flex">
-            Student <ChevronRight size={15} />
-            <span className="capitalize text-slate-900">{current}</span>
-          </div>
+        <div className="ml-auto flex items-center gap-0.5 md:gap-2">
+          <Link href="/" aria-label="Home" title="Home" className={`${styles.control} flex gap-2 sm:px-3`}>
+            <Home size={17} aria-hidden="true" />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+          <ThemeToggle />
+          <NotificationBell pathname={pathname} active={current === "/student/notifications"} />
+          <span className="mx-1 hidden h-5 border-l border-slate-200 sm:block" aria-hidden="true" />
+          <StudentLogout />
+        </div>
+      </header>
 
-          <div className="ml-auto flex items-center gap-4">
-            <Link
-              href="/student/notifications"
-              aria-label={
-                unreadCount > 0
-                  ? `Notifications (${unreadCount} unread)`
-                  : "Notifications"
-              }
-              className="relative grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-            >
-              <Bell size={17} />
-              {unreadCount > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white ring-2 ring-white"
-                >
-                  {badgeLabel}
-                </span>
-              )}
-            </Link>
-
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold text-slate-900">
-                {user?.fullName || user?.firstName || "Student"}
-              </p>
-              <p className="text-xs text-slate-500">{user?.email}</p>
-            </div>
-
-            <UserButton afterSignOutUrl="/sign-in" />
-          </div>
-        </header>
-
-        <main id="student-main" className="mx-auto max-w-6xl p-4 sm:p-8">
-          {children}
-        </main>
-      </div>
+      <main id="student-main" tabIndex={-1} className={styles.main}>
+        <CircuitLines />
+        {children}
+      </main>
     </div>
   );
 }
