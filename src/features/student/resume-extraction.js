@@ -233,6 +233,15 @@ export async function extractAcademicDraftFromFile(file) {
   }
 }
 
+// Never pick an arbitrary record when multiple qualifications could match a PDF.
+export function matchAcademicRecord(records, { qualification, passingYear }) {
+  const matches = records.filter((record) =>
+    (!qualification || record.qualification === qualification) &&
+    (!passingYear || String(record.passingYear) === String(passingYear))
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
 // Preserve saved values when a replacement PDF only contains partial information.
 export function reviewAcademicDraft(draft, record) {
   const fields = { ...draft.fields };

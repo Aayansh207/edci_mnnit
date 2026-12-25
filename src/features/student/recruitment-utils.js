@@ -95,7 +95,7 @@ export function formatIstTimeRange(startAt, endAt) {
 
 export function getReadyResumes(resumes) {
   if (!Array.isArray(resumes)) return [];
-  return resumes.filter((item) => !item.status || item.status === "READY");
+  return resumes.filter((item) => item?.id && item.status === "READY");
 }
 
 export function pickDefaultResumeId(resumes) {

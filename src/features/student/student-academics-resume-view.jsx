@@ -8,8 +8,7 @@ import ProfileRequired from "@/components/student/profile-required";
 import ExtractionReviewPanel from "@/components/student/extraction-review-panel";
 import AcademicRecordCard from "@/components/student/academic-record-card";
 import AcademicFormDialog from "@/components/student/academic-form-dialog";
-import { QUALIFICATION_LABELS } from "./academics-utils";
-import { extractAcademicDraftFromFile } from "./resume-extraction";
+import { extractAcademicDraftFromFile, matchAcademicRecord } from "./resume-extraction";
 import styles from "./student-records.module.css";
 
 export default function StudentAcademicsResumeView() {
@@ -18,7 +17,6 @@ export default function StudentAcademicsResumeView() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [dialogRecord, setDialogRecord] = useState(undefined);
-  const [targetId, setTargetId] = useState("");
   const [draft, setDraft] = useState(null);
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState("");
@@ -26,7 +24,7 @@ export default function StudentAcademicsResumeView() {
   const fileInput = useRef(null);
   const review = useRef(null);
   const chooseFile = useRef(null);
-  const record = academics.find((item) => item.id === targetId);
+  const record = draft && matchAcademicRecord(academics, draft.fields);
 
   const load = useCallback(async (signal) => {
     setLoading(true);
@@ -37,7 +35,6 @@ export default function StudentAcademicsResumeView() {
       const records = data?.academics ?? [];
       setAcademics(records);
       setMissingProfile(Boolean(data?.profileRequired));
-      setTargetId(records.length === 1 ? records[0].id : "");
     } catch (err) {
       if (!signal?.aborted) setLoadError(err.message || "Could not load your academic records.");
     } finally {
@@ -76,7 +73,6 @@ export default function StudentAcademicsResumeView() {
     setAcademics((items) => created
       ? [updated, ...items]
       : items.map((item) => item.id === updated.id ? updated : item));
-    setTargetId(updated.id);
     setDialogRecord(undefined);
     setDraft(null);
     setFileError("");
@@ -102,20 +98,6 @@ export default function StudentAcademicsResumeView() {
           <p className="mt-1 text-sm leading-relaxed text-slate-600">
             Up to 1 MB. The PDF stays on this device. Only the academic fields you confirm are saved.
           </p>
-          {academics.length > 0 && (
-            <label className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium">
-              Record
-              <select className="min-h-10 max-w-full rounded-lg border border-slate-200 bg-white px-2 text-sm"
-                value={targetId} disabled={reading || Boolean(draft)} onChange={(e) => setTargetId(e.target.value)}>
-                <option value="">New qualification</option>
-                {academics.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {QUALIFICATION_LABELS[item.qualification] || item.qualification} · {item.passingYear} · {item.institution}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </div>
         <input type="file" accept=".pdf,application/pdf" hidden ref={fileInput} onChange={importResume} />
         <button type="button" ref={chooseFile} className={styles.primary} onClick={() => fileInput.current?.click()}

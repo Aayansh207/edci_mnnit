@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { FileText, Loader2 } from "lucide-react";
 import { requestJson, sendJson } from "@/lib/api-client";
 import { Action, Badge, Dialog, Field } from "@/components/shared/recruitment-ui";
 import { ErrorNotice } from "@/components/shared/request-states";
+import { applicationIssue, openingState } from "@/features/student/opening-state";
+import { useOpeningState } from "@/features/student/use-opening-state";
 import { formatFileSize } from "@/features/student/resumes-utils";
 import {
   formatEnumLabel,
@@ -18,7 +21,9 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
   const [resumeId, setResumeId] = useState("");
   const [loadingResumes, setLoadingResumes] = useState(true);
   const [resumeError, setResumeError] = useState("");
-  const [submitError, setSubmitError] = useState("");
+  const [submitIssue, setSubmitIssue] = useState(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const state = useOpeningState(opening);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
@@ -44,7 +49,7 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setSubmitError("");
+    setSubmitIssue(null);
     loadResumes(controller.signal);
     return () => controller.abort();
   }, [opening?.id, loadResumes]);
@@ -55,20 +60,26 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!opening?.id || !resumeId || submittingRef.current) return;
+    if (!opening?.id || !selectedResume || uploadOpen || submittingRef.current || submitIssue) return;
+    // The tab may have been asleep when the deadline timer fired.
+    const current = openingState(opening);
+    if (current.action !== "apply") {
+      setSubmitIssue({ message: current.reason || "Refresh to check this opening." });
+      return;
+    }
 
     submittingRef.current = true;
     setSubmitting(true);
-    setSubmitError("");
 
     try {
       const res = await sendJson(`v1/student/openings/${opening.id}/apply`, "POST", {
         resumeId,
       });
-      const application = res.data?.application || null;
-      await onApplied?.(application);
+      const application = res?.data?.application;
+      if (application?.id) onApplied(application);
+      else setSubmitIssue(applicationIssue());
     } catch (err) {
-      setSubmitError(err?.message || "Unable to submit application. Please try again.");
+      setSubmitIssue(applicationIssue(err));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -77,7 +88,25 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
 
   function handleClose() {
     if (submittingRef.current) return;
-    onClose?.();
+    onClose(Boolean(submitIssue));
+  }
+
+  if (submitIssue || (!submitting && state.action !== "apply")) {
+    return (
+      <Dialog title={opening.title} close={handleClose}>
+        <ErrorNotice>
+          {submitIssue?.message || state.reason}
+          {submitIssue?.href && (
+            <Link className="ml-1 font-semibold underline" href={submitIssue.href}>
+              {submitIssue.label}
+            </Link>
+          )}
+        </ErrorNotice>
+        <div className="mt-4 flex justify-end">
+          <Action onClick={handleClose}>{submitIssue ? "Refresh opening" : "Close"}</Action>
+        </div>
+      </Dialog>
+    );
   }
 
   return (
@@ -114,8 +143,6 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
           </div>
         )}
 
-        {submitError && <ErrorNotice dismiss={() => setSubmitError("")}>{submitError}</ErrorNotice>}
-
         <div className="space-y-4 border-t border-slate-100 pt-4">
           <p className="text-sm leading-relaxed">
             This application needs a saved PDF. Uploading here stores a copy for recruitment, even if you cancel later.
@@ -128,17 +155,33 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
           ) : resumeError ? (
             <ErrorNotice retry={() => loadResumes()}>{resumeError}</ErrorNotice>
           ) : (
-            <details open={resumes.length === 0} className="text-sm">
-              <summary className="cursor-pointer font-semibold text-indigo-700">Upload an application PDF</summary>
-              <ResumeUploadPanel hasExistingResumes={resumes.length > 0} onUploaded={(saved) => {
-                setResumes((items) => [saved, ...items.filter((r) => r.id !== saved.id)]);
-                setResumeId(saved.id);
-              }} />
-            </details>
+            <>
+              {resumes.length > 0 && (
+                <button
+                  type="button"
+                  className="font-semibold text-indigo-700 hover:underline"
+                  disabled={submitting}
+                  aria-expanded={uploadOpen}
+                  onClick={() => setUploadOpen(!uploadOpen)}
+                >
+                  {uploadOpen ? "Use a saved résumé" : "Upload an application PDF"}
+                </button>
+              )}
+              {(uploadOpen || resumes.length === 0) && (
+                <ResumeUploadPanel
+                  hasExistingResumes={resumes.length > 0}
+                  onUploaded={(saved) => {
+                    setResumes((items) => [saved, ...items.filter((r) => r.id !== saved.id)]);
+                    setResumeId(saved.id);
+                    setUploadOpen(false);
+                  }}
+                />
+              )}
+            </>
           )}
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {resumes.length > 0 && (
+          {!uploadOpen && resumes.length > 0 && (
             <>
               <Field
                 label="Résumé for this application"
@@ -184,8 +227,8 @@ export function ApplyOpeningDialog({ opening, onClose, onApplied }) {
                 submitting ||
                 loadingResumes ||
                 Boolean(resumeError) ||
-                resumes.length === 0 ||
-                !resumeId
+                uploadOpen ||
+                !selectedResume
               }
             >
               {submitting ? "Submitting…" : "Confirm & apply"}

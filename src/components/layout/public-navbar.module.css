@@ -104,7 +104,8 @@
   color: var(--public-muted);
 }
 
-.bar .actions a {
+.bar .actions a,
+.bar .logout {
   height: 2.5em;
   padding-inline: 0.55em;
   border-radius: 99rem;
@@ -112,7 +113,15 @@
   color: var(--public-ink);
 }
 
+.logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+
 .bar .actions > button:hover,
+.bar .logout:hover,
 .bar .actions a:hover {
   background: var(--public-edge);
   color: var(--public-ink);
@@ -176,7 +185,8 @@
     height: 2.75rem;
   }
 
-  .bar .actions a {
+  .bar .actions a,
+  .bar .logout {
     height: 2.75rem;
     padding-inline: 0.48em;
   }

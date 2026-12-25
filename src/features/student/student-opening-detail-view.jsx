@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import Link from "next/link";
 import ProfileRequired from "@/components/student/profile-required";
 import {
@@ -21,7 +21,7 @@ import {
   Notification,
 } from "@/components/shared/request-states";
 import { ApplyOpeningDialog } from "@/components/student/apply-opening-dialog";
-import { openingState } from "./opening-state";
+import { useOpeningState } from "./use-opening-state";
 import { ACADEMICS_PATH } from "./navigation";
 import {
   formatEnumLabel,
@@ -39,19 +39,21 @@ function CriteriaItem({ label, value }) {
 
 export default function StudentOpeningDetailView({ openingId }) {
   const [opening, setOpening] = useState(null);
-  const [eligibility, setEligibility] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [eligibilityError, setEligibilityError] = useState("");
   const [applyOpen, setApplyOpen] = useState(false);
-  const [appliedApp, setAppliedApp] = useState(null);
+  const [justApplied, setJustApplied] = useState(false);
   const [notice, setNotice] = useState("");
+
+  const [refreshKey, refresh] = useReducer((key) => key + 1, 0);
 
   const load = useCallback(
     async (signal) => {
       setLoading(true);
       setError(null);
       setEligibilityError("");
+      setJustApplied(false);
 
       try {
         const [openingResult, eligibilityResult] = await Promise.allSettled([
@@ -69,12 +71,14 @@ export default function StudentOpeningDetailView({ openingId }) {
         }
 
         const loadedOpening = openingResult.value?.data?.opening || null;
-        setOpening(loadedOpening);
+        const eligibility = eligibilityResult.status === "fulfilled" ? eligibilityResult.value?.data : null;
+        setOpening(loadedOpening && {
+          ...loadedOpening,
+          deadline: eligibility?.deadline ?? loadedOpening.deadline,
+          eligibility,
+        });
 
-        if (eligibilityResult.status === "fulfilled") {
-          setEligibility(eligibilityResult.value?.data || null);
-        } else if (eligibilityResult.reason?.name !== "AbortError") {
-          setEligibility(loadedOpening?.eligibility || null);
+        if (eligibilityResult.status === "rejected") {
           setEligibilityError(
             eligibilityResult.reason?.message ||
               "Could not check if you can apply. Please retry."
@@ -93,18 +97,18 @@ export default function StudentOpeningDetailView({ openingId }) {
     const controller = new AbortController();
     load(controller.signal);
     return () => controller.abort();
-  }, [load]);
+  }, [load, refreshKey]);
+
+  const state = useOpeningState(opening);
 
   if (loading) return <LoadingRecords />;
   if (error?.details?.profileRequired) return <ProfileRequired />;
-  if (error) return <ErrorNotice retry={() => load()}>{error.message}</ErrorNotice>;
-  if (!opening) return <ErrorNotice retry={() => load()}>Opening not found.</ErrorNotice>;
+  if (error) return <ErrorNotice retry={refresh}>{error.message}</ErrorNotice>;
+  if (!opening) return <ErrorNotice retry={refresh}>Opening not found.</ErrorNotice>;
 
-  const effectiveEligibility = eligibility || opening.eligibility || null;
-  const eligibilityStatus = effectiveEligibility?.status;
-  const eligibilityReasons = effectiveEligibility?.reasons || [];
-  const existingApplication = opening.application || appliedApp;
-  const state = openingState({ ...opening, application: existingApplication, eligibility: effectiveEligibility });
+  const eligibilityStatus = opening.eligibility?.status;
+  const eligibilityReasons = opening.eligibility?.reasons || [];
+  const existingApplication = opening.application;
 
   const semesterRange =
     opening.minSemester != null && opening.maxSemester != null
@@ -118,18 +122,18 @@ export default function StudentOpeningDetailView({ openingId }) {
   const branches = opening.eligibleBranches || [];
   const batchYears = opening.eligibleBatchYears || [];
 
-  async function handleApplied(application) {
+  function handleApplied(application) {
     setApplyOpen(false);
-    setAppliedApp(application);
+    setOpening((current) => ({ ...current, application }));
+    setJustApplied(true);
     setNotice(`Applied to ${opening.title}.`);
-    await load();
   }
 
   return (
     <div className="space-y-6">
       {notice && <Notification dismiss={() => setNotice("")}>{notice}</Notification>}
 
-      {appliedApp?.id && (
+      {justApplied && existingApplication?.id && (
         <div
           role="status"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
@@ -139,7 +143,7 @@ export default function StudentOpeningDetailView({ openingId }) {
             Application submitted for {opening.title}.
           </span>
           <Link
-            href={`/student/applications/${appliedApp.id}`}
+            href={`/student/applications/${existingApplication.id}`}
             className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline hover:text-emerald-950"
           >
             View application
@@ -225,7 +229,7 @@ export default function StudentOpeningDetailView({ openingId }) {
 
         {eligibilityError && (
           <div className="mt-3">
-            <ErrorNotice retry={() => load()}>{eligibilityError}</ErrorNotice>
+            <ErrorNotice retry={refresh}>{eligibilityError}</ErrorNotice>
           </div>
         )}
 
@@ -342,11 +346,14 @@ export default function StudentOpeningDetailView({ openingId }) {
 
       {applyOpen && (
         <ApplyOpeningDialog
-          opening={{
-            ...opening,
-            eligibility: effectiveEligibility,
+          opening={opening}
+          onClose={(needsRefresh) => {
+            setApplyOpen(false);
+            if (needsRefresh) {
+              setLoading(true);
+              refresh();
+            }
           }}
-          onClose={() => setApplyOpen(false)}
           onApplied={handleApplied}
         />
       )}

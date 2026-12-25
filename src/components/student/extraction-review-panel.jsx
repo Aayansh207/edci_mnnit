@@ -181,7 +181,9 @@ export default function ExtractionReviewPanel({
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               {extractedCount} fields found. Check the details below before saving.
-              {record && ` Updating ${record.institution} (${record.passingYear}).`}
+              {record
+                ? ` Updating ${record.institution} (${record.passingYear}).`
+                : " Saving will add a new qualification."}
             </p>
           </div>
         </div>

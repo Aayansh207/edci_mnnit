@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import Link from "next/link";
 import ProfileRequired from "@/components/student/profile-required";
 import styles from "./student-records.module.css";
@@ -36,11 +36,11 @@ import {
   statusLabel,
 } from "@/features/student/recruitment-utils";
 
-import { openingState } from "./opening-state";
+import { useOpeningState } from "./use-opening-state";
 import { ACADEMICS_PATH } from "./navigation";
 
 function OpeningRow({ row, onApply }) {
-  const state = openingState(row);
+  const state = useOpeningState(row);
   const href = `/student/openings/${row.id}`;
   return (
     <>
@@ -85,6 +85,8 @@ function OpportunitiesTab({ notify }) {
   const [selected, setSelected] = useState(null);
   const [lastApplied, setLastApplied] = useState(null);
 
+  const [refreshKey, refresh] = useReducer((key) => key + 1, 0);
+
   const load = useCallback(
     async (signal) => {
       setLoading(true);
@@ -118,18 +120,16 @@ function OpportunitiesTab({ notify }) {
     const controller = new AbortController();
     load(controller.signal);
     return () => controller.abort();
-  }, [load]);
+  }, [load, refreshKey]);
 
-  async function handleApplied(application) {
-    const openingTitle = selected?.title || "this opening";
+  function handleApplied(application) {
+    setPageData((page) => ({
+      ...page,
+      items: page.items.map((row) => row.id === selected.id ? { ...row, application } : row),
+    }));
     setSelected(null);
-    setLastApplied(
-      application?.id
-        ? { id: application.id, title: openingTitle }
-        : null
-    );
-    notify(`Applied to ${openingTitle}.`);
-    await load();
+    setLastApplied({ id: application.id, title: selected.title });
+    notify(`Applied to ${selected.title}.`);
   }
 
   if (!loading && !error && pageData?.profileRequired) return <ProfileRequired />;
@@ -207,7 +207,7 @@ function OpportunitiesTab({ notify }) {
 
       {error && (
         <div className="p-5">
-          <ErrorNotice retry={() => load()}>{error}</ErrorNotice>
+          <ErrorNotice retry={refresh}>{error}</ErrorNotice>
         </div>
       )}
 
@@ -216,7 +216,7 @@ function OpportunitiesTab({ notify }) {
           <LoadingRecords />
         </div>
       ) : (
-        pageData && (
+        !error && pageData && (
           <DataTable
             headers={["Opening", "Work mode", "Deadline (IST)", "Status", "Actions"]}
             page={pageData}
@@ -230,7 +230,13 @@ function OpportunitiesTab({ notify }) {
       {selected && (
         <ApplyOpeningDialog
           opening={selected}
-          onClose={() => setSelected(null)}
+          onClose={(needsRefresh) => {
+            setSelected(null);
+            if (needsRefresh) {
+              setLoading(true);
+              refresh();
+            }
+          }}
           onApplied={handleApplied}
         />
       )}

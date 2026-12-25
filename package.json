@@ -17,6 +17,7 @@
     "typecheck": "tsc -p ops/tsconfig.json",
     "test": "node --test",
     "test:preview:admin": "playwright test --config playwright.preview.config.mjs",
+    "test:preview:student": "playwright test --config playwright.student.config.mjs",
     "pretest:integration": "npm run generate",
     "test:integration": "node scripts/integration.mjs",
     "storage:check": "node scripts/storage-ops.mjs check",

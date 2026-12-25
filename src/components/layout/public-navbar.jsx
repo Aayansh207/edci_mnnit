@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton, useUser } from "@clerk/nextjs";
-import { X } from "lucide-react";
+import { SignOutButton, useUser } from "@clerk/nextjs";
+import { LogOut, X } from "lucide-react";
 import ThemeToggle from "@/components/theme-toggle";
 import { PUBLIC_NAV_LINKS } from "@/lib/public-nav";
 import styles from "./public-navbar.module.css";
@@ -73,22 +73,20 @@ export default function PublicNavbar() {
             <ThemeToggle />
 
             {isSignedIn ? (
-              <>
+              <div className={styles.auth}>
                 <Link
                   href="/dashboard"
                   className="hidden items-center justify-center md:inline-flex"
                 >
                   Dashboard
                 </Link>
-                <UserButton
-                  afterSignOutUrl="/"
-                  appearance={{
-                    elements: {
-                      avatarBox: "h-9 w-9",
-                    },
-                  }}
-                />
-              </>
+                <SignOutButton redirectUrl="/">
+                  <button type="button" onClick={closeMobileMenu} className={styles.logout}>
+                    <LogOut size={16} aria-hidden="true" />
+                    Log out
+                  </button>
+                </SignOutButton>
+              </div>
             ) : (
               <div className={styles.auth}>
                 <Link

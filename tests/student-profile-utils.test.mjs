@@ -5,6 +5,7 @@ import {
   computeLiveCompletion,
   EMPTY_PROFILE_FORM,
   extractLocalExtras,
+  orderProfileBranches,
   OTHER_BRANCH_VALUE,
   profileToForm,
   validateProfileForm,
@@ -149,4 +150,13 @@ test("computeLiveCompletion accepts valid custom branch", () => {
   assert.equal(completion.completed, true);
   assert.equal(completion.percentage, 100);
   assert.deepEqual(completion.missingFields, []);
+});
+
+test("profile branch choices prioritize CSE, ECE and EE without losing active branch IDs", () => {
+  const branches = ["CE", "EE", "ME", "CSE", "ECE"].map((code, id) => ({ code, id }));
+  const ordered = orderProfileBranches(branches);
+  assert.deepEqual(ordered.map((branch) => branch.code), ["CSE", "ECE", "EE", "CE", "ME"]);
+  assert.equal(ordered[1], branches[4]);
+  assert.deepEqual(orderProfileBranches([branches[3]]), [branches[3]]);
+  assert.deepEqual(orderProfileBranches([]), []);
 });
